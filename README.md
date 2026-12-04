@@ -17,13 +17,13 @@ Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiap
 
 ## Qué incluye
 
-| | Módulo | Para qué |
-|---|---|---|
-| 🏠 | Padrón | Viviendas y contadores de la comunidad |
-| 📟 | Lecturas | Captura en campo, también sin Internet |
-| 🧾 | Facturación | Facturas de cada período (reglas tarifarias pendientes) |
-| 💵 | Pagos y saldos | Registro de pagos y estado de cuenta |
-| 📊 | Reportes | Resúmenes del servicio y de la cartera |
+| Módulo | Para qué |
+|---|---|
+| Padrón | Viviendas y contadores de la comunidad |
+| Lecturas | Captura en campo, también sin Internet |
+| Facturación | Facturas de cada período (reglas tarifarias pendientes) |
+| Pagos y saldos | Registro de pagos y estado de cuenta |
+| Reportes | Resúmenes del servicio y de la cartera |
 
 ## Estado
 
