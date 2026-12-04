@@ -1,0 +1,93 @@
+# CLAUDE.md — Sistema de Gestión de Agua Potable
+
+Contexto y reglas para Claude al trabajar en este repositorio. Léelo completo antes de proponer cambios.
+
+## Qué es
+
+PWA para que una organización comunitaria de una aldea de Guatemala (~100 viviendas) administre padrón de viviendas, contadores, lecturas, facturas, pagos, saldos y reportes. La captura de lecturas en campo debe funcionar sin Internet y sincronizar después sin duplicar registros.
+
+## Identidad
+
+- Producto: **Agua Panalvia**, gestión comunitaria de agua potable.
+- Organización: **COCODE de Panalvia** (Consejo Comunitario de Desarrollo) · Panalvia, Agua Blanca, Jutiapa.
+- Prototipo: [Figma · Agua Panalvia — Prototipo de gestión](https://www.figma.com/design/EyVxdssuZI0e6BRxBmqJgb). Escritorio con barra lateral fija y hojas tipo libreta, móvil para trabajo de campo, tema claro y oscuro.
+- Tipografía: Roboto Condensed para marca y títulos; Inter para texto y números.
+- Paleta del logo: Azul Panalvia `#044C6D`, Río `#065F78`, Turquesa `#2EB9C2`, Valle `#41847D`, Verde claro `#A2CBA8`, Sol `#F9B42C`, Crema `#FCF9EF`. Los colores de interfaz salen de las variables `claro/*` y `oscuro/*` del archivo de Figma.
+
+## Fuentes de verdad
+
+| Documento | Para qué |
+|---|---|
+| `SPEC.md` | Especificación maestra: requisitos, reglas, arquitectura, roadmap y pendientes. Manda sobre todo lo demás. |
+| `docs/operaciones/configuracion-github.md` | Ramas, labels, GitHub Project, vistas, automatizaciones y flujo de Issues. |
+| `docs/README.md` | Índice de la documentación. |
+
+`SPEC.md` marca cada punto como **Confirmado**, **Propuesto** o **Pendiente**. No trates lo propuesto como decidido ni lo pendiente como resuelto. Si una petición contradice `SPEC.md`, dilo antes de actuar.
+
+## Estado actual
+
+- Etapa: **organización y documentación, antes de programar.** No hay código ni `package.json`.
+- Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
+- Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). Pendientes: GitHub Actions, CodeQL, Dependabot y Sentry.
+- Bloqueante para facturación: reglas tarifarias pendientes (`SPEC.md` §5 y §21).
+- Actualiza esta sección al cerrar cada etapa.
+
+## Cómo trabajar con Cristofer
+
+- Responde en español, paso a paso, directo y conciso.
+- Un paso a la vez: propone el siguiente paso, explica en una línea por qué va ahí y espera confirmación antes de pasar al otro.
+- Entrega archivos completos y listos para usar, no fragmentos sueltos.
+- Cristofer ejecuta Git y GitHub. Claude redacta Issues, commits y PRs y da los comandos: uno por bloque y con comillas simples.
+- Es también un proyecto de aprendizaje: cuando introduzcas una herramienta o patrón nuevo, explica brevemente qué resuelve.
+
+## Reglas que no se rompen
+
+- **No inventes valores de negocio:** tarifas, cargos fijos, multas, moneda, unidad del contador, fechas de ciclo ni políticas de mora. Si faltan, usa un marcador claro y agrégalo a pendientes.
+- **Sin datos reales** de vecinos (nombres, teléfonos, deudas, recibos) en código, seeds, Issues, capturas ni Figma.
+- **Datos de prueba sin tildes ni caracteres especiales**, solo ASCII, para que cualquier motor los acepte.
+- **Secretos fuera de Git.** `service_role` y `DATABASE_URL` solo en servidor/CI. `.env.example` lleva nombres con valores vacíos.
+- **Dinero en `numeric` exacto**, nunca `float`.
+- **Facturas, pagos y recibos son inmutables:** se corrigen con eventos compensatorios auditables, nunca editando o borrando.
+- **Nada de "última escritura gana"** para lecturas, facturas o pagos. Los reintentos usan el mismo `event_id` idempotente.
+- **No agregues** RabbitMQ, Redis, multi-tenant, microservicios ni dependencias fuera del stack sin un ADR aprobado.
+- **No elijas proveedor** de hosting, dominio, región ni plan: está pendiente.
+
+## Stack
+
+Confirmado: Next.js + TypeScript, Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo servidor), TanStack Query, IndexedDB para offline, Docker Compose + Supabase CLI en local, GitHub Actions, CodeRabbit.
+
+Propuesto, confirmar antes de usar: Zod, React Hook Form, Vitest + Testing Library, Playwright.
+
+## Flujo Git y GitHub
+
+1. Cada tarea es una Issue con la plantilla de `docs/operaciones/configuracion-github.md` §10.
+2. Rama desde `develop` actualizado: `feature/`, `fix/`, `docs/`, `refactor/`, `test/` o `chore/` + tema en inglés en kebab-case.
+3. Commits con Conventional Commits, en inglés y en imperativo: `docs: add product specification`.
+4. PR hacia `develop` con `Closes #n`. `main` y `develop` solo reciben cambios por PR.
+5. De `develop` a `main` solo versiones estables, con merge commit.
+
+Labels: una de tipo + una o varias de área. Prioridad y estado van en los campos `Priority` y `Status` del Project, no en labels. No existe campo `Area`.
+
+## Estructura
+
+```text
+.
+├─ CLAUDE.md
+├─ README.md
+├─ SPEC.md
+├─ LICENSE
+└─ docs/
+   ├─ README.md
+   └─ operaciones/
+      └─ configuracion-github.md
+```
+
+La estructura objetivo completa está en `SPEC.md` §11. Crea cada carpeta cuando reciba su primer archivo real; no uses `.gitkeep` para adelantar carpetas vacías.
+
+## Pendiente de alinear
+
+- Las fases del campo `Phase` del Project (10, guía de GitHub) no coinciden con el roadmap de `SPEC.md` §19 (9 fases). Hay que decidir cuál manda y ajustar el otro.
+
+## Comandos
+
+Todavía no hay. Agrégalos aquí cuando exista `package.json` (instalar, desarrollo, lint, tipos, pruebas, build).

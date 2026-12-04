@@ -1,0 +1,44 @@
+# Documentación
+
+Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambios llegan aquí mediante Pull Request para que quede historial.
+
+## Documentos actuales
+
+| Documento | Contenido |
+|---|---|
+| [SPEC.md](../SPEC.md) | Especificación maestra del producto |
+| [operaciones/configuracion-github.md](operaciones/configuracion-github.md) | Configuración de GitHub y flujo de trabajo |
+
+## Dónde está cada tema en SPEC.md
+
+| Tema | Sección |
+|---|---|
+| Alcance y límites | §2 |
+| Roles y permisos | §3 |
+| Requisitos funcionales | §4 |
+| Reglas de negocio y decisiones tarifarias pendientes | §5 |
+| Flujos operativos | §6 |
+| PWA, interfaz y pantallas | §7 |
+| Arquitectura | §8 |
+| Offline y sincronización | §9 |
+| Modelo de datos | §10 |
+| Estructura del repositorio | §11 |
+| Entorno local | §12 |
+| Seguridad y privacidad | §13 |
+| Pruebas | §15 |
+| Roadmap | §19 |
+| Decisiones pendientes | §21 |
+
+## Carpetas previstas
+
+Se crean cuando reciben su primer documento, según `SPEC.md` §11:
+
+| Carpeta | Contenido |
+|---|---|
+| `requisitos/` | Requisitos funcionales y no funcionales, reglas de negocio, decisiones pendientes |
+| `ux-ui/` | Inventario de pantallas, flujos y sistema visual |
+| `arquitectura/` | Arquitectura general, offline, modelo de datos y `adr/` |
+| `diagramas/` | Fuentes Mermaid y enlaces a diagrams.net |
+| `seguridad/` | Amenazas, privacidad y políticas |
+| `operaciones/` | GitHub, CI/CD, respaldos y despliegue |
+| `manuales/` | Manuales de lecturista, tesorería y administración |

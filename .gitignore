@@ -155,3 +155,6 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Obsidian: estado local de la bóveda
+docs/.obsidian/workspace*.json
