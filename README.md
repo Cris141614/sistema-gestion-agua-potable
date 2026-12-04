@@ -1,6 +1,29 @@
+<div align="center">
+
+<img src="docs/assets/marca/banner.png" alt="Agua Panalvia: gestión comunitaria de agua potable del COCODE de Panalvia, Agua Blanca, Jutiapa" width="100%">
+
+<br>
+
+[![Estado: documentación](https://img.shields.io/badge/estado-documentaci%C3%B3n-F9B42C?style=flat-square)](SPEC.md)
+[![Fase 3](https://img.shields.io/badge/fase-3%20%C2%B7%20repositorio%20y%20docs-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
+[![PWA offline](https://img.shields.io/badge/PWA-offline--first-41847D?style=flat-square)](SPEC.md)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-044C6D?style=flat-square)](LICENSE)
+
+</div>
+
 # Agua Panalvia · Sistema de Gestión de Agua Potable
 
 Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiapa) para administrar el servicio comunitario de agua potable: padrón de viviendas y contadores, lecturas, facturación, pagos, saldos y reportes. La captura de lecturas en campo funciona sin Internet y se sincroniza al recuperar la conexión.
+
+## Qué incluye
+
+| | Módulo | Para qué |
+|---|---|---|
+| 🏠 | Padrón | Viviendas y contadores de la comunidad |
+| 📟 | Lecturas | Captura en campo, también sin Internet |
+| 🧾 | Facturación | Facturas de cada período (reglas tarifarias pendientes) |
+| 💵 | Pagos y saldos | Registro de pagos y estado de cuenta |
+| 📊 | Reportes | Resúmenes del servicio y de la cartera |
 
 ## Estado
 
@@ -16,6 +39,15 @@ En organización y documentación. Todavía no hay código: primero se cierran l
 
 ## Stack previsto
 
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
 Next.js, TypeScript, Tailwind CSS, Supabase (Auth, PostgreSQL y Storage), Drizzle ORM, TanStack Query, IndexedDB, Docker Compose y GitHub Actions.
 
 ## Cómo se trabaja
@@ -25,3 +57,10 @@ Cada tarea es una Issue del [GitHub Project](https://github.com/users/Cris141614
 ## Licencia
 
 [MIT](LICENSE)
+
+---
+
+<div align="center">
+<img src="docs/assets/marca/logo.png" alt="Logo de Agua Panalvia" width="64"><br>
+<sub>COCODE de Panalvia · Agua Blanca, Jutiapa</sub>
+</div>
