@@ -52,6 +52,12 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - **No agregues** RabbitMQ, Redis, multi-tenant, microservicios ni dependencias fuera del stack sin un ADR aprobado.
 - **No elijas proveedor** de hosting, dominio, región ni plan: está pendiente.
 
+## Estilo
+
+- **Comentarios en código:** una sola línea que explique qué hace o por qué. Nada de comentarios especulativos ni de relleno.
+- **Documentación:** solo notas que expliquen algo que realmente importe.
+- **Sin emojis ni iconos** en código, documentación, Issues, PRs ni README.
+
 ## Stack
 
 Confirmado: Next.js + TypeScript, Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo servidor), TanStack Query, IndexedDB para offline, Docker Compose + Supabase CLI en local, GitHub Actions, CodeRabbit.
@@ -60,10 +66,10 @@ Propuesto, confirmar antes de usar: Zod, React Hook Form, Vitest + Testing Libra
 
 ## Flujo Git y GitHub
 
-1. Cada tarea es una Issue con la plantilla de `docs/operaciones/configuracion-github.md` §10.
+1. Cada tarea es una Issue creada con las plantillas de `.github/ISSUE_TEMPLATE/` (Tarea o Bug).
 2. Rama desde `develop` actualizado: `feature/`, `fix/`, `docs/`, `refactor/`, `test/` o `chore/` + tema en inglés en kebab-case.
 3. Commits con Conventional Commits, en inglés y en imperativo: `docs: add product specification`.
-4. PR hacia `develop` con `Closes #n`. `main` y `develop` solo reciben cambios por PR.
+4. PR hacia `develop` con la plantilla de `.github/PULL_REQUEST_TEMPLATE.md` y `Closes #n`. `main` y `develop` solo reciben cambios por PR.
 5. De `develop` a `main` solo versiones estables, con merge commit.
 
 Labels: una de tipo + una o varias de área. Prioridad y estado van en los campos `Priority` y `Status` del Project, no en labels. No existe campo `Area`.
@@ -72,6 +78,9 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 
 ```text
 .
+├─ .github/
+│  ├─ ISSUE_TEMPLATE/
+│  └─ PULL_REQUEST_TEMPLATE.md
 ├─ CLAUDE.md
 ├─ README.md
 ├─ SPEC.md
