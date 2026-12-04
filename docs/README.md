@@ -8,6 +8,7 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 |---|---|
 | [SPEC.md](../SPEC.md) | Especificación maestra del producto |
 | [operaciones/configuracion-github.md](operaciones/configuracion-github.md) | Configuración de GitHub y flujo de trabajo |
+| [arquitectura/adr/0001-backend-nestjs.md](arquitectura/adr/0001-backend-nestjs.md) | ADR 0001: backend en NestJS, hosting y seguridad |
 
 ## Dónde está cada tema en SPEC.md
 
@@ -25,6 +26,7 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 | Estructura del repositorio | §11 |
 | Entorno local | §12 |
 | Seguridad y privacidad | §13 |
+| Hosting y despliegue | §16 |
 | Pruebas | §15 |
 | Roadmap | §19 |
 | Decisiones pendientes | §21 |

@@ -45,24 +45,28 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - **No inventes valores de negocio:** tarifas, cargos fijos, multas, moneda, unidad del contador, fechas de ciclo ni políticas de mora. Si faltan, usa un marcador claro y agrégalo a pendientes.
 - **Sin datos reales** de vecinos (nombres, teléfonos, deudas, recibos) en código, seeds, Issues, capturas ni Figma.
 - **Datos de prueba sin tildes ni caracteres especiales**, solo ASCII, para que cualquier motor los acepte.
-- **Secretos fuera de Git.** `service_role` y `DATABASE_URL` solo en servidor/CI. `.env.example` lleva nombres con valores vacíos.
+- **Secretos fuera de Git.** `service_role` y `DATABASE_URL` solo en el backend y CI. El frontend no tiene secretos ni se conecta a la base. `.env.example` lleva nombres con valores vacíos.
 - **Dinero en `numeric` exacto**, nunca `float`.
 - **Facturas, pagos y recibos son inmutables:** se corrigen con eventos compensatorios auditables, nunca editando o borrando.
 - **Nada de "última escritura gana"** para lecturas, facturas o pagos. Los reintentos usan el mismo `event_id` idempotente.
 - **No agregues** RabbitMQ, Redis, multi-tenant, microservicios ni dependencias fuera del stack sin un ADR aprobado.
-- **No elijas proveedor** de hosting, dominio, región ni plan: está pendiente.
+- **No cambies de proveedor** de hosting (Vercel, Render, Supabase) sin un ADR. Dominio, región y planes de pago siguen pendientes.
 
 ## Estilo
 
 - **Comentarios en código:** una sola línea que explique qué hace o por qué. Nada de comentarios especulativos ni de relleno.
 - **Documentación:** solo notas que expliquen algo que realmente importe.
-- **Sin emojis ni iconos** en código, documentación, Issues, PRs ni README.
+- **Sin emojis ni iconos** en código, documentación, Issues, PRs ni README. Excepción: los logos de tecnologías en los badges del README.
 
 ## Stack
 
-Confirmado: Next.js + TypeScript, Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo servidor), TanStack Query, IndexedDB para offline, Docker Compose + Supabase CLI en local, GitHub Actions, CodeRabbit.
+Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend), Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo backend), TanStack Query, Zustand (estado de interfaz), Zod, React Hook Form, IndexedDB para offline, Sentry, Docker Compose + Supabase CLI en local, GitHub Actions, CodeRabbit.
 
-Propuesto, confirmar antes de usar: Zod, React Hook Form, Vitest + Testing Library, Playwright.
+Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
+
+Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
+
+Propuesto, confirmar antes de usar: Vitest + Testing Library, Playwright.
 
 ## Flujo Git y GitHub
 
@@ -87,6 +91,8 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 ├─ LICENSE
 └─ docs/
    ├─ README.md
+   ├─ arquitectura/
+   │  └─ adr/
    └─ operaciones/
       └─ configuracion-github.md
 ```

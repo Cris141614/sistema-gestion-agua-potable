@@ -263,56 +263,67 @@ Organizar el archivo Figma en páginas: `00 Fundamentos`, `01 Wireframes`, `02 U
 
 Usar datos ficticios claramente identificados en Figma. No copiar nombres, teléfonos, deudas ni datos reales de vecinos en prototipos compartidos.
 
-## 8. Arquitectura propuesta
+## 8. Arquitectura
 
 ### Decisiones confirmadas
 
-- SPA/PWA con TypeScript y Tailwind CSS.
-- Next.js como framework de interfaz/aplicación.
+- PWA con TypeScript y Tailwind CSS.
+- Frontend en Next.js, solo interfaz: no guarda secretos ni se conecta a la base de datos.
+- Backend en NestJS: toda la lógica de negocio, permisos, acceso a datos y secretos. Ver [ADR 0001](docs/arquitectura/adr/0001-backend-nestjs.md).
 - Supabase Auth, PostgreSQL y Storage.
-- Drizzle ORM para esquema/migraciones/consultas del servidor.
-- TanStack Query para caché y estado de servidor en cliente.
+- Drizzle ORM en el backend para esquema y consultas.
+- TanStack Query para caché y estado de servidor en el cliente.
+- Zustand para el estado de la interfaz en el cliente.
+- Zod para validación y React Hook Form para formularios.
+- Sentry para monitoreo de errores en frontend y backend.
+- Hosting inicial: Next.js en Vercel, NestJS en Render y Supabase alojado (§16).
 - Docker Compose para el entorno local del proyecto.
 - GitHub para repositorio y flujo de desarrollo; CodeRabbit para revisión asistida de Pull Requests.
 - Mermaid, diagrams.net y Obsidian para mantener documentación visual y escrita; Figma para UX/UI.
 
-### Propuesta de límites de confianza
+### Límites de confianza
 
 ```mermaid
 flowchart LR
-  U[Operador en teléfono/tableta] --> PWA[Next.js PWA]
+  U[Operador en teléfono/tableta] --> PWA[Next.js PWA en Vercel]
   PWA --> SW[Service Worker: shell y recursos]
   PWA --> IDB[IndexedDB: datos de campo y outbox]
-  PWA -->|HTTPS; sesión Supabase| APP[Servidor Next.js]
-  APP --> AUTH[Supabase Auth]
-  APP --> DB[(Supabase PostgreSQL)]
-  APP --> ST[Supabase Storage]
-  APP --> ORM[Drizzle: acceso servidor y migraciones]
+  PWA -->|inicio de sesión| AUTH[Supabase Auth]
+  PWA -->|HTTPS; Bearer JWT| API[NestJS en Render]
+  API -->|verifica JWT| AUTH
+  API --> ORM[Drizzle]
+  ORM --> DB[(Supabase PostgreSQL)]
+  API --> ST[Supabase Storage]
   DB --> RLS[RLS como defensa en profundidad]
+  PWA --> SEN[Sentry]
+  API --> SEN
   GH[GitHub Actions] --> CI[Lint, tipos, pruebas, build y análisis]
   CR[CodeRabbit] --> PR[Revisión de Pull Request]
 ```
 
-**Regla de seguridad propuesta:** el navegador nunca recibe la clave `service_role` ni se conecta a PostgreSQL usando secretos de servidor. Drizzle se ejecuta del lado servidor para operaciones controladas; no se mezcla acceso directo a base desde el navegador con un ORM que requiere secretos. Las acciones permitidas se exponen mediante Server Actions/API validadas. Si en el futuro se decide acceso directo del navegador a Supabase para ciertas lecturas, debe ser con clave pública, JWT de usuario, RLS probada y sin exponer operaciones privilegiadas; documentar esa excepción.
+**Regla de seguridad:** el navegador nunca recibe `service_role` ni `DATABASE_URL` y no se conecta a PostgreSQL. Solo usa la clave pública de Supabase para iniciar sesión. Toda lectura o escritura de datos pasa por la API de NestJS, que verifica el JWT y el rol y valida la entrada con Zod. Si en el futuro se permite que el navegador lea directo de Supabase, debe ser con clave pública, JWT de usuario y RLS probada, y registrarse en un ADR.
 
 ### Componentes
 
-- **Next.js + TypeScript:** rutas, layout, componentes, endpoints/acciones del servidor.
+- **Next.js + TypeScript (frontend):** rutas, layout, componentes y llamadas a la API. Sin lógica de negocio ni secretos.
+- **NestJS + TypeScript (backend):** API REST con módulos por dominio, reglas de facturación, permisos, sincronización y auditoría.
 - **Tailwind CSS:** estilos y tokens de diseño.
-- **Supabase Auth:** identidad y sesión.
+- **Supabase Auth:** identidad y sesión; emite el JWT que valida el backend.
 - **Supabase PostgreSQL:** fuente de verdad online.
-- **Supabase Storage:** evidencia opcional y documentos, con buckets privados y políticas por rol.
-- **Drizzle ORM:** tipado de esquema/consultas y migraciones ejecutadas en el servidor.
-- **TanStack Query:** caché online, invalidación, estados de carga y reintento.
+- **Supabase Storage:** fotos de perfil y evidencia opcional, con buckets privados (§13).
+- **Drizzle ORM:** tipado de esquema y consultas, solo en el backend.
+- **TanStack Query:** caché de datos del servidor, invalidación, estados de carga y reintento.
+- **Zustand:** estado de la interfaz, como filtros, ruta de lectura seleccionada y estado de conexión. No guarda datos del servidor ni la cola offline.
 - **IndexedDB:** datos mínimos necesarios para la ronda, lecturas locales y cola de salida.
 - **Service Worker/manifest:** shell instalable y recursos estáticos; no tratar el cache como fuente de verdad financiera.
-- **Zod (propuesto):** validación compartida de formularios y límites de API.
-- **React Hook Form (propuesto):** formularios complejos con validación explícita.
+- **Zod:** esquemas compartidos entre frontend y backend en `packages/shared`.
+- **React Hook Form:** formularios con validación Zod.
+- **Sentry:** errores de frontend y backend, con las reglas de privacidad de §13.
 - **Vitest/Testing Library y Playwright (propuestos):** pruebas unitarias, de interfaz y end-to-end.
 
 ### Compatibilidad SPA/PWA
 
-Next.js se usará con una interfaz cliente rica que se comporta como SPA y con capacidades PWA. La autenticación, permisos y operaciones críticas permanecen en servidor. El service worker cachea el shell, estilos, fuentes y recursos seguros. Las páginas autenticadas y respuestas con datos personales no se cachean indiscriminadamente en Cache Storage.
+Next.js se usará con una interfaz cliente rica que se comporta como SPA y con capacidades PWA. La autenticación, permisos y operaciones críticas permanecen en el backend NestJS. El service worker cachea el shell, estilos, fuentes y recursos seguros. Las páginas autenticadas y respuestas con datos personales no se cachean indiscriminadamente en Cache Storage.
 
 ## 9. Estrategia offline y sincronización
 
@@ -402,7 +413,7 @@ Los datos maestros (viviendas, contadores, usuarios, versiones de tarifa) se sep
 
 ## 11. Estructura del repositorio
 
-Propuesta inicial para un único frontend y lógica de servidor dentro de Next.js; evitar un microservicio independiente hasta que exista una necesidad demostrada.
+Monorepo con dos aplicaciones, frontend y backend, y un paquete compartido para esquemas Zod y tipos. La herramienta de workspaces se elige al iniciar la Fase 4.
 
 ```text
 sistema-gestion-agua-potable/
@@ -432,77 +443,83 @@ sistema-gestion-agua-potable/
 │  ├─ seguridad/
 │  ├─ operaciones/
 │  └─ manuales/
-├─ public/
-│  ├─ icons/
-│  └─ manifest.webmanifest
-├─ src/
-│  ├─ app/                         # rutas/layouts de Next.js
-│  │  ├─ (auth)/
-│  │  ├─ (app)/
-│  │  └─ api/                      # solo si se usan Route Handlers
-│  ├─ components/
-│  │  ├─ ui/
-│  │  └─ shared/
-│  ├─ features/
-│  │  ├─ dashboard/
-│  │  ├─ households/
-│  │  ├─ meters/
-│  │  ├─ readings/
-│  │  ├─ billing/
-│  │  ├─ payments/
-│  │  ├─ reports/
-│  │  ├─ sync/
-│  │  └─ administration/
-│  ├─ lib/
-│  │  ├─ auth/
-│  │  ├─ db/                       # Drizzle solo en servidor
-│  │  ├─ validation/
-│  │  ├─ offline/                  # IndexedDB, outbox, sync
-│  │  ├─ security/
-│  │  └─ formatting/
-│  ├─ server/
-│  │  ├─ actions/
-│  │  ├─ services/                 # reglas de dominio
-│  │  └─ repositories/
-│  ├─ styles/
-│  └─ types/
+├─ apps/
+│  ├─ web/                        # Next.js, solo frontend
+│  │  ├─ public/
+│  │  │  ├─ icons/
+│  │  │  └─ manifest.webmanifest
+│  │  ├─ src/
+│  │  │  ├─ app/                  # rutas y layouts
+│  │  │  │  ├─ (auth)/
+│  │  │  │  └─ (app)/
+│  │  │  ├─ components/
+│  │  │  │  ├─ ui/
+│  │  │  │  └─ shared/
+│  │  │  ├─ features/             # pantallas y hooks por dominio
+│  │  │  ├─ lib/
+│  │  │  │  ├─ api/               # cliente HTTP hacia el backend
+│  │  │  │  ├─ auth/              # sesión de Supabase
+│  │  │  │  ├─ offline/           # IndexedDB, outbox, sync
+│  │  │  │  └─ formatting/
+│  │  │  ├─ stores/               # Zustand
+│  │  │  └─ styles/
+│  │  ├─ Dockerfile
+│  │  ├─ next.config.ts
+│  │  └─ package.json
+│  └─ api/                        # NestJS, backend
+│     ├─ src/
+│     │  ├─ modules/
+│     │  │  ├─ auth/
+│     │  │  ├─ households/
+│     │  │  ├─ meters/
+│     │  │  ├─ readings/
+│     │  │  ├─ billing/
+│     │  │  ├─ payments/
+│     │  │  ├─ reports/
+│     │  │  ├─ sync/
+│     │  │  └─ administration/
+│     │  ├─ common/               # guards, filtros y rate limit
+│     │  ├─ db/                   # Drizzle
+│     │  └─ main.ts
+│     ├─ test/
+│     ├─ Dockerfile
+│     ├─ drizzle.config.ts
+│     └─ package.json
+├─ packages/
+│  └─ shared/                     # esquemas Zod y tipos compartidos
 ├─ supabase/
 │  ├─ config.toml
 │  ├─ migrations/
 │  ├─ seed.sql                     # datos ficticios locales únicamente
 │  └─ tests/                       # políticas SQL/RLS
 ├─ tests/
-│  ├─ unit/
-│  ├─ integration/
-│  └─ e2e/
+│  └─ e2e/                         # Playwright
 ├─ scripts/
 ├─ .env.example                    # nombres de variables, nunca secretos
 ├─ .gitignore
-├─ Dockerfile
 ├─ docker-compose.yml
-├─ drizzle.config.ts
-├─ next.config.ts
-├─ package.json
+├─ package.json                    # workspaces
 ├─ README.md
-└─ SPEC.md                         # enlace o copia corta a este documento
+└─ SPEC.md
 ```
 
 ### Convenciones
 
-- Organizar funcionalidad por dominio en `features`; mantener cálculo de facturación en servicio de dominio testeable, sin depender de componentes.
-- Validar de nuevo en servidor toda entrada que llega del navegador.
-- Mantener esquemas/migraciones SQL versionados. Supabase CLI gestiona el stack local y sus migraciones; Drizzle aporta tipado/consultas del servidor. Elegir una única fuente de verdad de migraciones al iniciar. **Recomendación:** migraciones SQL de Supabase como artefacto canónico y Drizzle alineado con ese esquema; no mantener dos historiales divergentes.
+- Organizar por dominio: `features` en el frontend y `modules` en el backend. El cálculo de facturación vive en un servicio del backend testeable, sin depender de la interfaz.
+- Validar de nuevo en el backend toda entrada que llega del navegador, con los mismos esquemas Zod.
+- Mantener esquemas/migraciones SQL versionados. Supabase CLI gestiona el stack local y sus migraciones; Drizzle aporta tipado y consultas al backend. Elegir una única fuente de verdad de migraciones al iniciar. **Recomendación:** migraciones SQL de Supabase como artefacto canónico y Drizzle alineado con ese esquema; no mantener dos historiales divergentes.
 - Separar archivos de producción, secretos y datos reales del código y de fixtures.
 
 ## 12. Entorno local y Docker Compose
 
-Docker Compose facilita el frontend y utilidades locales. Supabase local se inicia con Supabase CLI, que gestiona sus propios contenedores Docker y servicios asociados (PostgreSQL, Auth, Storage y herramientas locales). No duplicar el mismo PostgreSQL/Auth en otro Compose sin una decisión explícita.
+Docker Compose levanta el frontend, el backend y utilidades locales. Supabase local se inicia con Supabase CLI, que gestiona sus propios contenedores Docker y servicios asociados (PostgreSQL, Auth, Storage y herramientas locales). No duplicar el mismo PostgreSQL/Auth en otro Compose sin una decisión explícita.
 
 ### Servicios previstos
 
 | Servicio | Función | Persistencia/secretos |
 |---|---|---|
 | `web` | Next.js en modo desarrollo; build de imagen reutilizable. | Código montado en desarrollo; variables locales fuera de Git. |
+| `api` | NestJS en modo desarrollo. | Código montado en desarrollo; secretos locales fuera de Git. |
 | Stack Supabase local | Auth, PostgreSQL, Storage y servicios de desarrollo, administrados por `supabase start`. | Volúmenes locales del CLI; datos ficticios. |
 | Opcional `mailpit` | Capturar correos de confirmación/reset durante desarrollo si el flujo lo necesita. | Solo desarrollo. |
 | Opcional `test` | Lint, tipos, pruebas/build en CI o local. | Sin datos/secretos de producción. |
@@ -516,76 +533,98 @@ services:
   web:
     build:
       context: .
+      dockerfile: apps/web/Dockerfile
       target: development
+    working_dir: /repo/apps/web
     command: npm run dev -- --hostname 0.0.0.0
     ports:
       - "3000:3000"
     env_file:
-      - .env.local
+      - apps/web/.env.local
     volumes:
-      - .:/app
-      - node_modules:/app/node_modules
-    depends_on: []
+      - .:/repo
+      - web_node_modules:/repo/node_modules
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    working_dir: /repo/apps/api
+    command: npm run start:dev
+    ports:
+      - "4000:4000"
+    env_file:
+      - apps/api/.env
+    volumes:
+      - .:/repo
+      - api_node_modules:/repo/node_modules
 
 volumes:
-  node_modules:
+  web_node_modules:
+  api_node_modules:
 ```
 
-Este ejemplo es solo una base a adaptar al Dockerfile, sistema operativo y versión de runtime elegidos. La URL y claves locales de Supabase se obtienen del entorno local; no son credenciales de producción. Evitar publicar puertos de base de datos fuera de `localhost`, usar versiones fijadas y no incluir `.env.local` en Git. Supabase debe estar iniciado con CLI antes de usar la app.
+El contexto de build es la raíz del repositorio para que cada aplicación resuelva `packages/shared` y el `package.json` de workspaces. Este ejemplo es solo una base a adaptar al Dockerfile, sistema operativo y versión de runtime elegidos. La URL y claves locales de Supabase se obtienen del entorno local; no son credenciales de producción. Evitar publicar puertos de base de datos fuera de `localhost`, usar versiones fijadas y no incluir `.env.local` en Git. Supabase debe estar iniciado con CLI antes de usar la app.
 
 ### Variables de entorno (nombres ilustrativos)
+
+Frontend (`apps/web`), solo valores públicos:
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=       # solo servidor, si una operación admin realmente la requiere
-DATABASE_URL=                    # solo servidor/CLI; nunca exponer en bundle del navegador
+NEXT_PUBLIC_API_URL=
+NEXT_PUBLIC_SENTRY_DSN=
+```
+
+Backend (`apps/api`), nunca llegan al navegador:
+
+```text
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=       # solo si una operación admin realmente la requiere
+DATABASE_URL=
+CORS_ORIGIN=                     # dominio del frontend
+SENTRY_DSN=
 ```
 
 Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.example` contiene nombres y notas, con valores vacíos o placeholders que no parezcan credenciales reales.
 
 ## 13. Seguridad y privacidad
 
-- Supabase Auth para identidad; cookies seguras/HttpOnly/SameSite y manejo compatible con SSR según integración elegida.
-- RLS habilitada en tablas expuestas por API de Supabase, con pruebas negativas y positivas por rol. Políticas de Storage alineadas a privacidad.
-- `service_role`, URL de conexión con privilegios y secretos solo en servidor/CI con alcance mínimo.
+### Autenticación y API
+
+- Supabase Auth emite el JWT. El frontend inicia sesión directo con Supabase Auth usando la clave pública.
+- La sesión se guarda en cookies `Secure` y `SameSite=Lax` del dominio del frontend, manejadas por `@supabase/ssr`. No son `HttpOnly` porque el cliente necesita leer el token para enviarlo al backend; no se guardan tokens en `localStorage`.
+- El token de acceso dura poco y el cliente de Supabase lo renueva solo con el refresh token, que se rota en cada uso. Tras recargar la página, el cliente recupera la sesión desde la cookie.
+- En cada petición, el cliente de API toma el token vigente de la sesión y lo envía en `Authorization: Bearer`. NestJS lo verifica con las llaves públicas de Supabase (JWKS) y revisa rol y permisos en cada endpoint.
+- Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
+- Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
+- CORS solo acepta el dominio del frontend; nunca `*`.
+- Inicio de sesión: como va directo a Supabase Auth, su límite se configura en los rate limits de Auth del proyecto de Supabase, con CAPTCHA si hay abuso.
+- API: rate limit con `@nestjs/throttler`, más estricto en sincronización y subida de archivos.
+- Cabeceras de seguridad con Helmet. Los errores no muestran trazas ni detalles internos.
+- Toda entrada se valida con Zod en el backend, aunque ya se haya validado en el formulario.
 - Revalidar rol, propiedad y estado del período en cada acción crítica; la ocultación de botones no es autorización.
-- Validación por esquema en cliente para experiencia y en servidor para seguridad.
-- Mitigar XSS, CSRF y abuso de sesión siguiendo el mecanismo oficial del framework/proveedor; no guardar tokens de sesión en `localStorage` sin una evaluación explícita.
-- Limitar solicitudes, tamaño/cantidad de adjuntos y tipos MIME; verificar carga del lado servidor.
-- No guardar foto de recibos/lecturas salvo necesidad y consentimiento/regla aprobados; usar almacenamiento privado, URLs firmadas de vida corta y retención definida.
-- Cifrado TLS en tránsito y cifrado en reposo provisto por infraestructura elegida; confirmar copias de seguridad y restauración.
+
+### Archivos en Storage
+
+- Buckets privados para fotos de perfil y evidencia opcional.
+- Máximo 5 MB por archivo y solo JPG, PNG o WebP. El límite se configura en el bucket y se verifica en el backend.
+- Las imágenes se comprimen en el dispositivo antes de subirlas, con un objetivo cercano a 300 KB, para no agotar el almacenamiento del plan gratuito.
+- Se muestran con URLs firmadas de vida corta, nunca públicas.
+- No guardar foto de recibos o lecturas salvo necesidad y consentimiento aprobados, con retención definida.
+
+### Datos y operación
+
+- RLS habilitada en tablas expuestas por API de Supabase, con pruebas negativas y positivas por rol, como defensa en profundidad.
+- `service_role`, `DATABASE_URL` y demás secretos solo en el backend y CI, con alcance mínimo.
+- Cifrado TLS en tránsito y cifrado en reposo provisto por la infraestructura; confirmar copias de seguridad y restauración.
 - Auditoría de cambios tarifarios, emisión, pagos, reversos, roles y exportaciones.
 - No incluir nombres, teléfonos, credenciales, recibos o bases reales en repositorio, Issues, telemetría ni Figma.
 - Definir minimización, conservación, eliminación, acceso/corrección y respuesta a incidentes antes de uso comunitario.
-- CodeQL, Dependabot y escaneo de secretos (por ejemplo, GitGuardian o alternativa aprobada) en GitHub Actions; Sentry puede agregarse para errores con filtrado de datos personales y consentimiento/retención configurados.
-- No enviar a Sentry payloads, tokens, fotos, nombres ni datos financieros identificables.
-
-## 14. GitHub y colaboración
-
-### Estado confirmado del repositorio
-
-- Repositorio público: `Cris141614/sistema-gestion-agua-potable`.
-- Ramas `main` y `develop` creadas y protegidas según el propietario.
-- `develop` configurada como rama predeterminada; `main` representa la línea estable.
-- GitHub Project: `Sistema de Gestión de Agua Potable — Development Board`.
-- Issues como unidades principales de trabajo; PR enlazado a su Issue.
-
-### Ramas y Pull Requests
-
-Ramas de trabajo derivadas de `develop`: `feature/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`. Integrar a `develop` mediante PR; promover versiones verificadas a `main` con PR/release según el proceso del propietario. Nunca guardar tokens o datos reales en commits.
-
-Plantilla de Issue: objetivo, contexto, criterios de aceptación, alcance, prioridad, tamaño/fase, riesgos y capturas sin datos personales. Plantilla de PR: Issue, resumen, cómo probar, migraciones, riesgos y cambios de seguridad.
-
-### GitHub Project: campos y vistas acordados
-
-Campos previstos: `Status` (No iniciado, Listo, En progreso, En revisión, En pruebas, En aprobación, Terminado, Bloqueado), `Priority` (Critical, High, Medium, Low), `Size` (XS, S, M, L, XL), `Phase` (Fase 1–10), `Start date`, `Target date`. No crear campo `Area`; labels cubren áreas. La configuración efectiva se verifica en GitHub, no se presume que cada automatización ya esté creada.
-
-Vistas del mismo proyecto: `General` (Board por Status), `Backlog` (Table con pendientes/prioridad), `Roadmap` (Roadmap con fechas/fases), `Bugs` (Table filtrada por label `bug`) y `My Work` (Board filtrado por asignación a la persona actual). Cada pestaña tiene su propia presentación/filtros; no hay que mostrar todas las vistas dentro de `My Work`.
-
-Labels iniciales recomendadas/definidas en la configuración: tipos `feature`, `bug`, `task`, `documentation`, `refactor`, `security`, `testing`, `maintenance`; áreas `frontend`, `backend`, `database`, `authentication`, `offline-sync`, `billing`, `meter-readings`, `payments`, `reports`, `ux-ui`, `devops`, `infrastructure`; labels de colaboración GitHub que se decida conservar. Nombres, descripciones y colores HEX detallados están en la guía de configuración GitHub recuperada; este documento no declara que ya se hayan creado todos.
-
-Automatizaciones candidatas del board: item añadido → No iniciado; Issue cerrada → Terminado; Issue reabierta → En progreso. Verificar comportamiento real antes de activarlas y nunca automatizar aprobación final como consecuencia implícita de cerrar una Issue.
+- CodeQL, Dependabot y escaneo de secretos (GitGuardian o alternativa aprobada) en GitHub.
+- Sentry en frontend y backend, con filtrado de datos personales y retención configurada. No enviar a Sentry payloads, tokens, fotos, nombres ni datos financieros identificables.
 
 ### Revisión automatizada y CI
 
@@ -594,7 +633,7 @@ Automatizaciones candidatas del board: item añadido → No iniciado; Issue cerr
 - CodeQL y revisión de dependencias/secretos como checks separados.
 - Proteger `main` y `develop` con checks requeridos, PR, conversación resuelta y bloqueo de force-push/eliminación según política acordada.
 - Las revisiones requeridas se ajustan al tamaño del equipo real; no exigir un segundo aprobador si no existe.
-- Sentry es opcional hasta configurar proyecto, entorno, DSN, privacidad y responsables.
+- Sentry se activa al configurar proyecto, entorno, DSN, privacidad y responsables.
 
 ### Secuencia de trabajo Git
 
@@ -661,9 +700,21 @@ No se declara ninguna prueba ejecutada por este documento. Para la implementaci�
 3. Merge a `develop`: desplegar solo a un entorno de pruebas si se elige proveedor y hay autorización configurada.
 4. Release aprobada: aplicar migraciones revisadas y desplegar producción mediante aprobación manual, copias y plan de reversión.
 
-### Pendiente de definir
+### Hosting
 
-Proveedor de hosting, dominio, región, plan, presupuesto, entornos, estrategia de backup/PITR, retención, SLA, observabilidad, responsables y política de actualización. No se elige Vercel u otro proveedor como decisión confirmada. Supabase alojado también requiere región/proyecto/plan y configuración de Auth/Storage/RLS aprobados.
+| Parte | Proveedor | Plan inicial |
+|---|---|---|
+| Frontend Next.js | Vercel | Hobby |
+| Backend NestJS | Render | Free |
+| Auth, PostgreSQL y Storage | Supabase | Free |
+
+Límites de los planes gratuitos, revisados en diciembre de 2026:
+
+- **Render Free:** el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. La sincronización offline reintenta, así que no se pierden datos, pero la primera carga puede ser lenta.
+- **Supabase Free:** el proyecto se pausa tras 7 días sin actividad y no incluye respaldos automáticos, por lo que se necesitan respaldos propios programados. Storage tiene 1 GB en total.
+- **Vercel Hobby:** solo para uso personal no comercial. Confirmar que un sistema comunitario que registra cobros entra en esa condición antes de producción.
+
+Pendiente: dominio, región, entornos, respaldos, retención, responsables y cuándo pasar a planes de pago.
 
 No usar datos reales en desarrollo/CI. Las credenciales se crean desde el proveedor y se guardan en secretos del entorno correspondiente; jamás se pegan en este documento ni en GitHub Issues.
 
@@ -700,7 +751,7 @@ Sistema-Agua-Potable/
 | Diagrama | Contenido y propósito | Herramienta/fuente |
 |---|---|---|
 | Contexto/C4 nivel 1 | Personas, PWA, Supabase y servicios externos | Mermaid/diagrams.net |
-| Contenedores/C4 nivel 2 | Navegador, Next.js server, Auth, PostgreSQL, Storage y dispositivo local | Mermaid/diagrams.net |
+| Contenedores/C4 nivel 2 | Navegador, Next.js, NestJS, Auth, PostgreSQL, Storage y dispositivo local | Mermaid/diagrams.net |
 | Componentes | Features, servicios de dominio, repositorios, sync y adaptadores | Mermaid |
 | Casos de uso UML | Administrador, lecturista, tesorero y consulta; acciones permitidas | diagrams.net |
 | Actividad BPMN/UML | Preparar ronda, visita, excepciones, facturar y cerrar período | diagrams.net |
@@ -739,7 +790,7 @@ Orden recomendado para reducir retrabajo:
 
 ### Fase 4 — Base técnica y auth
 
-- Crear Next.js/TypeScript/Tailwind, PWA inicial y entorno Compose + Supabase CLI.
+- Crear el monorepo con Next.js/Tailwind y NestJS, PWA inicial y entorno Compose + Supabase CLI.
 - Definir esquema/migraciones canónicas, sesión Auth, roles, RLS y pruebas.
 - Criterio de salida: login, permisos probados y migración local reproducible.
 
@@ -805,11 +856,11 @@ Orden recomendado para reducir retrabajo:
 
 ### Necesarios antes de producción
 
-10. Proveedor/región/plan, dominio, presupuesto y responsable operativo.
+10. Región, dominio, presupuesto para planes de pago y responsable operativo; los proveedores están en §16.
 11. Backup/PITR, retención, restauración, disponibilidad y recuperación.
 12. Proceso de importación inicial del padrón e historial, permisos y conciliación.
 13. Política de privacidad/comunidad, soporte, capacitación e incidentes.
-14. Si Sentry será utilizado y qué datos podrán llegar; configuración de correo y recuperación de Auth.
+14. Configuración de correo y recuperación de Auth. Sentry está confirmado y sus reglas de datos están en §13.
 15. Confirmar si “Core Rabbit” significaba CodeRabbit; se ha tomado como CodeRabbit por tu aclaración actual. RabbitMQ no forma parte de la arquitectura inicial.
 
 ## 22. Glosario
@@ -835,7 +886,7 @@ Antes de empezar a programar:
 3. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
 4. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con quienes los operarán.
 5. Confirmar la estructura `docs/`, migraciones canónicas y decisiones de seguridad mediante ADR.
-6. Iniciar el esqueleto Next.js + Supabase CLI/Compose solo después de que requisitos bloqueantes estén resueltos.
+6. Iniciar el esqueleto Next.js + NestJS + Supabase CLI/Compose solo después de que requisitos bloqueantes estén resueltos.
 
 **Criterio para autorizar la primera factura de prueba:** reglas aprobadas y versionadas, lecturas de entrada conocidas, cálculo verificable por dos vías, permisos probados, y salida explicada línea por línea. La puesta en producción requiere además backup restaurable, privacidad y responsables definidos.
 
@@ -855,3 +906,4 @@ Antes de empezar a programar:
 | Versión | Cambio |
 |---|---|
 | 1.0 | Consolidación de requisitos recuperados y solicitud actual; acuerdos, propuestas y pendientes separados. |
+| 1.1 | Backend separado en NestJS, hosting, seguridad de API y Storage, Zustand y Sentry (ADR 0001). |
