@@ -464,7 +464,7 @@ Configuración:
 | Opción | Valor |
 |---|---|
 | Diseño | Table |
-| Filtro | Status = No iniciado |
+| Filtro | Status = No iniciado, Listo |
 | Ordenar por | Priority |
 
 Campos visibles:
@@ -564,7 +564,7 @@ Importante: una Issue sin responsable asignado no aparecerá en My Work.
 | Vista | Diseño | Filtro principal | Objetivo |
 |---|---|---|---|
 | General | Board | Ninguno | Control general |
-| Backlog | Table | No iniciado | Tareas pendientes |
+| Backlog | Table | No iniciado, Listo | Tareas pendientes |
 | Roadmap | Roadmap | Según planificación | Fases y fechas |
 | Bugs | Table | Label: bug | Corrección de errores |
 | My Work | Board | Assignee: @me | Trabajo personal |
@@ -588,6 +588,8 @@ Configurar las siguientes automatizaciones disponibles.
 | Item added to project | Status = No iniciado |
 | Issue closed | Status = Terminado |
 | Issue reopened | Status = En progreso |
+
+La automatización `Issue closed` no distingue el motivo del cierre. Si una Issue se cierra como duplicada o no planificada, quítala o archívala del Project a mano para que no cuente como trabajo terminado.
 
 También configurar, si está disponible:
 
