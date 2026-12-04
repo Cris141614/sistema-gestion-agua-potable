@@ -532,36 +532,40 @@ Redis, RabbitMQ/“Core Rabbit” u otros brokers **no están acordados ni son n
 services:
   web:
     build:
-      context: ./apps/web
+      context: .
+      dockerfile: apps/web/Dockerfile
       target: development
+    working_dir: /repo/apps/web
     command: npm run dev -- --hostname 0.0.0.0
     ports:
       - "3000:3000"
     env_file:
       - apps/web/.env.local
     volumes:
-      - ./apps/web:/app
-      - web_node_modules:/app/node_modules
+      - .:/repo
+      - web_node_modules:/repo/node_modules
 
   api:
     build:
-      context: ./apps/api
+      context: .
+      dockerfile: apps/api/Dockerfile
       target: development
+    working_dir: /repo/apps/api
     command: npm run start:dev
     ports:
       - "4000:4000"
     env_file:
       - apps/api/.env
     volumes:
-      - ./apps/api:/app
-      - api_node_modules:/app/node_modules
+      - .:/repo
+      - api_node_modules:/repo/node_modules
 
 volumes:
   web_node_modules:
   api_node_modules:
 ```
 
-Este ejemplo es solo una base a adaptar al Dockerfile, sistema operativo y versión de runtime elegidos. La URL y claves locales de Supabase se obtienen del entorno local; no son credenciales de producción. Evitar publicar puertos de base de datos fuera de `localhost`, usar versiones fijadas y no incluir `.env.local` en Git. Supabase debe estar iniciado con CLI antes de usar la app.
+El contexto de build es la raíz del repositorio para que cada aplicación resuelva `packages/shared` y el `package.json` de workspaces. Este ejemplo es solo una base a adaptar al Dockerfile, sistema operativo y versión de runtime elegidos. La URL y claves locales de Supabase se obtienen del entorno local; no son credenciales de producción. Evitar publicar puertos de base de datos fuera de `localhost`, usar versiones fijadas y no incluir `.env.local` en Git. Supabase debe estar iniciado con CLI antes de usar la app.
 
 ### Variables de entorno (nombres ilustrativos)
 
@@ -590,10 +594,15 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 
 ### Autenticación y API
 
-- Supabase Auth emite el JWT. El frontend guarda la sesión en cookies `HttpOnly`, `Secure` y `SameSite=Lax` de su propio dominio; no se guardan tokens en `localStorage`.
-- El frontend envía el token al backend en `Authorization: Bearer`. NestJS lo verifica con las llaves públicas de Supabase (JWKS) y revisa rol y permisos en cada endpoint.
+- Supabase Auth emite el JWT. El frontend inicia sesión directo con Supabase Auth usando la clave pública.
+- La sesión se guarda en cookies `Secure` y `SameSite=Lax` del dominio del frontend, manejadas por `@supabase/ssr`. No son `HttpOnly` porque el cliente necesita leer el token para enviarlo al backend; no se guardan tokens en `localStorage`.
+- El token de acceso dura poco y el cliente de Supabase lo renueva solo con el refresh token, que se rota en cada uso. Tras recargar la página, el cliente recupera la sesión desde la cookie.
+- En cada petición, el cliente de API toma el token vigente de la sesión y lo envía en `Authorization: Bearer`. NestJS lo verifica con las llaves públicas de Supabase (JWKS) y revisa rol y permisos en cada endpoint.
+- Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
+- Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
 - CORS solo acepta el dominio del frontend; nunca `*`.
-- Rate limit con `@nestjs/throttler`, más estricto en inicio de sesión, sincronización y subida de archivos.
+- Inicio de sesión: como va directo a Supabase Auth, su límite se configura en los rate limits de Auth del proyecto de Supabase, con CAPTCHA si hay abuso.
+- API: rate limit con `@nestjs/throttler`, más estricto en sincronización y subida de archivos.
 - Cabeceras de seguridad con Helmet. Los errores no muestran trazas ni detalles internos.
 - Toda entrada se valida con Zod en el backend, aunque ya se haya validado en el formulario.
 - Revalidar rol, propiedad y estado del período en cada acción crítica; la ocultación de botones no es autorización.
