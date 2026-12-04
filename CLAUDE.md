@@ -84,10 +84,6 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 
 La estructura objetivo completa está en `SPEC.md` §11. Crea cada carpeta cuando reciba su primer archivo real; no uses `.gitkeep` para adelantar carpetas vacías.
 
-## Pendiente de alinear
-
-- Las fases del campo `Phase` del Project (10, guía de GitHub) no coinciden con el roadmap de `SPEC.md` §19 (9 fases). Hay que decidir cuál manda y ajustar el otro.
-
 ## Comandos
 
 Todavía no hay. Agrégalos aquí cuando exista `package.json` (instalar, desarrollo, lint, tipos, pruebas, build).
