@@ -671,8 +671,9 @@ Criterios de aceptación:
 - [ ] Permitir introducir lectura actual.
 - [ ] Validar el consumo.
 - [ ] Guardar el registro.
-- [ ] Permitir funcionamiento offline.
 - [ ] Evitar lecturas duplicadas.
+
+El funcionamiento offline va en una Issue aparte de la Fase 6.
 
 ---
 
