@@ -264,20 +264,19 @@ Representa el tamaño o esfuerzo estimado de una tarea.
 
 Tipo: `Single select`
 
-Organiza las tareas por las fases generales del proyecto.
+Organiza las tareas por las fases del roadmap de `SPEC.md` §19. Si el roadmap cambia, se actualiza primero `SPEC.md` y después este campo.
 
 | Valor | Fase |
 |---|---|
-| Fase 1 | Análisis y requisitos |
-| Fase 2 | Diseño UX/UI |
-| Fase 3 | Arquitectura |
-| Fase 4 | Preparación técnica y repositorio |
-| Fase 5 | Base de datos y autenticación |
-| Fase 6 | Módulos administrativos |
-| Fase 7 | Facturación y pagos |
-| Fase 8 | Funcionamiento offline |
-| Fase 9 | Reportes y pruebas |
-| Fase 10 | Despliegue y puesta en funcionamiento |
+| Fase 1 | Cerrar reglas de negocio |
+| Fase 2 | Requisitos y diseño |
+| Fase 3 | Preparar repositorio y documentación |
+| Fase 4 | Base técnica y auth |
+| Fase 5 | Padrón y lecturas online |
+| Fase 6 | Offline-first |
+| Fase 7 | Tarifas, facturas, pagos y recibos |
+| Fase 8 | Reportes, auditoría y piloto |
+| Fase 9 | Despliegue y operación |
 
 ## 5.4 Campo Start date
 
@@ -662,7 +661,7 @@ Campos:
 Status: No iniciado
 Priority: High
 Size: M
-Phase: Fase 6
+Phase: Fase 5
 ```
 
 Criterios de aceptación:
