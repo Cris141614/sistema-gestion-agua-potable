@@ -4,8 +4,8 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.0 — documento inicial consolidado |
-| Estado | Especificación para revisión; reglas de tarifa y operación aún por confirmar |
+| Versión | 1.2 — reglas de negocio actualizadas |
+| Estado | Reglas de negocio principales confirmadas; ejemplos de cobro y recibos pendientes de validación |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
 | Escala inicial conocida | Aproximadamente 100 viviendas |
@@ -42,7 +42,7 @@ La experiencia será una aplicación web progresiva (PWA) de uso sencillo, dise�
 3. Lecturas periódicas, historial y alertas de valores anómalos.
 4. Configuración versionada de cargos y reglas aprobadas.
 5. Cálculo, revisión y emisión de facturas por período.
-6. Registro de pagos, pagos parciales si se aprueban, recibos y asignación a deuda.
+6. Registro de pagos completos en efectivo, recibos y consulta de deuda; no se aceptan pagos parciales en la primera versión.
 7. Consulta de deudas y estados de cuenta.
 8. Sincronización offline, indicador de pendientes y resolución de excepciones.
 9. Reportes de lecturas, facturación, cobros y saldos.
@@ -60,16 +60,18 @@ La experiencia será una aplicación web progresiva (PWA) de uso sencillo, dise�
 
 ## 3. Personas usuarias y permisos
 
-Los nombres de roles son una propuesta; la cantidad real de personas y la distribución de responsabilidades deben confirmarse.
+En la primera versión, el único usuario será el encargado del agua. Él realiza lecturas, cobros, administración, correcciones y consultas; puede confirmar lecturas observadas, emitir facturas y registrar pagos sin aprobación previa de otra persona. Iniciará sesión con un correo personal existente.
 
-| Rol propuesto | Capacidades |
+Los roles de lecturista, tesorería y consulta de la tabla siguiente son posibilidades futuras, no usuarios confirmados para el alcance inicial.
+
+| Rol futuro | Capacidades propuestas |
 |---|---|
-| Administrador | Gestionar usuarios, viviendas, contadores, períodos, configuración y correcciones justificadas; consultar auditoría. |
-| Lecturista | Consultar su lista asignada, capturar lecturas offline, añadir observaciones y sincronizar. No cambia tarifas ni confirma ajustes contables. |
-| Cajero/Tesorero | Registrar y reversar pagos según permisos, emitir recibos y consultar caja/reportes financieros. |
-| Consulta/Auditor | Lectura de información autorizada y reportes; sin editar. |
+| Administrador | Gestionar viviendas, contadores, períodos, configuración y correcciones; consultar auditoría. |
+| Lecturista | Capturar lecturas y sincronizar. |
+| Cajero/Tesorero | Registrar pagos, emitir recibos y consultar reportes financieros. |
+| Consulta/Auditor | Consultar información y reportes autorizados. |
 
-No se debe asumir que una sola cuenta se comparte entre varias personas. Cada operación sensible debe conservar usuario, fecha, origen y motivo cuando corresponda. El modelo final de roles se confirmará antes de activar RLS y definir la navegación.
+Las operaciones conservan autoría e historial. Si se pierde o roban el teléfono del encargado, se bloquea el acceso de ese dispositivo y se avisa al responsable técnico.
 
 ## 4. Requisitos funcionales
 
@@ -103,16 +105,16 @@ No se debe asumir que una sola cuenta se comparte entre varias personas. Cada op
 - Desglosar cargos, períodos, ajustes y saldo previo.
 - Guardar copia del detalle de cálculo y de la versión tarifaria utilizada.
 - Permitir revisar el lote antes de emitirlo.
-- Una factura emitida no cambia al editarse la tarifa futura. Una corrección crea ajuste, nota o factura sustituta según política por definir.
+- Una tarifa nueva no cambia facturas ni períodos ya iniciados. El encargado puede corregir una factura cerrada sin reabrir el período; el sistema conserva el valor original y un historial completo de quién cambió qué y cuándo.
 
 ### RF-05 — Pagos y saldos
 
-- Registrar fecha, importe, moneda, método, referencia y usuario cuando aplique.
+- Registrar fecha, importe, moneda, medio de pago y usuario. En la primera versión solo se acepta efectivo.
 - Asociar el pago con una o varias facturas mediante asignaciones explícitas.
 - Emitir número de recibo único y permitir impresión/descarga.
 - Mantener saldo calculado desde cargos, ajustes, pagos y asignaciones.
-- No eliminar pagos asentados; una reversión conserva el original y su motivo.
-- El comportamiento offline de pagos requiere la política indicada en “Decisiones pendientes”.
+- No se aceptan pagos parciales. Un excedente se devuelve después, cuando acuerde el encargado.
+- El encargado registra el motivo de una anulación o corrección cuando lo considera necesario. La política de pagos offline sigue pendiente.
 
 ### RF-06 — Consultas y reportes
 
@@ -129,49 +131,56 @@ No se debe asumir que una sola cuenta se comparte entre varias personas. Cada op
 - Mostrar errores y permitir reintento manual sin duplicar registros.
 - Separar sincronización completada de validación/aprobación de negocio.
 
-## 5. Reglas de negocio conocidas y por decidir
+## 5. Reglas de negocio confirmadas y pendientes
 
-### Reglas estructurales confirmadas
+Las reglas confirmadas en conversación con Cristofer el 2026-12-17 están desarrolladas en [Reglas confirmadas y pendientes](docs/requisitos/reglas-negocio.md). El registro original de la reunión está en esa misma nota. Esta sección resume las decisiones que afectan el producto y los cálculos.
 
-1. El sistema se dirige a la gestión de una aldea y aproximadamente 100 viviendas.
-2. La falta de cobertura suficiente exige que la captura de trabajo en campo funcione sin Internet.
-3. La identificación de una visita debe facilitarse con la serie del contador y los datos de la vivienda.
-4. El consumo se deriva de lectura actual menos lectura anterior cuando ambas lecturas son comparables y válidas.
-5. Se contempla un derecho/cargo mensual, pero su importe, aplicabilidad y tratamiento requieren confirmación.
-6. Se contemplan pagos, deudas y multas, pero no se conocen las reglas monetarias ni sancionatorias.
-7. Debe existir historial, comprobantes y reportes mensuales.
+### Tarifas y conexiones
 
-### Reglas provisionales de integridad
+- Moneda: quetzales (Q). El contador mide m³ enteros, sin decimales.
+- Con servicio activo y 0 m³ se cobra Q25 de cargo fijo.
+- De 1 a 5 m³, el total es Q50, incluido el cargo fijo de Q25. Cada m³ que exceda los 5 agrega Q3.50. Ejemplo: 6 m³ cuestan Q53.50 antes de multas o saldos previos.
+- El total de la factura se redondea hacia abajo al múltiplo de Q0.50 anterior. Ejemplo: Q53.99 se cobra como Q53.50.
+- Una conexión nueva cuesta Q1,500, se paga de una vez y el solicitante aporta los materiales.
+- El encargado solo puede actualizar la tarifa después de su aprobación por el COCODE en reunión. La nueva tarifa rige desde el período mensual siguiente y no cambia períodos ya iniciados.
 
-- Una lectura pertenece a un contador y a un período/instante; no se acepta duplicar el mismo evento por reintento de red.
-- Si una lectura baja respecto de la anterior, se marca como excepción. No se corrige ni se convierte a cero automáticamente.
-- Cambio de contador, reinicio del medidor, rollover, lectura estimada, vivienda vacía y servicio suspendido requieren tratamiento aprobado.
-- El consumo calculado conserva las lecturas de origen, unidad, regla y versión utilizadas.
-- Las facturas emitidas y los pagos asentados se corrigen mediante eventos compensatorios auditables.
-- Fechas de períodos y zona horaria se definen explícitamente; los documentos y recibos muestran fecha local de Guatemala si se confirma esa operación.
-- Importes se almacenan como decimal exacto en la moneda acordada, nunca como punto flotante binario.
+### Períodos, lecturas y excepciones
 
-### Tabla de decisiones tarifarias pendientes
+- Las lecturas se realizan los días 1 y 2 de cada mes. El período cierra el día 3 y no se reabre.
+- Si no se puede leer un contador, la lectura queda pendiente. La siguiente lectura se factura en una sola factura con el consumo acumulado.
+- Si la lectura actual es menor que la anterior, el total a pagar ese mes es Q50. Incluye Q25 de multa y cualquier deuda anterior; no se suma otro importe ese mes.
+- El encargado determina si un contador está dañado. Si no se reemplaza, se cobra multa de Q150 al mes desde el mes siguiente al diagnóstico. La multa deja de cobrarse durante el mismo mes en que se cambia el contador.
+- Una vivienda vacía paga Q25 mientras el servicio siga activo. Al registrar un corte, deja de generar el cargo mensual desde ese mismo período.
 
-| Pregunta | Estado | Dato requerido antes de implementar |
-|---|---|---|
-| Moneda y precisión/redondeo | Pendiente | Moneda, decimales y regla de redondeo |
-| Cargo fijo/derecho mensual | Pendiente | Importe, si aplica a toda vivienda y excepciones |
-| Tarifa por consumo | Pendiente | Precio por unidad o bandas completas con límites y precios |
-| Unidad del contador | Pendiente | m³, litros u otra; decimales legibles del medidor |
-| Ciclo de lectura | Pendiente | Duración, fechas y tratamiento de período corto/largo |
-| Lectura no disponible | Pendiente | Estimación, diferimiento, promedio u otra regla aprobada |
-| Lectura menor/reinicio/rollover | Pendiente | Procedimiento y quién autoriza la corrección |
-| Multa, recargo e interés | Pendiente | Causales, importes/fórmula, fechas y excepciones |
-| Vencimiento y mora | Pendiente | Fecha límite y momento de aplicar consecuencia |
-| Pagos parciales y orden de aplicación | Pendiente | A factura actual, deuda antigua, multas, u orden aprobado |
-| Crédito, sobrepago y devolución | Pendiente | Tratamiento y autorización |
-| Redondeo por factura | Pendiente | Por concepto, subtotal o total |
-| Viviendas inactivas/suspendidas | Pendiente | Si siguen acumulando cargo fijo u otros conceptos |
-| Corrección de factura cerrada | Pendiente | Nota de crédito/débito, sustitución y aprobación |
+### Mora, corte y reconexión
 
-No ingresar tarifas o multas de ejemplo como valores reales en configuración, fixtures productivos ni facturas.
+- La factura vence el día 2. Por cada factura impaga se agrega Q25 el primer día 3 y otros Q25 cada día 3 de los meses siguientes mientras continúe pendiente.
+- Si una factura vencida el 2 de enero sigue impaga, la orden de desconexión se emite el 3 de abril, al cumplirse tres meses desde el primer día de mora.
+- La orden deja el servicio pendiente de corte. El encargado realiza el corte y lo registra; el sistema no declara el servicio cortado automáticamente.
+- La reconexión cuesta Q1,000 más todas las facturas y multas pendientes.
 
+### Responsables, pagos y correcciones
+
+- La deuda queda asociada a la vivienda/servicio cuando cambia el responsable. El nuevo responsable debe pagarla; el cambio de responsable no tiene cobro.
+- En la primera versión solo el encargado usa el sistema y solo se acepta efectivo. No se aceptan pagos parciales; se paga el total pendiente.
+- Un excedente se devuelve después, en el momento que acuerde el encargado.
+- El encargado puede corregir directamente una factura cerrada sin reabrir el período. Se conserva el valor original y el historial completo de cambios (autor, fecha y cambio realizado). El motivo de una corrección o anulación se registra cuando el encargado lo considera necesario.
+- Si se pierde o roban el teléfono, se bloquea el acceso de ese dispositivo y se avisa al responsable técnico.
+
+### Evidencia, recibos, reportes y carga inicial
+
+- Las fotos de contadores se toman solo en casos excepcionales, con consentimiento de los vecinos. Se conservan mientras sean necesarias para respaldar la lectura, con revisión periódica.
+- Los recibos deben tener versión tamaño carta, versión pequeña equivalente al talonario actual y PDF para compartir. Llevan la firma del encargado.
+- Los reportes mensuales y anuales incluyen consumo total en m³, monto facturado, monto cobrado y saldo pendiente. El encargado los revisa y los presenta al COCODE.
+- La carga inicial incluye el mes anterior y todas las deudas aún pendientes de meses más antiguos. El encargado valida viviendas, lecturas y saldos antes de iniciar cobros.
+
+### Elementos aún pendientes
+
+- Recibir 2 o 3 ejemplos reales de cobro anonimizados para contrastar los cálculos.
+- Recibir ejemplos del recibo y talonario actuales sin datos personales para confirmar encabezado y campos.
+- Definir dominio, presupuesto/hosting, respaldos y recuperación, y otros requisitos operativos antes de producción (ver §21).
+
+No ingresar datos de vecinos ni importes de ejemplo como valores reales en configuración o facturas.
 ## 6. Flujos operativos
 
 ### 6.1 Preparar un período
@@ -220,7 +229,7 @@ No ingresar tarifas o multas de ejemplo como valores reales en configuración, f
 1. Revisar viviendas sin lectura, facturas no emitidas, pagos pendientes y conflictos.
 2. Conciliar total emitido, total cobrado, saldo inicial/final y ajustes.
 3. Generar informe con fecha y filtros.
-4. Cerrar período bajo permiso definido; conservar cambios posteriores como ajustes auditables.
+4. Cerrar el período el día 3. No reabrirlo; las correcciones de facturas cerradas conservan el historial y no reabren el período.
 
 ## 7. PWA, interfaz y accesibilidad
 
@@ -363,7 +372,7 @@ attempt_count / last_error_code
 - **No usar “última escritura gana”** para lecturas, facturas ni pagos.
 - Lecturas distintas para el mismo contador/período se conservan como eventos separados y requieren revisión según regla aprobada.
 - Una edición concurrente de datos no financieros puede usar control optimista (`version`/`updated_at`) y mostrar comparación antes de sobrescribir.
-- Facturas, recibos y pagos son inmutables después de confirmar; usar eventos de corrección/reversión.
+- Los documentos financieros confirmados conservan su valor original y versiones auditables. El encargado puede corregir directamente una factura cerrada sin reabrir el período; el sistema registra autor, fecha y cambios. Los pagos asentados se corrigen mediante reversión auditada.
 - Si usuario/permiso expiró durante trabajo offline, conservar en el dispositivo, no elevar privilegios y solicitar reautenticación/revisión al sincronizar.
 - La hora del dispositivo es informativa; el servidor agrega `received_at` y mantiene ambas marcas.
 
@@ -613,7 +622,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 - Máximo 5 MB por archivo y solo JPG, PNG o WebP. El límite se configura en el bucket y se verifica en el backend.
 - Las imágenes se comprimen en el dispositivo antes de subirlas, con un objetivo cercano a 300 KB, para no agotar el almacenamiento del plan gratuito.
 - Se muestran con URLs firmadas de vida corta, nunca públicas.
-- No guardar foto de recibos o lecturas salvo necesidad y consentimiento aprobados, con retención definida.
+- Las fotos de contadores solo se guardan en casos excepcionales y con consentimiento; se conservan mientras respalden la lectura, con revisión periódica.
 
 ### Datos y operación
 
@@ -771,16 +780,16 @@ Orden recomendado para reducir retrabajo:
 
 ### Fase 1 — Cerrar reglas de negocio
 
-- Validar ciclo mensual, unidad, moneda, bandas, cargos, multas, vencimiento, excepciones, recibos y cierre.
-- Confirmar roles, dispositivos, responsables, formularios actuales y tratamiento de datos.
-- Criterio de salida: tabla tarifaria y reglas firmadas/aprobadas por autoridad comunitaria.
+- Reglas de negocio principales confirmadas y registradas en §5 y `docs/requisitos/reglas-negocio.md`.
+- Pendiente: validar cálculos con 2 o 3 ejemplos anonimizados y revisar ejemplos actuales de recibo/talonario.
+- Criterio de salida: ejemplos revisados y diferencias resueltas antes de implementar facturación y comprobantes.
 
 ### Fase 2 — Requisitos y diseño
 
 - Convertir RF/decisiones pendientes en Issues y criterios de aceptación.
 - Dibujar contexto, flujo de lectura, facturación y pago.
 - Crear wireframes y prototipos Figma de los cinco flujos prioritarios.
-- Validar prototipo con lecturista/tesorería antes de desarrollo.
+- Validar prototipo con el encargado del agua antes de desarrollo.
 
 ### Fase 3 — Preparar repositorio y documentación
 
@@ -839,30 +848,19 @@ Orden recomendado para reducir retrabajo:
 
 ## 21. Decisiones pendientes priorizadas
 
-### Bloqueantes para cálculo y facturación
+### Antes de validar facturación y recibos
 
-1. Tarifas completas: cargo fijo, bandas/umbrales/precio, unidad, vigencia y redondeo.
-2. Multas, recargos/intereses, causales, vencimiento, excepciones y autoridad que aprueba.
-3. Moneda, pagos parciales, crédito/sobrepago y orden de asignación.
-4. Frecuencia y fechas del ciclo; lectura estimada, contador nuevo/cambiado/roto, rollover y servicio inactivo.
-5. Correcciones de factura emitida y período cerrado.
+1. Recibir 2 o 3 ejemplos reales de cobro anonimizados y comprobarlos contra las reglas confirmadas en §5.
+2. Recibir ejemplos del recibo y talonario actuales sin datos personales para definir encabezado y campos definitivos.
+3. Definir el tratamiento offline de pagos antes de habilitar registro de pagos sin conexión.
 
-### Bloqueantes para operación offline/seguridad
+### Antes de producción
 
-6. Quiénes usarán el sistema, roles y si varios usuarios capturan el mismo período.
-7. Teléfonos/tabletas, dispositivos compartidos, bloqueo, pérdida y retención de datos offline.
-8. Evidencia fotográfica: necesidad, consentimiento, almacenamiento y retención.
-9. Política de aprobación de lecturas/facturas/pagos, auditoría y anulaciones.
-
-### Necesarios antes de producción
-
-10. Región, dominio, presupuesto para planes de pago y responsable operativo; los proveedores están en §16.
-11. Backup/PITR, retención, restauración, disponibilidad y recuperación.
-12. Proceso de importación inicial del padrón e historial, permisos y conciliación.
-13. Política de privacidad/comunidad, soporte, capacitación e incidentes.
-14. Configuración de correo y recuperación de Auth. Sentry está confirmado y sus reglas de datos están en §13.
-15. Confirmar si “Core Rabbit” significaba CodeRabbit; se ha tomado como CodeRabbit por tu aclaración actual. RabbitMQ no forma parte de la arquitectura inicial.
-
+4. Confirmar dominio, presupuesto y planes de hosting; los proveedores previstos están en §16.
+5. Definir política de respaldos/PITR, retención, restauración, disponibilidad y responsable de recuperación.
+6. Acordar política de privacidad, soporte, capacitación e incidentes con la comunidad.
+7. Definir configuración de autenticación y recuperación de cuenta usando el correo personal existente del encargado; no documentar su dirección en el repositorio.
+8. Convertir pendientes prioritarios en Issues del board con criterios de aceptación.
 ## 22. Glosario
 
 | Término | Significado |
@@ -881,12 +879,13 @@ Orden recomendado para reducir retrabajo:
 
 Antes de empezar a programar:
 
-1. Completar y aprobar la tabla de tarifas/multas y las reglas de excepción.
-2. Confirmar roles, dispositivos y política offline.
-3. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
-4. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con quienes los operarán.
-5. Confirmar la estructura `docs/`, migraciones canónicas y decisiones de seguridad mediante ADR.
-6. Iniciar el esqueleto Next.js + NestJS + Supabase CLI/Compose solo después de que requisitos bloqueantes estén resueltos.
+1. Contrastar las reglas confirmadas con 2 o 3 ejemplos de cobro anonimizados.
+2. Revisar el recibo y talonario actuales sin datos personales para definir campos y diseño.
+3. Acordar pagos offline, dispositivos y recuperación de cuenta para el uso inicial.
+4. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
+5. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con el encargado.
+6. Confirmar migraciones canónicas y decisiones de seguridad mediante ADR.
+7. Iniciar el esqueleto Next.js + NestJS + Supabase CLI/Compose cuando los pendientes bloqueantes estén resueltos.
 
 **Criterio para autorizar la primera factura de prueba:** reglas aprobadas y versionadas, lecturas de entrada conocidas, cálculo verificable por dos vías, permisos probados, y salida explicada línea por línea. La puesta en producción requiere además backup restaurable, privacidad y responsables definidos.
 
@@ -907,3 +906,4 @@ Antes de empezar a programar:
 |---|---|
 | 1.0 | Consolidación de requisitos recuperados y solicitud actual; acuerdos, propuestas y pendientes separados. |
 | 1.1 | Backend separado en NestJS, hosting, seguridad de API y Storage, Zustand y Sentry (ADR 0001). |
+| 1.2 | Reglas confirmadas de tarifa, mora, lecturas, pagos, usuarios, recibos, reportes y carga inicial; pendientes reorganizados. |

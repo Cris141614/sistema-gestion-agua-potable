@@ -7,6 +7,8 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 | Documento | Contenido |
 |---|---|
 | [SPEC.md](../SPEC.md) | Especificación maestra del producto |
+| [requisitos/reglas-negocio.md](requisitos/reglas-negocio.md) | Reglas de negocio confirmadas y elementos pendientes de evidencia |
+| [requisitos/respuestas-cocode-2026-12-04.md](requisitos/respuestas-cocode-2026-12-04.md) | Registro original de respuestas del COCODE |
 | [operaciones/configuracion-github.md](operaciones/configuracion-github.md) | Configuración de GitHub y flujo de trabajo |
 | [arquitectura/adr/0001-backend-nestjs.md](arquitectura/adr/0001-backend-nestjs.md) | ADR 0001: backend en NestJS, hosting y seguridad |
 
@@ -17,7 +19,7 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 | Alcance y límites | §2 |
 | Roles y permisos | §3 |
 | Requisitos funcionales | §4 |
-| Reglas de negocio y decisiones tarifarias pendientes | §5 |
+| Reglas de negocio confirmadas y pendientes | §5 y [nota de reglas](requisitos/reglas-negocio.md) |
 | Flujos operativos | §6 |
 | PWA, interfaz y pantallas | §7 |
 | Arquitectura | §8 |
