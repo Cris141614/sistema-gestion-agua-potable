@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.5 — recibos y respaldos |
+| Versión | 1.6 — base técnica |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -387,7 +387,8 @@ flowchart LR
 - **Zod:** esquemas compartidos entre frontend y backend en `packages/shared`.
 - **React Hook Form:** formularios con validación Zod.
 - **Sentry:** errores de frontend y backend, con las reglas de privacidad de §13.
-- **Vitest/Testing Library y Playwright (propuestos):** pruebas unitarias, de interfaz y end-to-end.
+- **Vitest y Testing Library:** pruebas unitarias y de interfaz.
+- **Playwright (propuesto):** pruebas end-to-end.
 
 ### Compatibilidad SPA/PWA
 
@@ -486,7 +487,7 @@ Los datos maestros (viviendas, contadores, usuarios, versiones de tarifa) se sep
 
 ## 11. Estructura del repositorio
 
-Monorepo con dos aplicaciones, frontend y backend, y un paquete compartido para esquemas Zod y tipos. La herramienta de workspaces se elige al iniciar la Fase 4.
+Monorepo con dos aplicaciones, frontend y backend, y un paquete compartido para esquemas Zod y tipos. Usa npm workspaces y Node.js 24.
 
 ```text
 sistema-gestion-agua-potable/
@@ -561,7 +562,7 @@ sistema-gestion-agua-potable/
 ├─ packages/
 │  └─ shared/                     # esquemas Zod y tipos compartidos
 ├─ supabase/
-│  ├─ config.toml
+│  ├─ config.jsonc
 │  ├─ migrations/
 │  ├─ seed.sql                     # datos ficticios locales únicamente
 │  └─ tests/                       # políticas SQL/RLS
@@ -580,7 +581,7 @@ sistema-gestion-agua-potable/
 
 - Organizar por dominio: `features` en el frontend y `modules` en el backend. El cálculo de facturación vive en un servicio del backend testeable, sin depender de la interfaz.
 - Validar de nuevo en el backend toda entrada que llega del navegador, con los mismos esquemas Zod.
-- Mantener esquemas/migraciones SQL versionados. Supabase CLI gestiona el stack local y sus migraciones; Drizzle aporta tipado y consultas al backend. Elegir una única fuente de verdad de migraciones al iniciar. **Recomendación:** migraciones SQL de Supabase como artefacto canónico y Drizzle alineado con ese esquema; no mantener dos historiales divergentes.
+- Mantener esquemas/migraciones SQL versionados. Supabase CLI gestiona el stack local y sus migraciones; Drizzle aporta tipado y consultas al backend. Las migraciones SQL de `supabase/migrations/` son la única fuente de verdad; Drizzle se alinea con ese esquema y no genera su propio historial.
 - Separar archivos de producción, secretos y datos reales del código y de fixtures.
 
 ## 12. Entorno local y Docker Compose
@@ -702,7 +703,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 ### Revisión automatizada y CI
 
 - **CodeRabbit** revisa PRs y aporta comentarios; no reemplaza la aprobación humana ni CI.
-- GitHub Actions: instalar dependencias con lockfile, lint, verificación TypeScript, unit/integration, pruebas RLS cuando corresponda y build.
+- GitHub Actions corre en cada push y PR: dependencias con lockfile, lint, TypeScript, pruebas, build y arranque de la base con sus migraciones. Las pruebas RLS se agregan con la primera política.
 - CodeQL y revisión de dependencias/secretos como checks separados.
 - Proteger `main` y `develop` con checks requeridos, PR, conversación resuelta y bloqueo de force-push/eliminación según política acordada.
 - Las revisiones requeridas se ajustan al tamaño del equipo real; no exigir un segundo aprobador si no existe.
@@ -958,7 +959,7 @@ Antes de empezar a programar:
 3. Acordar pagos offline, dispositivos y recuperación de cuenta para el uso inicial.
 4. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
 5. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con el encargado.
-6. Confirmar migraciones canónicas y decisiones de seguridad mediante ADR.
+6. Confirmar decisiones de seguridad mediante ADR.
 7. Iniciar el esqueleto Next.js + NestJS + Supabase CLI/Compose cuando los pendientes bloqueantes estén resueltos.
 
 **Criterio para autorizar la primera factura de prueba:** reglas aprobadas y versionadas, lecturas de entrada conocidas, cálculo verificable por dos vías, permisos probados, y salida explicada línea por línea. La puesta en producción requiere además backup restaurable, privacidad y responsables definidos.
@@ -984,3 +985,4 @@ Antes de empezar a programar:
 | 1.3 | Recibo tipo talonario, numeración mensual, pago por adelantado, fechas de lectura y pago, contador dañado, mes sin lectura y corrección de recibos pagados. |
 | 1.4 | Contenido del resumen mensual y anual, cuadre del saldo y total en efectivo. |
 | 1.5 | Recibos guardados como datos y respaldos cifrados en Google Drive (ADR 0002). |
+| 1.6 | npm workspaces, Node.js 24, Vitest y migraciones SQL de Supabase confirmados; CI en cada push. |

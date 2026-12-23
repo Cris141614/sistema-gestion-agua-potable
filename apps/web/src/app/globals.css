@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-azul-panalvia: #044c6d;
+  --color-crema: #fcf9ef;
+  --font-sans: var(--font-inter);
+  --font-title: var(--font-roboto-condensed);
+}
