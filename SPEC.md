@@ -4,8 +4,8 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.2 — reglas de negocio actualizadas |
-| Estado | Reglas de negocio principales confirmadas; ejemplos de cobro y recibos pendientes de validación |
+| Versión | 1.3 — reglas de cobro y del recibo |
+| Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
 | Escala inicial conocida | Aproximadamente 100 viviendas |
@@ -105,15 +105,18 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 - Desglosar cargos, períodos, ajustes y saldo previo.
 - Guardar copia del detalle de cálculo y de la versión tarifaria utilizada.
 - Permitir revisar el lote antes de emitirlo.
-- Una tarifa nueva no cambia facturas ni períodos ya iniciados. El encargado puede corregir una factura cerrada sin reabrir el período; el sistema conserva el valor original y un historial completo de quién cambió qué y cuándo.
+- Una tarifa nueva no cambia facturas ni períodos ya iniciados. El encargado puede corregir una factura cerrada sin reabrir el período: antes del pago se edita con historial; después del pago se anula y se emite otra.
 
 ### RF-05 — Pagos y saldos
 
 - Registrar fecha, importe, moneda, medio de pago y usuario. En la primera versión solo se acepta efectivo.
 - Asociar el pago con una o varias facturas mediante asignaciones explícitas.
-- Emitir número de recibo único y permitir impresión/descarga.
+- Emitir un recibo por cobro, aunque cubra varios meses, con número correlativo mensual y código interno único; permitir impresión/descarga.
+- Permitir pagar por adelantado el cargo fijo mensual de uno o varios meses.
+- Permitir que el encargado edite en pantalla cualquier dato de un recibo sin pagar; se genera otro PDF, se actualizan deuda y cuadre, y se conserva el historial.
+- Corregir un recibo ya pagado anulándolo y emitiendo otro con el mismo número y el total correcto; se cobra o devuelve solo la diferencia.
 - Mantener saldo calculado desde cargos, ajustes, pagos y asignaciones.
-- No se aceptan pagos parciales. Un excedente se devuelve después, cuando acuerde el encargado.
+- No se aceptan pagos parciales. Un excedente se devuelve después, cuando acuerde el encargado; un pago por adelantado registrado como tal no es un excedente.
 - El encargado registra el motivo de una anulación o corrección cuando lo considera necesario. La política de pagos offline sigue pendiente.
 
 ### RF-06 — Consultas y reportes
@@ -121,6 +124,7 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 - Buscar por vivienda, responsable, contador y período.
 - Ver ficha cronológica de lecturas, facturas, pagos y ajustes.
 - Generar reportes por período: lecturas realizadas/pendientes, facturas emitidas, cobros, saldos y excepciones.
+- Generar un resumen mensual y otro anual en PDF, en una hoja carta, con el contenido definido en §5.
 - Exportar solo formatos autorizados y registrar exportaciones sensibles.
 - Mostrar fecha de generación, período y filtros usados.
 
@@ -133,7 +137,7 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 
 ## 5. Reglas de negocio confirmadas y pendientes
 
-Las reglas confirmadas en conversación con Cristofer el 2026-12-17 están desarrolladas en [Reglas confirmadas y pendientes](docs/requisitos/reglas-negocio.md). El registro original de la reunión está en esa misma nota. Esta sección resume las decisiones que afectan el producto y los cálculos.
+Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12-23 están desarrolladas en [Reglas confirmadas y pendientes](docs/requisitos/reglas-negocio.md). El registro original de la reunión está en esa misma nota. Esta sección resume las decisiones que afectan el producto y los cálculos.
 
 ### Tarifas y conexiones
 
@@ -146,15 +150,17 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 están desar
 
 ### Períodos, lecturas y excepciones
 
-- Las lecturas se realizan los días 1 y 2 de cada mes. El período cierra el día 3 y no se reabre.
-- Si no se puede leer un contador, la lectura queda pendiente. La siguiente lectura se factura en una sola factura con el consumo acumulado.
-- Si la lectura actual es menor que la anterior, el total a pagar ese mes es Q50. Incluye Q25 de multa y cualquier deuda anterior; no se suma otro importe ese mes.
-- El encargado determina si un contador está dañado. Si no se reemplaza, se cobra multa de Q150 al mes desde el mes siguiente al diagnóstico. La multa deja de cobrarse durante el mismo mes en que se cambia el contador.
+- El encargado lee y cobra el día 30, el 31 o el 1. Siempre corresponde al agua del mes que termina. Ejemplo: el 30 o 31 de diciembre, o el 1 de enero, se cobra diciembre. El período cierra el día 3 y no se reabre.
+- Si no se puede leer un contador, la lectura queda pendiente. En la siguiente lectura se cobran los dos meses y los metros se reparten entre ellos. Ejemplo: 8 m³ en dos meses son 4 y 4, Q50 cada mes, Q100 en total. El mes en que no se pudo leer no genera multa.
+- Si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
+- El encargado determina si un contador está dañado y avisa al responsable, que tiene dos meses para cambiarlo. En esos dos meses se cobra lo mismo que el mes anterior y el recibo dice "Contador dañado".
+- Si no lo cambia, desde el tercer mes se cobran Q150 fijos al mes en lugar del cobro por consumo, sin importar cuánto consuma, hasta que lo cambie. En el mes del cambio ya no se cobran los Q150.
 - Una vivienda vacía paga Q25 mientras el servicio siga activo. Al registrar un corte, deja de generar el cargo mensual desde ese mismo período.
 
 ### Mora, corte y reconexión
 
-- La factura vence el día 2. Por cada factura impaga se agrega Q25 el primer día 3 y otros Q25 cada día 3 de los meses siguientes mientras continúe pendiente.
+- El último día para pagar es el 2 del mes siguiente al cobrado; desde el día 3 hay multa. Ejemplo: el agua de diciembre se paga a más tardar el 2 de enero. Por cada factura impaga se agrega Q25 el primer día 3 y otros Q25 cada día 3 de los meses siguientes mientras continúe pendiente.
+- Nadie puede perdonar una multa.
 - Si una factura vencida el 2 de enero sigue impaga, la orden de desconexión se emite el 3 de abril, al cumplirse tres meses desde el primer día de mora.
 - La orden deja el servicio pendiente de corte. El encargado realiza el corte y lo registra; el sistema no declara el servicio cortado automáticamente.
 - La reconexión cuesta Q1,000 más todas las facturas y multas pendientes.
@@ -164,20 +170,58 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 están desar
 - La deuda queda asociada a la vivienda/servicio cuando cambia el responsable. El nuevo responsable debe pagarla; el cambio de responsable no tiene cobro.
 - En la primera versión solo el encargado usa el sistema y solo se acepta efectivo. No se aceptan pagos parciales; se paga el total pendiente.
 - Un excedente se devuelve después, en el momento que acuerde el encargado.
-- El encargado puede corregir directamente una factura cerrada sin reabrir el período. Se conserva el valor original y el historial completo de cambios (autor, fecha y cambio realizado). El motivo de una corrección o anulación se registra cuando el encargado lo considera necesario.
+- El cargo fijo puede pagarse por adelantado. Ejemplo: un año de cargo fijo son 12 × Q25 = Q300. Este pago se registra como adelanto y no como excedente.
+- Si un mes pagado por adelantado tiene consumo, se cobra solo la diferencia. Ejemplo: con 3 m³ el mes cuesta Q50; como Q25 ya estaban pagados, se cobran Q25.
+- La multa por mora también se aplica a los meses con 0 m³. Ejemplo: tres meses atrasados con 0 m³, pagados antes de que venza el último, suman Q75 de cargo fijo y Q75 de multas, Q150 en total.
+- El encargado puede corregir una factura cerrada sin reabrir el período. Antes del pago la edita en pantalla. Se conserva el valor original y el historial completo de cambios (autor, fecha y cambio realizado).
+- Si el recibo ya se pagó, se anula y se emite otro con el mismo número y el total correcto. Solo se cobra o devuelve la diferencia y el anulado no suma al cuadre. Ejemplo: se cobraron Q50 y eran Q53.50; el vecino entrega Q3.50 y el recibo nuevo dice Q53.50.
+- El motivo de una corrección o anulación se registra cuando el encargado lo considera necesario.
 - Si se pierde o roban el teléfono, se bloquea el acceso de ese dispositivo y se avisa al responsable técnico.
 
 ### Evidencia, recibos, reportes y carga inicial
 
 - Las fotos de contadores se toman solo en casos excepcionales, con consentimiento de los vecinos. Se conservan mientras sean necesarias para respaldar la lectura, con revisión periódica.
 - Los recibos deben tener versión tamaño carta, versión pequeña equivalente al talonario actual y PDF para compartir. Llevan la firma del encargado.
-- Los reportes mensuales y anuales incluyen consumo total en m³, monto facturado, monto cobrado y saldo pendiente. El encargado los revisa y los presenta al COCODE.
+- La versión pequeña reproduce el talonario actual: 25 × 10 cm, con una matriz que conserva el encargado y una parte para el cliente. Siempre sale lleno desde el sistema.
+- El encargado puede seguir usando su talonario físico: la pantalla muestra los datos del recibo ya calculados, en el mismo orden, para copiarlos sin imprimir.
+- El PDF para enviar contiene un solo recibo, solo con la parte del cliente, y nunca datos de otra vivienda. La hoja carta horizontal con dos recibos es solo para imprimir y cortar.
+- Si se pagan varios meses juntos, se emite un solo recibo con el total.
+- El recibo se entrega solo después de recibir el pago. La palabra "Cancelado" marca los recibos pagados que aún no se han entregado.
+- Contenido de cada campo del recibo pequeño:
+
+| Campo | Contenido |
+|---|---|
+| No. (cliente) y Orden No. (matriz) | Número de recibo, con dos dígitos como mínimo: 01, 02, 10 |
+| Fecha | Último día del mes cobrado; el sistema guarda aparte la fecha real del pago |
+| Q. | Importe del agua sin multa |
+| La cantidad de | Metros cúbicos consumidos |
+| Por | Detalle del agua, la multa y el total cobrado |
+| Dirección | Se imprime el campo, siempre vacío |
+| Línea final | Lectura anterior y lectura actual |
+| Firma | Una sola firma digital del encargado, guardada como archivo privado y nunca en el repositorio |
+
+- El número es un correlativo que reinicia en 01 cada mes y se asigna al leer el contador, en el orden de la ruta, aunque la vivienda pague después. No identifica a la vivienda y el encargado puede cambiarlo. El sistema guarda además el mes, para que el código interno no se repita, y avisa si el número ya se usó ese mes.
+- La primera lectura de un contador se registra como lectura inicial y no genera cobro.
+- El cuadre suma el total cobrado, incluidas las multas, y no el importe del campo Q.
+- Los reportes mensuales y anuales caben en una hoja carta e incluyen consumo total en m³, monto facturado, monto cobrado, saldo pendiente, y cantidad de casas cobradas y pendientes. El encargado los revisa y los presenta al COCODE.
 - La carga inicial incluye el mes anterior y todas las deudas aún pendientes de meses más antiguos. El encargado valida viviendas, lecturas y saldos antes de iniciar cobros.
+
+### Reglas propuestas, por confirmar
+
+- El sistema maneja tres estados del recibo: pendiente, pagado sin entregar y entregado. Los pagados sin entregar salen además en una lista por entregar.
+- La deuda anterior no cambia por una lectura menor ni por un contador dañado: se suma aparte.
+- El importe que se repite durante los dos meses de contador dañado es el del agua, sin multas.
+- El encargado ve una alerta con las viviendas que llevan tres meses o más con el contador dañado.
+- No se cobra multa por una diferencia causada por un error del encargado.
+- Un recibo que cubre varios meses ya leídos lleva el número de la lectura más reciente y, como fecha, el último día del mes más reciente. No aplica a los pagos por adelantado.
+- La regla de los Q150 queda aprobada en un acta del COCODE antes de usarse.
 
 ### Elementos aún pendientes
 
-- Recibir 2 o 3 ejemplos reales de cobro anonimizados para contrastar los cálculos.
-- Recibir ejemplos del recibo y talonario actuales sin datos personales para confirmar encabezado y campos.
+- Reparto de los metros de un mes sin lectura cuando el total no se divide exacto entre los meses.
+- Cobro cuando un contador pasa dos meses seguidos o más sin lectura.
+- Número y fecha del recibo de un pago por adelantado, que no tiene lectura.
+- Validar con el encargado los cálculos y el recibo pequeño, y definir la versión carta con logo.
 - Definir dominio, presupuesto/hosting, respaldos y recuperación, y otros requisitos operativos antes de producción (ver §21).
 
 No ingresar datos de vecinos ni importes de ejemplo como valores reales en configuración o facturas.
@@ -220,9 +264,9 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 
 1. Buscar vivienda y consultar deuda por factura.
 2. Introducir importe y medio de pago permitido.
-3. Mostrar asignación resultante antes de confirmar.
-4. Confirmar y generar recibo único.
-5. Para reversión o corrección, crear operación compensatoria y guardar motivo.
+3. Mostrar asignación resultante antes de confirmar, incluidos los meses pagados por adelantado.
+4. Confirmar y generar un solo recibo por el total.
+5. Para corregir un recibo pagado, anularlo, emitir otro con el mismo número y registrar la diferencia cobrada o devuelta.
 
 ### 6.6 Cierre mensual
 
@@ -372,7 +416,7 @@ attempt_count / last_error_code
 - **No usar “última escritura gana”** para lecturas, facturas ni pagos.
 - Lecturas distintas para el mismo contador/período se conservan como eventos separados y requieren revisión según regla aprobada.
 - Una edición concurrente de datos no financieros puede usar control optimista (`version`/`updated_at`) y mostrar comparación antes de sobrescribir.
-- Los documentos financieros confirmados conservan su valor original y versiones auditables. El encargado puede corregir directamente una factura cerrada sin reabrir el período; el sistema registra autor, fecha y cambios. Los pagos asentados se corrigen mediante reversión auditada.
+- Los documentos financieros confirmados conservan su valor original y versiones auditables. El encargado puede corregir una factura cerrada sin reabrir el período, según §5; el sistema registra autor, fecha y cambios. Los pagos asentados se corrigen mediante reversión auditada.
 - Si usuario/permiso expiró durante trabajo offline, conservar en el dispositivo, no elevar privilegios y solicitar reautenticación/revisión al sincronizar.
 - La hora del dispositivo es informativa; el servidor agrega `received_at` y mantiene ambas marcas.
 
@@ -398,8 +442,11 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 | `tariff_rules` | versión, tipo de cargo o tramo, límites y fórmula/importe; restricciones que eviten solapes. |
 | `invoices` | vivienda, período, número único, estado, totales, versión tarifaria, fecha de emisión y snapshot. |
 | `invoice_lines` | factura, concepto, cantidad/unidad, precio/regla, subtotal y referencia al cálculo. |
-| `payments` | recibo único, vivienda, importe, moneda, fecha, método/referencia, actor, estado y reversión enlazada. |
+| `payments` | vivienda, importe, moneda, fecha, método/referencia, actor, estado y reversión enlazada. |
 | `payment_allocations` | pago, factura, importe; soporta asignaciones explícitas y parciales si se aprueban. |
+| `meter_damage_reports` | contador, fecha del aviso, fecha límite y fecha del cambio; define qué meses pagan Q150. |
+| `receipts` | vivienda, pago cuando exista, mes, número correlativo, estado, versión, snapshot de lo impreso y recibo al que reemplaza; cada edición crea una versión nueva. |
+| `advance_payments` | pago, vivienda, mes cubierto e importe; se descuenta de la factura de ese mes al emitirla. |
 | `adjustments` | vivienda/factura, tipo, importe, motivo, aprobación y actor; append-only o versionado. |
 | `attachments` | ruta privada, tipo, tamaño, hash, entidad/propietario y metadatos; política de acceso. |
 | `sync_events` | `event_id` único, actor, dispositivo opaco, tipo, recibido, resultado y código de conflicto; evitar guardar payload sensible redundante. |
@@ -407,7 +454,9 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 
 ### Restricciones a definir en la migración inicial
 
-- Unicidad de código de vivienda y número de recibo.
+- Unicidad de código de vivienda.
+- Unicidad de mes y número de recibo entre los recibos vigentes.
+- Unicidad de vivienda y mes entre los pagos por adelantado vigentes; los revertidos se conservan en el historial.
 - Unicidad de serie activa de contador y vigencias no solapadas.
 - Un evento de lectura idempotente por `event_id`; política de varias lecturas candidatas por período a confirmar.
 - `CHECK` para importes no negativos cuando aplique, importes positivos y estados válidos.
@@ -781,7 +830,8 @@ Orden recomendado para reducir retrabajo:
 ### Fase 1 — Cerrar reglas de negocio
 
 - Reglas de negocio principales confirmadas y registradas en §5 y `docs/requisitos/reglas-negocio.md`.
-- Pendiente: validar cálculos con 2 o 3 ejemplos anonimizados y revisar ejemplos actuales de recibo/talonario.
+- Reglas del recibo tipo talonario confirmadas.
+- Pendiente: confirmar las reglas propuestas de §5 y validar con el encargado los cálculos y el recibo.
 - Criterio de salida: ejemplos revisados y diferencias resueltas antes de implementar facturación y comprobantes.
 
 ### Fase 2 — Requisitos y diseño
@@ -850,8 +900,8 @@ Orden recomendado para reducir retrabajo:
 
 ### Antes de validar facturación y recibos
 
-1. Recibir 2 o 3 ejemplos reales de cobro anonimizados y comprobarlos contra las reglas confirmadas en §5.
-2. Recibir ejemplos del recibo y talonario actuales sin datos personales para definir encabezado y campos definitivos.
+1. Confirmar las reglas propuestas y los elementos pendientes de §5.
+2. Validar con el encargado los cálculos y el recibo pequeño, y definir la versión carta con logo.
 3. Definir el tratamiento offline de pagos antes de habilitar registro de pagos sin conexión.
 
 ### Antes de producción
@@ -879,8 +929,8 @@ Orden recomendado para reducir retrabajo:
 
 Antes de empezar a programar:
 
-1. Contrastar las reglas confirmadas con 2 o 3 ejemplos de cobro anonimizados.
-2. Revisar el recibo y talonario actuales sin datos personales para definir campos y diseño.
+1. Confirmar las reglas propuestas y los elementos pendientes de §5.
+2. Validar con el encargado los cálculos y el recibo pequeño.
 3. Acordar pagos offline, dispositivos y recuperación de cuenta para el uso inicial.
 4. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
 5. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con el encargado.
@@ -907,3 +957,4 @@ Antes de empezar a programar:
 | 1.0 | Consolidación de requisitos recuperados y solicitud actual; acuerdos, propuestas y pendientes separados. |
 | 1.1 | Backend separado en NestJS, hosting, seguridad de API y Storage, Zustand y Sentry (ADR 0001). |
 | 1.2 | Reglas confirmadas de tarifa, mora, lecturas, pagos, usuarios, recibos, reportes y carga inicial; pendientes reorganizados. |
+| 1.3 | Recibo tipo talonario, numeración mensual, pago por adelantado, fechas de lectura y pago, contador dañado, mes sin lectura y corrección de recibos pagados. |
