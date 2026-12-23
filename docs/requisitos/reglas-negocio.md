@@ -107,6 +107,8 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 **Regla confirmada por Cristofer el 2026-12-23:** el resumen mensual y el anual caben en una hoja carta e incluyen también la cantidad de casas cobradas y pendientes.
 
+**Regla confirmada por Cristofer el 2026-12-23:** el resumen muestra las conexiones nuevas, las reconexiones y los pagos por adelantado en líneas aparte del agua y las multas, y termina con el total en efectivo. El contenido completo está en SPEC §5.
+
 **Regla confirmada por Cristofer el 2026-12-17:** los recibos llevan la firma del encargado del agua.
 
 **Regla confirmada por Cristofer el 2026-12-17:** los reportes mensuales y anuales incluyen consumo total en m³, monto facturado, monto cobrado y saldo pendiente. El encargado revisa los reportes y los presenta al COCODE.

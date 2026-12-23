@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.3 — reglas de cobro y del recibo |
+| Versión | 1.4 — resumen mensual y anual |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -204,6 +204,20 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 - La primera lectura de un contador se registra como lectura inicial y no genera cobro.
 - El cuadre suma el total cobrado, incluidas las multas, y no el importe del campo Q.
 - Los reportes mensuales y anuales caben en una hoja carta e incluyen consumo total en m³, monto facturado, monto cobrado, saldo pendiente, y cantidad de casas cobradas y pendientes. El encargado los revisa y los presenta al COCODE.
+- Contenido de cada resumen:
+
+| Sección | Contenido |
+|---|---|
+| Cifras principales | Agua consumida, facturado, cobrado y pendiente |
+| Casas (mensual) | Cobradas, pendientes y total |
+| Agua del mes (mensual) | Casas, metros y dinero por consumo: 0 m³, de 1 a 5 m³ y más de 5 m³ |
+| Mes por mes (anual) | Metros, agua, multas, facturado, cobrado, pendiente al cierre y casas cobradas y pendientes |
+| Cuadre del saldo | Saldo anterior + agua + multas − cobrado − adelantos usados = pendiente |
+| Dinero recibido | Agua del período, agua de meses atrasados y multas; aparte, conexiones nuevas, reconexiones y pagos por adelantado; al final, total en efectivo |
+| Firmas | Encargado del agua y recibido por el COCODE |
+
+- En los resúmenes, facturado es el agua más las multas aplicadas, y cobrado es solo el agua y las multas pagadas.
+- Un pago por adelantado suma al efectivo cuando se recibe y baja el saldo cuando se usa. Ejemplo: Q300 por un año suman Q300 al efectivo del mes en que se pagan y descuentan Q25 del saldo en cada mes cubierto.
 - La carga inicial incluye el mes anterior y todas las deudas aún pendientes de meses más antiguos. El encargado valida viviendas, lecturas y saldos antes de iniciar cobros.
 
 ### Reglas propuestas, por confirmar
@@ -958,3 +972,4 @@ Antes de empezar a programar:
 | 1.1 | Backend separado en NestJS, hosting, seguridad de API y Storage, Zustand y Sentry (ADR 0001). |
 | 1.2 | Reglas confirmadas de tarifa, mora, lecturas, pagos, usuarios, recibos, reportes y carga inicial; pendientes reorganizados. |
 | 1.3 | Recibo tipo talonario, numeración mensual, pago por adelantado, fechas de lectura y pago, contador dañado, mes sin lectura y corrección de recibos pagados. |
+| 1.4 | Contenido del resumen mensual y anual, cuadre del saldo y total en efectivo. |
