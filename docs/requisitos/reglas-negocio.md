@@ -27,6 +27,8 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 **Regla confirmada por Cristofer el 2026-12-17:** al inicio, solo el encargado del agua usa el sistema para leer contadores, cobrar, administrar y consultar reportes. Puede confirmar lecturas observadas, emitir facturas, registrar pagos y corregir operaciones sin aprobación previa de otra persona. Inicia sesión con un correo personal existente. Si se pierde o roban su teléfono, se bloquea el acceso de ese dispositivo y se avisa al responsable técnico.
 
+**Regla confirmada por Cristofer el 2026-12-23:** si el encargado olvida la contraseña, la restablece con un enlace enviado a su correo. Si pierde acceso al correo, el responsable técnico restablece la cuenta.
+
 ## Cambios de tarifa
 
 **Regla confirmada por Cristofer el 2026-12-17:** el encargado solo puede cambiar la tarifa después de que el COCODE la apruebe en reunión. La tarifa nueva se aplica desde el siguiente período mensual y no modifica períodos ya iniciados.
@@ -53,6 +55,10 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 **Regla confirmada por Cristofer el 2026-12-23:** el encargado lee y cobra el día 30, el 31 o el 1, siempre por el agua del mes que termina. El último día para pagar es el 2 y desde el 3 hay multa. El período cierra el día 3 y no se reabre.
 
 **Regla confirmada por Cristofer el 2026-12-23:** si un mes no se pudo leer, en la siguiente lectura se cobran los dos meses y se reparten los metros. Ejemplo: 8 m³ son 4 y 4, Q100 en total. El mes en que no se pudo leer no genera multa.
+
+**Regla confirmada por Cristofer el 2026-12-23:** con dos o más meses sin lectura se aplica lo mismo: los metros se reparten por igual entre todos los meses. Ejemplo: 9 m³ en tres meses son 3, 3 y 3, Q150 en total.
+
+**Regla confirmada por Cristofer el 2026-12-23:** si los metros no se reparten exacto, los sobrantes van a los meses más recientes. Ejemplo: 11 m³ en enero y febrero son 5 y 6, Q103.50 en total.
 
 **Regla confirmada por Cristofer el 2026-12-23:** si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
 
