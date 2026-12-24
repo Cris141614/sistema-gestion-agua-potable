@@ -6,7 +6,7 @@ fuente: respuestas-cocode-2026-12-04
 
 # Reglas confirmadas y pendientes
 
-Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún dependen de evidencia o revisión. Las decisiones se confirmaron en conversación el 2026-12-17. El registro original está en [[respuestas-cocode-2026-12-04]] y la especificación general en [SPEC.md](../../SPEC.md).
+Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún dependen de evidencia o revisión. Las decisiones se confirmaron en conversación el 2026-12-17 y el 2026-12-23; las del 23 reemplazan a las anteriores cuando difieren. El registro original está en [[respuestas-cocode-2026-12-04]] y la especificación general en [SPEC.md](../../SPEC.md).
 
 ## Tarifa mensual y consumo
 
@@ -37,7 +37,7 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 ## Mora, multas y corte
 
-**Respuesta registrada:** el pago vence el día 2; desde el día 3 hay una multa de Q25 que se acumula cada mes sin pagar. A los tres meses sin pago se emite orden de desconexión. La reconexión cuesta Q1,000.
+**Respuesta registrada:** el pago vence el día 2; desde el día 3 hay una multa de Q25 que se acumula cada mes sin pagar. A los tres meses sin pago se emite orden de desconexión. La reconexión cuesta Q1,000. Nadie puede perdonar una multa.
 
 **Regla confirmada por Cristofer el 2026-12-17:** por cada factura que siga pendiente, se agrega una multa de Q25 el primer día 3 y otra multa de Q25 cada día 3 de los meses siguientes mientras continúe impaga.
 
@@ -50,13 +50,16 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 **Respuesta registrada:** las lecturas se hacen al inicio del mes, los días 1 y 2. Si no se puede leer el contador, queda pendiente y se cobran dos meses en la siguiente lectura. Si la lectura es menor que la anterior, se cobran Q50. Un contador dañado debe cambiarse; si no se cambia, se aplica una multa mensual de Q150.
 
-**Regla confirmada por Cristofer el 2026-12-17:** las lecturas se realizan los días 1 y 2 de cada mes. El período mensual cierra el día 3 y no se reabre. Las correcciones auditadas de facturas no reabren el período.
+**Regla confirmada por Cristofer el 2026-12-23:** el encargado lee y cobra el día 30, el 31 o el 1, siempre por el agua del mes que termina. El último día para pagar es el 2 y desde el 3 hay multa. El período cierra el día 3 y no se reabre.
 
-**Regla confirmada por Cristofer el 2026-12-17:** si una lectura se difiere, la siguiente lectura se factura como un solo consumo acumulado en una factura. Ejemplo derivado de la tarifa confirmada: 8 m³ cuestan Q60.50 antes de multas y deudas previas.
+**Regla confirmada por Cristofer el 2026-12-23:** si un mes no se pudo leer, en la siguiente lectura se cobran los dos meses y se reparten los metros. Ejemplo: 8 m³ son 4 y 4, Q100 en total. El mes en que no se pudo leer no genera multa.
 
-**Regla confirmada por Cristofer el 2026-12-17:** si la lectura actual es menor que la anterior, se cobran Q50 en total. Ese monto incluye la multa de Q25 y todas las deudas anteriores; no se suman otros importes ese mes.
+**Regla confirmada por Cristofer el 2026-12-23:** si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
+
 **Regla confirmada por Cristofer el 2026-12-17:** el encargado del agua determina si un contador está dañado.
-**Regla confirmada por Cristofer el 2026-12-17:** la multa de Q150 mensuales empieza el mes siguiente a que se determina que el contador está dañado.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el responsable tiene dos meses para cambiar el contador dañado; en ellos se cobra lo mismo que el mes anterior y el recibo dice "Contador dañado". Desde el tercer mes se cobran Q150 fijos, sin importar el consumo, hasta que lo cambie.
+
 **Regla confirmada por Cristofer el 2026-12-17:** al cambiar el contador, no se cobra la multa de Q150 durante ese mismo mes.
 
 ## Viviendas y deuda previa
@@ -75,16 +78,34 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 **Regla confirmada por Cristofer el 2026-12-17:** no se aceptan pagos parciales; se paga el total pendiente.
 **Regla confirmada por Cristofer el 2026-12-17:** el excedente pagado se devuelve después, en el momento que acuerde el encargado.
-**Regla confirmada por Cristofer el 2026-12-17:** el encargado registra un motivo al anular un pago o corregir una factura solo si lo considera necesario.
-**Regla confirmada por Cristofer el 2026-12-17:** después del cierre del día 3, el encargado puede corregir directamente una factura cerrada, sin reabrir el período.
+**Regla confirmada por Cristofer el 2026-12-23:** el cargo fijo puede pagarse por adelantado, por ejemplo 12 meses por Q300. Si un mes adelantado tiene consumo, se cobra solo la diferencia.
 
-**Regla confirmada por Cristofer el 2026-12-17:** la corrección directa conserva la versión original y un historial completo que registra quién hizo el cambio, cuándo y qué corrigió. La factura muestra el dato corregido sin perder la trazabilidad.
+**Regla confirmada por Cristofer el 2026-12-23:** si se pagan varios meses juntos, se emite un solo recibo con el total.
+
+**Regla confirmada por Cristofer el 2026-12-23:** tres meses atrasados con 0 m³, pagados antes de que venza el último, suman Q150: Q75 de cargo fijo y Q75 de multas.
+
+**Regla confirmada por Cristofer el 2026-12-17:** el encargado registra un motivo al anular un pago o corregir una factura solo si lo considera necesario.
+**Regla confirmada por Cristofer el 2026-12-23:** después del cierre del día 3 se puede corregir una factura cerrada sin reabrir el período. Si no se ha pagado, se edita en pantalla. Si ya se pagó, el recibo se anula y sale otro con el mismo número y el total correcto; se cobra o devuelve solo la diferencia.
+
+**Regla confirmada por Cristofer el 2026-12-17:** toda corrección conserva la versión original y un historial completo que registra quién hizo el cambio, cuándo y qué corrigió.
 
 ## Comprobantes y reportes
 
 **Regla confirmada por Cristofer el 2026-12-17:** se requieren recibos tamaño carta, una versión pequeña equivalente al talonario actual y PDF para compartir.
 
-**Pendiente de recibir:** ejemplo del recibo y talonario actuales sin datos personales, para confirmar encabezado y campos definitivos.
+**Regla confirmada por Cristofer el 2026-12-23:** el recibo pequeño reproduce el talonario actual, de 25 × 10 cm, y siempre sale lleno desde el sistema. El contenido de cada campo está en SPEC §5.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el número de recibo es un correlativo que reinicia en 01 cada mes y se asigna al leer el contador, en el orden de la ruta, con dos dígitos como mínimo. El encargado puede cambiarlo y no identifica a la vivienda.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el encargado puede editar en pantalla cualquier dato de un recibo sin pagar. Se genera otro PDF, se actualizan deuda y cuadre, y queda historial.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el recibo se entrega solo después del pago. "Cancelado" marca los recibos pagados que aún no se han entregado.
+
+**Regla confirmada por Cristofer el 2026-12-23:** la primera lectura de un contador no genera cobro.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el encargado puede copiar los datos de la pantalla a su talonario físico sin imprimir. El PDF para enviar lleva un solo recibo, solo con la parte del cliente, y nunca datos de dos vecinos; la hoja carta con dos recibos es solo para imprimir y cortar.
+
+**Regla confirmada por Cristofer el 2026-12-23:** el resumen mensual y el anual caben en una hoja carta e incluyen también la cantidad de casas cobradas y pendientes.
 
 **Regla confirmada por Cristofer el 2026-12-17:** los recibos llevan la firma del encargado del agua.
 
@@ -96,8 +117,10 @@ Esta nota reúne reglas confirmadas por Cristofer y los elementos que aún depen
 
 ## Ejemplos para validar cálculos
 
-**Pendiente de recibir:** 2 o 3 ejemplos reales de cobro anonimizados, sin nombres ni datos de vecinos, para contrastar los cálculos. Cristofer confirmó que los compartirá cuando los tenga.
+Dos recibos reales coinciden con la tarifa confirmada: 14 m³ son Q81.50, y 3 m³ con una multa son Q75.
+
+**Pendiente:** confirmar las reglas propuestas y los elementos pendientes de SPEC §5.
 
 ## Criterio de uso
 
-Las reglas marcadas como confirmadas son la definición de negocio acordada para el proyecto. Los ejemplos de recibos y cobros siguen pendientes para verificar presentación y cálculos antes de implementar esas partes.
+Las reglas marcadas como confirmadas son la definición de negocio acordada para el proyecto. Los puntos marcados como pendientes se resuelven antes de implementar las partes que afectan.

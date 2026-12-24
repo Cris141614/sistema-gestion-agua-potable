@@ -29,7 +29,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - Etapa: **organización y documentación, antes de programar.** No hay código ni `package.json`.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). Pendientes: GitHub Actions, CodeQL, Dependabot y Sentry.
-- Bloqueante para facturación: reglas tarifarias pendientes (`SPEC.md` §5 y §21).
+- Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
 - Actualiza esta sección al cerrar cada etapa.
 
 ## Cómo trabajar con Cristofer
