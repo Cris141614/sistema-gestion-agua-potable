@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.8 — usuarios, roles y autenticación de la API |
+| Versión | 1.9 — entorno local sin Docker Compose |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -344,7 +344,7 @@ Usar datos ficticios claramente identificados en Figma. No copiar nombres, telé
 - Zod para validación y React Hook Form para formularios.
 - Sentry para monitoreo de errores en frontend y backend.
 - Hosting inicial: Next.js en Vercel, NestJS en Render y Supabase alojado (§16).
-- Docker Compose para el entorno local del proyecto.
+- Entorno local con npm y Supabase CLI. Docker Compose queda como opción futura (§12).
 - GitHub para repositorio y flujo de desarrollo; CodeRabbit para revisión asistida de Pull Requests.
 - Mermaid, diagrams.net y Obsidian para mantener documentación visual y escrita; Figma para UX/UI.
 
@@ -536,7 +536,6 @@ sistema-gestion-agua-potable/
 │  │  │  │  └─ formatting/
 │  │  │  ├─ stores/               # Zustand
 │  │  │  └─ styles/
-│  │  ├─ Dockerfile
 │  │  ├─ next.config.ts
 │  │  └─ package.json
 │  └─ api/                        # NestJS, backend
@@ -555,7 +554,6 @@ sistema-gestion-agua-potable/
 │     │  ├─ db/                   # Drizzle
 │     │  └─ main.ts
 │     ├─ test/
-│     ├─ Dockerfile
 │     ├─ drizzle.config.ts
 │     └─ package.json
 ├─ packages/
@@ -571,7 +569,6 @@ sistema-gestion-agua-potable/
 ├─ scripts/
 ├─ .env.example                    # nombres de variables, nunca secretos
 ├─ .gitignore
-├─ docker-compose.yml
 ├─ package.json                    # workspaces
 ├─ README.md
 └─ SPEC.md
@@ -584,62 +581,23 @@ sistema-gestion-agua-potable/
 - Mantener esquemas/migraciones SQL versionados. Supabase CLI gestiona el stack local y sus migraciones; Drizzle aporta tipado y consultas al backend. Las migraciones SQL de `supabase/migrations/` son la única fuente de verdad; Drizzle se alinea con ese esquema y no genera su propio historial.
 - Separar archivos de producción, secretos y datos reales del código y de fixtures.
 
-## 12. Entorno local y Docker Compose
+## 12. Entorno local
 
-Docker Compose levanta el frontend, el backend y utilidades locales. Supabase local se inicia con Supabase CLI, que gestiona sus propios contenedores Docker y servicios asociados (PostgreSQL, Auth, Storage y herramientas locales). No duplicar el mismo PostgreSQL/Auth en otro Compose sin una decisión explícita.
+El frontend y el backend corren directo con npm. Supabase local corre en Docker y lo administra Supabase CLI con los comandos `db:*`.
 
-### Servicios previstos
-
-| Servicio | Función | Persistencia/secretos |
+| Parte | En local | En la nube |
 |---|---|---|
-| `web` | Next.js en modo desarrollo; build de imagen reutilizable. | Código montado en desarrollo; variables locales fuera de Git. |
-| `api` | NestJS en modo desarrollo. | Código montado en desarrollo; secretos locales fuera de Git. |
-| Stack Supabase local | Auth, PostgreSQL, Storage y servicios de desarrollo, administrados por `supabase start`. | Volúmenes locales del CLI; datos ficticios. |
-| Opcional `mailpit` | Capturar correos de confirmación/reset durante desarrollo si el flujo lo necesita. | Solo desarrollo. |
-| Opcional `test` | Lint, tipos, pruebas/build en CI o local. | Sin datos/secretos de producción. |
+| Frontend | `npm run dev:web` | Vercel |
+| Backend | `npm run dev:api` | Render |
+| Base de datos, Auth y Storage | `npm run db:start` | Supabase |
+
+En Windows, los comandos `db:*` usan la versión de Linux de Supabase CLI desde Ubuntu en WSL, porque Smart App Control bloquea la de Windows por no tener firma digital.
+
+Docker Compose es opcional y se deja para después: conviene si se suma otra persona al desarrollo o si el despliegue llega a necesitar una imagen. Si se agrega, no debe duplicar el PostgreSQL ni el Auth de Supabase local.
 
 Redis, RabbitMQ/“Core Rabbit” u otros brokers **no están acordados ni son necesarios** para el MVP descrito. La mención previa “Core Rabbit” se interpreta como **CodeRabbit** (herramienta de revisión de PR), confirmado en la solicitud. No agregar RabbitMQ: una cola local persistente en IndexedDB y una outbox en PostgreSQL bastan para la escala conocida hasta que se justifique un trabajador asíncrono.
 
-### Compose de referencia (esqueleto, sin valores secretos)
-
-```yaml
-services:
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      target: development
-    working_dir: /repo/apps/web
-    command: npm run dev -- --hostname 0.0.0.0
-    ports:
-      - "3000:3000"
-    env_file:
-      - apps/web/.env.local
-    volumes:
-      - .:/repo
-      - web_node_modules:/repo/node_modules
-
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-      target: development
-    working_dir: /repo/apps/api
-    command: npm run start:dev
-    ports:
-      - "4000:4000"
-    env_file:
-      - apps/api/.env
-    volumes:
-      - .:/repo
-      - api_node_modules:/repo/node_modules
-
-volumes:
-  web_node_modules:
-  api_node_modules:
-```
-
-El contexto de build es la raíz del repositorio para que cada aplicación resuelva `packages/shared` y el `package.json` de workspaces. Este ejemplo es solo una base a adaptar al Dockerfile, sistema operativo y versión de runtime elegidos. La URL y claves locales de Supabase se obtienen del entorno local; no son credenciales de producción. Evitar publicar puertos de base de datos fuera de `localhost`, usar versiones fijadas y no incluir `.env.local` en Git. Supabase debe estar iniciado con CLI antes de usar la app.
+Las URL y claves locales de Supabase no son credenciales de producción. Los archivos `.env` no se incluyen en Git.
 
 ### Variables de entorno (nombres ilustrativos)
 
@@ -875,7 +833,7 @@ Orden recomendado para reducir retrabajo:
 
 ### Fase 4 — Base técnica y auth
 
-- Crear el monorepo con Next.js/Tailwind y NestJS, PWA inicial y entorno Compose + Supabase CLI.
+- Crear el monorepo con Next.js/Tailwind y NestJS, PWA inicial y entorno local con Supabase CLI.
 - Definir esquema/migraciones canónicas, sesión Auth, roles, RLS y pruebas.
 - Criterio de salida: login, permisos probados y migración local reproducible.
 
@@ -961,7 +919,7 @@ Antes de empezar a programar:
 4. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
 5. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con el encargado.
 6. Confirmar decisiones de seguridad mediante ADR.
-7. Iniciar el esqueleto Next.js + NestJS + Supabase CLI/Compose cuando los pendientes bloqueantes estén resueltos.
+7. Iniciar el esqueleto Next.js + NestJS + Supabase CLI cuando los pendientes bloqueantes estén resueltos.
 
 **Criterio para autorizar la primera factura de prueba:** reglas aprobadas y versionadas, lecturas de entrada conocidas, cálculo verificable por dos vías, permisos probados, y salida explicada línea por línea. La puesta en producción requiere además backup restaurable, privacidad y responsables definidos.
 
@@ -989,3 +947,4 @@ Antes de empezar a programar:
 | 1.6 | npm workspaces, Node.js 24, Vitest y migraciones SQL de Supabase confirmados; CI en cada push. |
 | 1.7 | Recuperación de cuenta y cobro de varios meses sin lectura, con reparto de los metros sobrantes. |
 | 1.8 | Tablas de usuarios y roles, verificación del JWT (ADR 0003), registro público desactivado y Bruno para probar la API. |
+| 1.9 | Docker Compose pasa a opción futura; en Windows, Supabase CLI corre desde WSL. |
