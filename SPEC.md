@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.4 — resumen mensual y anual |
+| Versión | 1.5 — recibos y respaldos |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -182,6 +182,7 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 
 - Las fotos de contadores se toman solo en casos excepcionales, con consentimiento de los vecinos. Se conservan mientras sean necesarias para respaldar la lectura, con revisión periódica.
 - Los recibos deben tener versión tamaño carta, versión pequeña equivalente al talonario actual y PDF para compartir. Llevan la firma del encargado.
+- El sistema guarda los datos del recibo tal como se emitió, no el archivo PDF. El PDF se vuelve a crear a partir de esos datos cada vez que se necesita.
 - La versión pequeña reproduce el talonario actual: 25 × 10 cm, con una matriz que conserva el encargado y una parte para el cliente. Siempre sale lleno desde el sistema.
 - El encargado puede seguir usando su talonario físico: la pantalla muestra los datos del recibo ya calculados, en el mismo orden, para copiarlos sin imprimir.
 - El PDF para enviar contiene un solo recibo, solo con la parte del cliente, y nunca datos de otra vivienda. La hoja carta horizontal con dos recibos es solo para imprimir y cortar.
@@ -691,7 +692,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 
 - RLS habilitada en tablas expuestas por API de Supabase, con pruebas negativas y positivas por rol, como defensa en profundidad.
 - `service_role`, `DATABASE_URL` y demás secretos solo en el backend y CI, con alcance mínimo.
-- Cifrado TLS en tránsito y cifrado en reposo provisto por la infraestructura; confirmar copias de seguridad y restauración.
+- Cifrado TLS en tránsito y cifrado en reposo provisto por la infraestructura; respaldos según §16.
 - Auditoría de cambios tarifarios, emisión, pagos, reversos, roles y exportaciones.
 - No incluir nombres, teléfonos, credenciales, recibos o bases reales en repositorio, Issues, telemetría ni Figma.
 - Definir minimización, conservación, eliminación, acceso/corrección y respuesta a incidentes antes de uso comunitario.
@@ -779,6 +780,7 @@ No se declara ninguna prueba ejecutada por este documento. Para la implementaci�
 | Frontend Next.js | Vercel | Hobby |
 | Backend NestJS | Render | Free |
 | Auth, PostgreSQL y Storage | Supabase | Free |
+| Respaldos cifrados | Google Drive, con una cuenta solo para el sistema | Gratuito, 15 GB |
 
 Límites de los planes gratuitos, revisados en diciembre de 2026:
 
@@ -786,7 +788,15 @@ Límites de los planes gratuitos, revisados en diciembre de 2026:
 - **Supabase Free:** el proyecto se pausa tras 7 días sin actividad y no incluye respaldos automáticos, por lo que se necesitan respaldos propios programados. Storage tiene 1 GB en total.
 - **Vercel Hobby:** solo para uso personal no comercial. Confirmar que un sistema comunitario que registra cobros entra en esa condición antes de producción.
 
-Pendiente: dominio, región, entornos, respaldos, retención, responsables y cuándo pasar a planes de pago.
+### Respaldos
+
+Decisión en [ADR 0002](docs/arquitectura/adr/0002-respaldos-google-drive.md).
+
+- Se hace una copia automática cada semana y otra al cerrar cada mes. Incluye la base de datos y las fotos de Storage.
+- La copia se cifra antes de subirla, porque contiene datos de los vecinos. La cuenta y la carpeta no se comparten con nadie más.
+- Google Drive es solo respaldo; el sistema no lee ni escribe ahí su información diaria.
+
+Pendiente: dominio, región, entornos, responsables y cuándo pasar a planes de pago. De los respaldos falta definir cuánto tiempo se conservan, quién guarda la clave de cifrado, quién restaura, la prueba de restauración y cómo evitar la pausa de Supabase.
 
 No usar datos reales en desarrollo/CI. Las credenciales se crean desde el proveedor y se guardan en secretos del entorno correspondiente; jamás se pegan en este documento ni en GitHub Issues.
 
@@ -921,7 +931,7 @@ Orden recomendado para reducir retrabajo:
 ### Antes de producción
 
 4. Confirmar dominio, presupuesto y planes de hosting; los proveedores previstos están en §16.
-5. Definir política de respaldos/PITR, retención, restauración, disponibilidad y responsable de recuperación.
+5. Completar la política de respaldos de §16: retención, clave de cifrado, prueba de restauración, disponibilidad y responsable de recuperación.
 6. Acordar política de privacidad, soporte, capacitación e incidentes con la comunidad.
 7. Definir configuración de autenticación y recuperación de cuenta usando el correo personal existente del encargado; no documentar su dirección en el repositorio.
 8. Convertir pendientes prioritarios en Issues del board con criterios de aceptación.
@@ -973,3 +983,4 @@ Antes de empezar a programar:
 | 1.2 | Reglas confirmadas de tarifa, mora, lecturas, pagos, usuarios, recibos, reportes y carga inicial; pendientes reorganizados. |
 | 1.3 | Recibo tipo talonario, numeración mensual, pago por adelantado, fechas de lectura y pago, contador dañado, mes sin lectura y corrección de recibos pagados. |
 | 1.4 | Contenido del resumen mensual y anual, cuadre del saldo y total en efectivo. |
+| 1.5 | Recibos guardados como datos y respaldos cifrados en Google Drive (ADR 0002). |
