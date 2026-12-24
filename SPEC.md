@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.6 — base técnica |
+| Versión | 1.7 — recuperación de cuenta y meses sin lectura |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -60,7 +60,7 @@ La experiencia será una aplicación web progresiva (PWA) de uso sencillo, dise�
 
 ## 3. Personas usuarias y permisos
 
-En la primera versión, el único usuario será el encargado del agua. Él realiza lecturas, cobros, administración, correcciones y consultas; puede confirmar lecturas observadas, emitir facturas y registrar pagos sin aprobación previa de otra persona. Iniciará sesión con un correo personal existente.
+En la primera versión, el único usuario será el encargado del agua. Él realiza lecturas, cobros, administración, correcciones y consultas; puede confirmar lecturas observadas, emitir facturas y registrar pagos sin aprobación previa de otra persona. Iniciará sesión con un correo personal existente y una contraseña. El responsable técnico puede restablecerle el acceso.
 
 Los roles de lecturista, tesorería y consulta de la tabla siguiente son posibilidades futuras, no usuarios confirmados para el alcance inicial.
 
@@ -78,7 +78,7 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 ### RF-01 — Acceso
 
 - Iniciar y cerrar sesión de forma segura.
-- Restablecer acceso mediante el mecanismo aprobado.
+- Restablecer la contraseña con un enlace enviado al correo del encargado. Si pierde acceso a ese correo, el responsable técnico restablece la cuenta.
 - Aplicar autorización por rol en interfaz y servidor/base de datos.
 - No habilitar proveedores de login adicionales hasta aprobarlos.
 
@@ -151,7 +151,8 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 ### Períodos, lecturas y excepciones
 
 - El encargado lee y cobra el día 30, el 31 o el 1. Siempre corresponde al agua del mes que termina. Ejemplo: el 30 o 31 de diciembre, o el 1 de enero, se cobra diciembre. El período cierra el día 3 y no se reabre.
-- Si no se puede leer un contador, la lectura queda pendiente. En la siguiente lectura se cobran los dos meses y los metros se reparten entre ellos. Ejemplo: 8 m³ en dos meses son 4 y 4, Q50 cada mes, Q100 en total. El mes en que no se pudo leer no genera multa.
+- Si no se puede leer un contador, la lectura queda pendiente. En la siguiente lectura se cobran todos los meses pendientes, sean dos o más, y los metros se reparten por igual entre ellos; cada mes se cobra con su tarifa. Ejemplos: 8 m³ en dos meses son 4 y 4, Q50 cada mes, Q100 en total; 9 m³ en tres meses son 3, 3 y 3, Q150 en total. Un mes en que no se pudo leer no genera multa.
+- Si los metros no se reparten exacto, los sobrantes van a los meses más recientes, uno por mes. Ejemplo: 11 m³ en enero y febrero son 5 y 6, Q50 y Q53.50, Q103.50 en total.
 - Si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
 - El encargado determina si un contador está dañado y avisa al responsable, que tiene dos meses para cambiarlo. En esos dos meses se cobra lo mismo que el mes anterior y el recibo dice "Contador dañado".
 - Si no lo cambia, desde el tercer mes se cobran Q150 fijos al mes en lugar del cobro por consumo, sin importar cuánto consuma, hasta que lo cambie. En el mes del cambio ya no se cobran los Q150.
@@ -233,8 +234,6 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 
 ### Elementos aún pendientes
 
-- Reparto de los metros de un mes sin lectura cuando el total no se divide exacto entre los meses.
-- Cobro cuando un contador pasa dos meses seguidos o más sin lectura.
 - Número y fecha del recibo de un pago por adelantado, que no tiene lectura.
 - Validar con el encargado los cálculos y el recibo pequeño, y definir la versión carta con logo.
 - Definir dominio, presupuesto/hosting, respaldos y recuperación, y otros requisitos operativos antes de producción (ver §21).
@@ -675,6 +674,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 - Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
 - Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
 - CORS solo acepta el dominio del frontend; nunca `*`.
+- Recuperación de cuenta: Supabase Auth envía un enlace de un solo uso al correo del encargado. El correo integrado de Supabase es solo para pruebas, así que producción necesita un servicio SMTP propio. El restablecimiento manual lo hace el responsable técnico desde el panel de Supabase.
 - Inicio de sesión: como va directo a Supabase Auth, su límite se configura en los rate limits de Auth del proyecto de Supabase, con CAPTCHA si hay abuso.
 - API: rate limit con `@nestjs/throttler`, más estricto en sincronización y subida de archivos.
 - Cabeceras de seguridad con Helmet. Los errores no muestran trazas ni detalles internos.
@@ -934,7 +934,7 @@ Orden recomendado para reducir retrabajo:
 4. Confirmar dominio, presupuesto y planes de hosting; los proveedores previstos están en §16.
 5. Completar la política de respaldos de §16: retención, clave de cifrado, prueba de restauración, disponibilidad y responsable de recuperación.
 6. Acordar política de privacidad, soporte, capacitación e incidentes con la comunidad.
-7. Definir configuración de autenticación y recuperación de cuenta usando el correo personal existente del encargado; no documentar su dirección en el repositorio.
+7. Elegir el servicio SMTP y el remitente de los correos de acceso. No documentar en el repositorio la dirección del encargado.
 8. Convertir pendientes prioritarios en Issues del board con criterios de aceptación.
 ## 22. Glosario
 
@@ -956,7 +956,7 @@ Antes de empezar a programar:
 
 1. Confirmar las reglas propuestas y los elementos pendientes de §5.
 2. Validar con el encargado los cálculos y el recibo pequeño.
-3. Acordar pagos offline, dispositivos y recuperación de cuenta para el uso inicial.
+3. Acordar pagos offline y dispositivos para el uso inicial.
 4. Convertir los pendientes prioritarios en Issues del board, asignar fase/prioridad y criterios de aceptación.
 5. Crear los flujos y prototipos Figma de lectura offline, sincronización, factura y pago; validarlos con el encargado.
 6. Confirmar decisiones de seguridad mediante ADR.
@@ -986,3 +986,4 @@ Antes de empezar a programar:
 | 1.4 | Contenido del resumen mensual y anual, cuadre del saldo y total en efectivo. |
 | 1.5 | Recibos guardados como datos y respaldos cifrados en Google Drive (ADR 0002). |
 | 1.6 | npm workspaces, Node.js 24, Vitest y migraciones SQL de Supabase confirmados; CI en cada push. |
+| 1.7 | Recuperación de cuenta y cobro de varios meses sin lectura, con reparto de los metros sobrantes. |
