@@ -26,9 +26,9 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **organización y documentación, antes de programar.** No hay código ni `package.json`.
+- Etapa: **base técnica (Fase 4).** Esqueleto de frontend, backend, Supabase local y CI, sin funciones del sistema.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
-- Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). Pendientes: GitHub Actions, CodeQL, Dependabot y Sentry.
+- Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y los checks obligatorios se activan al fusionar la #35. Pendientes: Dependabot y Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
 - Actualiza esta sección al cerrar cada etapa.
 
@@ -66,7 +66,9 @@ Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al 
 
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 
-Propuesto, confirmar antes de usar: Vitest + Testing Library, Playwright.
+Pruebas: Vitest + Testing Library. Propuesto, confirmar antes de usar: Playwright.
+
+Migraciones: solo SQL en `supabase/migrations/`; Drizzle no genera las suyas.
 
 ## Flujo Git y GitHub
 
@@ -84,7 +86,14 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 .
 ├─ .github/
 │  ├─ ISSUE_TEMPLATE/
+│  ├─ workflows/
 │  └─ PULL_REQUEST_TEMPLATE.md
+├─ apps/
+│  ├─ web/
+│  └─ api/
+├─ supabase/
+├─ .env.example
+├─ package.json
 ├─ CLAUDE.md
 ├─ README.md
 ├─ SPEC.md
@@ -101,4 +110,15 @@ La estructura objetivo completa está en `SPEC.md` §11. Crea cada carpeta cuand
 
 ## Comandos
 
-Todavía no hay. Agrégalos aquí cuando exista `package.json` (instalar, desarrollo, lint, tipos, pruebas, build).
+Requiere Node.js 24. `db:start` también requiere Docker abierto.
+
+| Comando | Para qué |
+|---|---|
+| `npm install` | Instalar dependencias |
+| `npm run dev:web` | Frontend en `http://localhost:3000` |
+| `npm run dev:api` | Backend en `http://localhost:4000` |
+| `npm run db:start` y `npm run db:stop` | Supabase local |
+| `npm run lint` | Revisar estilo |
+| `npm run typecheck` | Revisar tipos |
+| `npm test` | Pruebas |
+| `npm run build` | Compilar |

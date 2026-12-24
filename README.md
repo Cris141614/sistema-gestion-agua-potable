@@ -4,8 +4,8 @@
 
 <br>
 
-[![Estado: documentación](https://img.shields.io/badge/estado-documentaci%C3%B3n-F9B42C?style=flat-square)](SPEC.md)
-[![Fase 3](https://img.shields.io/badge/fase-3%20%C2%B7%20repositorio%20y%20docs-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
+[![Estado: base técnica](https://img.shields.io/badge/estado-base%20t%C3%A9cnica-F9B42C?style=flat-square)](SPEC.md)
+[![Fase 4](https://img.shields.io/badge/fase-4%20%C2%B7%20base%20t%C3%A9cnica%20y%20auth-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
 [![PWA offline](https://img.shields.io/badge/PWA-offline--first-41847D?style=flat-square)](SPEC.md)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-044C6D?style=flat-square)](LICENSE)
 
@@ -27,7 +27,33 @@ Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiap
 
 ## Estado
 
-En organización y documentación. Todavía no hay código: primero se cierran las reglas de negocio y el diseño.
+En base técnica: el frontend y el backend arrancan, pero todavía no hay funciones del sistema.
+
+## Correr en local
+
+Requiere [Node.js 24](https://nodejs.org).
+
+```bash
+npm install
+```
+
+El frontend queda en `http://localhost:3000`:
+
+```bash
+npm run dev:web
+```
+
+El backend queda en `http://localhost:4000/health`, en otra terminal:
+
+```bash
+npm run dev:api
+```
+
+La base de datos local requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto:
+
+```bash
+npm run db:start
+```
 
 ## Documentación
 
@@ -52,6 +78,7 @@ En organización y documentación. Todavía no hay código: primero se cierran l
 ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=flat-square&logo=sentry&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)
 
