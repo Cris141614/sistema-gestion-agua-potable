@@ -1,0 +1,32 @@
+import { randomUUID } from "node:crypto";
+import type { Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+
+export const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  auth: { persistSession: false },
+});
+
+export async function createUser({ encargado }: { encargado: boolean }) {
+  const credentials = { email: `${randomUUID()}@example.com`, password: `Aa1$${randomUUID()}` };
+  const { data } = await admin.auth.admin.createUser({ ...credentials, email_confirm: true }).then(check);
+  const id = data.user!.id;
+  if (encargado) {
+    await admin.from("profiles").insert({ id, display_name: "Encargado de prueba" }).then(check);
+    await admin.from("user_roles").insert({ user_id: id, role: "encargado" }).then(check);
+  }
+  return { id, ...credentials };
+}
+
+export function check<T extends { error: unknown }>(result: T) {
+  if (result.error) throw result.error;
+  return result;
+}
+
+export async function login(page: Page, { email, password }: { email: string; password: string }) {
+  await page.goto("/iniciar-sesion");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+export const welcome = (page: Page) => page.getByText("Sesión iniciada: Encargado de prueba");

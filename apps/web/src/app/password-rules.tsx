@@ -9,6 +9,8 @@ const rules: [string, RegExp][] = [
 const levels = ["Débil", "Media", "Fuerte"];
 const colors = ["bg-error", "bg-sol", "bg-exito"];
 
+export const meetsRules = (password: string) => rules.every(([, pattern]) => pattern.test(password));
+
 export function PasswordRules({ password }: { password: string }) {
   const missing = rules.filter(([, pattern]) => !pattern.test(password)).length;
   const level = missing === 0 ? 2 : missing <= 2 && password.length >= 8 ? 1 : 0;

@@ -1,30 +1,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type AuthError, isAuthRetryableFetchError } from "@supabase/supabase-js";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { emailSchema, messageFor } from "@/lib/access";
 import { createClient } from "@/lib/supabase";
 import { Field } from "../field";
 import { PasswordRules } from "../password-rules";
 
 const credentials = z.object({
-  email: z
-    .string()
-    .min(1, { error: "Escribe tu correo.", abort: true })
-    .includes("@", { error: "Al correo le falta la arroba (@).", abort: true })
-    .pipe(z.email("El correo está incompleto. Debe ser como nombre@gmail.com.")),
+  email: emailSchema,
   password: z.string().min(1, "Escribe tu contraseña."),
 });
-
-function messageFor(error: AuthError) {
-  if (error.code === "invalid_credentials") return "El correo o la contraseña no son correctos.";
-  if (error.status === 429) return "Hubo demasiados intentos. Espera unos minutos y prueba de nuevo.";
-  if (isAuthRetryableFetchError(error)) return "No hay conexión. Revisa tu Internet y prueba de nuevo.";
-  return "No se pudo iniciar sesión. Prueba de nuevo.";
-}
 
 export function LoginForm({ expired }: { expired: boolean }) {
   const router = useRouter();
@@ -72,6 +62,9 @@ export function LoginForm({ expired }: { expired: boolean }) {
       <button disabled={isSubmitting} className="boton bg-accion text-en-accion">
         {isSubmitting ? "Entrando..." : "Entrar"}
       </button>
+      <Link href="/olvide-contrasena" className="text-center font-medium text-accion underline">
+        Olvidé mi contraseña
+      </Link>
     </form>
   );
 }

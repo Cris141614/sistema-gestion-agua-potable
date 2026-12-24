@@ -4,6 +4,7 @@ import { apiUrl } from "./lib/api";
 import { cookieOptions, supabaseKey, supabaseUrl } from "./lib/supabase";
 
 const loginPath = "/iniciar-sesion";
+const publicPaths = [loginPath, "/olvide-contrasena", "/restablecer"];
 const isDev = process.env.NODE_ENV === "development";
 
 function contentSecurityPolicy(nonce: string) {
@@ -38,15 +39,18 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getClaims();
 
-  const isLogin = request.nextUrl.pathname === loginPath;
+  const { pathname } = request.nextUrl;
+  let redirectTo: string | undefined;
+  if (data && pathname === loginPath) redirectTo = "/";
+  if (!data && !publicPaths.includes(pathname)) redirectTo = `${loginPath}${hadSession ? "?vencida" : ""}`;
+
   // Next.js lee el nonce de esta cabecera para ponerlo en sus scripts
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", csp);
 
-  const response =
-    Boolean(data) === isLogin
-      ? NextResponse.redirect(new URL(isLogin ? "/" : `${loginPath}${hadSession ? "?vencida" : ""}`, request.url))
-      : NextResponse.next({ request: { headers } });
+  const response = redirectTo
+    ? NextResponse.redirect(new URL(redirectTo, request.url))
+    : NextResponse.next({ request: { headers } });
 
   refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
   Object.entries(cacheHeaders).forEach(([name, value]) => response.headers.set(name, value));

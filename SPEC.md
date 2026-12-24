@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.10 — pantalla de login y reglas de contraseña |
+| Versión | 1.11 — restablecimiento de la contraseña |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -635,7 +635,9 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 - Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
 - Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
 - CORS solo acepta el dominio del frontend; nunca `*`.
-- Recuperación de cuenta: Supabase Auth envía un enlace de un solo uso al correo del encargado. El correo integrado de Supabase es solo para pruebas, así que producción necesita un servicio SMTP propio. El restablecimiento manual lo hace el responsable técnico desde el panel de Supabase.
+- Recuperación de cuenta: Supabase Auth envía un enlace de un solo uso al correo del encargado. El enlace vence en una hora y se gasta al presionar Guardar, no al abrirlo. La pantalla no revela si un correo tiene cuenta. El correo integrado de Supabase es solo para pruebas, así que producción necesita un servicio SMTP propio. El restablecimiento manual lo hace el responsable técnico desde el panel de Supabase.
+- Al cambiar la contraseña se cierran las demás sesiones. El backend comprueba en cada petición que la sesión siga abierta, así que un token de una sesión cerrada deja de servir de inmediato.
+- Con la sesión abierta, Supabase exige la contraseña actual para cambiarla; solo el enlace del correo permite hacerlo sin ella.
 - Inicio de sesión: como va directo a Supabase Auth, su límite se configura en los rate limits de Auth del proyecto de Supabase, con CAPTCHA si hay abuso.
 - API: rate limit con `@nestjs/throttler`, más estricto en sincronización y subida de archivos.
 - Cabeceras de seguridad con Helmet. Los errores no muestran trazas ni detalles internos.
@@ -951,3 +953,4 @@ Antes de empezar a programar:
 | 1.8 | Tablas de usuarios y roles, verificación del JWT (ADR 0003), registro público desactivado y Bruno para probar la API. |
 | 1.9 | Docker Compose pasa a opción futura; en Windows, Supabase CLI corre desde WSL. |
 | 1.10 | Pantalla de login, reglas de contraseña, ayudas en los formularios y Playwright confirmado para las pruebas E2E. |
+| 1.11 | Restablecimiento de la contraseña por correo y cierre inmediato de las sesiones. |

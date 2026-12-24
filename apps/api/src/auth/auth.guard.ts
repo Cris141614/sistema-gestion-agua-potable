@@ -9,7 +9,7 @@ import { Reflector } from "@nestjs/core";
 import { eq } from "drizzle-orm";
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { Database } from "../db/database.js";
-import { profiles, userRoles } from "../db/schema.js";
+import { profiles, sessions, userRoles } from "../db/schema.js";
 import { env } from "../env.js";
 import type { AuthRequest, AuthUser } from "./current-user.decorator.js";
 import { Public } from "./public.decorator.js";
@@ -43,7 +43,9 @@ export class AuthGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<AuthRequest>();
-    const userId = await this.verifyToken(request.headers.authorization);
+    const { userId, sessionId } = await this.verifyToken(request.headers.authorization);
+    // Un token sigue firmado hasta que vence, aunque la sesion ya se haya cerrado
+    if (!(await this.isSessionOpen(sessionId))) throw new UnauthorizedException();
     const user = await this.findActiveUser(userId);
 
     // encargado es el unico rol confirmado en SPEC seccion 3
@@ -58,19 +60,27 @@ export class AuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
 
     try {
-      const { payload } = await jwtVerify<{ sub: string }>(token, jwks, {
+      const { payload } = await jwtVerify<{ sub: string; session_id: string }>(token, jwks, {
         algorithms: ["ES256"],
         issuer,
         audience: "authenticated",
-        requiredClaims: ["sub", "exp"],
+        requiredClaims: ["sub", "exp", "session_id"],
       });
-      return payload.sub;
+      return { userId: payload.sub, sessionId: payload.session_id };
     } catch (error) {
       if (invalidTokenErrors.some((type) => error instanceof type)) {
         throw new UnauthorizedException();
       }
       throw error;
     }
+  }
+
+  private async isSessionOpen(id: string) {
+    const rows = await this.database.orm
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(eq(sessions.id, id));
+    return rows.length > 0;
   }
 
   private async findActiveUser(id: string): Promise<AuthUser | undefined> {

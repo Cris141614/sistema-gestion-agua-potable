@@ -7,6 +7,7 @@ const status = JSON.parse(
 ) as Record<string, string>;
 process.env.SUPABASE_URL = status.API_URL;
 process.env.SUPABASE_SECRET_KEY = status.SECRET_KEY;
+process.env.MAILPIT_URL = status.MAILPIT_URL;
 
 const webUrl = "http://localhost:3100";
 const apiUrl = "http://localhost:4100";

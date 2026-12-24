@@ -26,7 +26,7 @@ test.each([
   [new AuthApiError("", 400, "invalid_credentials"), "El correo o la contraseña no son correctos."],
   [new AuthApiError("", 429, "over_request_rate_limit"), /demasiados intentos/],
   [new AuthRetryableFetchError("", 0), /No hay conexión/],
-  [new AuthApiError("", 500, "unexpected_failure"), "No se pudo iniciar sesión. Prueba de nuevo."],
+  [new AuthApiError("", 500, "unexpected_failure"), "No se pudo completar. Prueba de nuevo."],
 ])("explica el error %#", async (error, message) => {
   signInWithPassword.mockResolvedValue({ error });
   submit();

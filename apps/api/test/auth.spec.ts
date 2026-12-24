@@ -136,6 +136,24 @@ test("un usuario desactivado pierde el acceso de inmediato", async () => {
   expect((await getMe(user.token)).status).toBe(403);
 });
 
+test("un token de una sesion cerrada responde 401", async () => {
+  const user = await createEncargado();
+  expect((await getMe(user.token)).status).toBe(200);
+  await supabase("/auth/v1/logout", publishableKey, {}, user.token);
+  expect((await getMe(user.token)).status).toBe(401);
+});
+
+test("con una sesion robada no se cambia la contrasena sin saber la actual", async () => {
+  const user = await createUser();
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    method: "PUT",
+    headers: { apikey: publishableKey, Authorization: `Bearer ${user.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ password: newPassword() }),
+  });
+  expect(response.status).toBe(400);
+  expect(await response.json()).toMatchObject({ error_code: "current_password_required" });
+});
+
 test.each(["profiles", "user_roles"])("el navegador no puede leer ni escribir %s", async (table) => {
   for (const token of [undefined, encargado.token]) {
     const read = await supabase(`/rest/v1/${table}`, publishableKey, undefined, token);
