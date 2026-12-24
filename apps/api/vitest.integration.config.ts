@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 // Siempre usa el Supabase local, nunca las variables de .env
 const status = JSON.parse(
-  execSync("npx supabase status -o json", { cwd: "../..", stdio: ["ignore", "pipe", "ignore"] }).toString(),
+  execSync("node ../../scripts/supabase.mjs status -o json", { stdio: ["ignore", "pipe", "ignore"] }).toString(),
 ) as Record<string, string>;
 
 export default defineConfig({

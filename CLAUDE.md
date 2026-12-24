@@ -60,7 +60,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Stack
 
-Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend), Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo backend), TanStack Query, Zustand (estado de interfaz), Zod, React Hook Form, IndexedDB para offline, Sentry, Docker Compose + Supabase CLI en local, GitHub Actions, CodeRabbit.
+Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend), Tailwind CSS, Supabase (Auth, PostgreSQL, Storage), Drizzle ORM (solo backend), TanStack Query, Zustand (estado de interfaz), Zod, React Hook Form, IndexedDB para offline, Sentry, Supabase CLI en local, GitHub Actions, CodeRabbit.
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
@@ -94,6 +94,7 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 │  ├─ web/
 │  └─ api/
 ├─ bruno/
+├─ scripts/
 ├─ supabase/
 ├─ .env.example
 ├─ package.json
@@ -113,7 +114,7 @@ La estructura objetivo completa está en `SPEC.md` §11. Crea cada carpeta cuand
 
 ## Comandos
 
-Requiere Node.js 24. `db:start` también requiere Docker abierto.
+Requiere Node.js 24. Los comandos `db:*` requieren Docker abierto y, en Windows, Ubuntu en WSL (`scripts/supabase.mjs`).
 
 | Comando | Para qué |
 |---|---|
@@ -123,6 +124,7 @@ Requiere Node.js 24. `db:start` también requiere Docker abierto.
 | `npm run db:start` y `npm run db:stop` | Supabase local |
 | `npm run lint` | Revisar estilo |
 | `npm run typecheck` | Revisar tipos |
+| `npm run db:status` | Direcciones y claves de Supabase local |
 | `npm run db:reset` | Borrar la base local y aplicar las migraciones |
 | `npm test` | Pruebas que no necesitan la base |
 | `npm run test:integration` | Pruebas de la API contra Supabase local; requiere `db:start` |
