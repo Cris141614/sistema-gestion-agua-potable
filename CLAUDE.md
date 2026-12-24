@@ -28,7 +28,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 - Etapa: **base técnica (Fase 4).** Esqueleto de frontend, backend, Supabase local y CI, sin funciones del sistema.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
-- Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y los checks obligatorios se activan al fusionar la #35. Pendientes: Dependabot y Sentry.
+- Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
 - Actualiza esta sección al cerrar cada etapa.
 
