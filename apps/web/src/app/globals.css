@@ -1,8 +1,68 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light dark;
+  --fondo: #e6dfcd;
+  --hoja: #fcf9ef;
+  --campo: #ffffff;
+  --tinta: #16303d;
+  --suave: #4d626d;
+  --titulo: #044c6d;
+  --raya: #7b8b8f;
+  --accion: #044c6d;
+  --en-accion: #ffffff;
+  --error: #a3271b;
+  --exito: #1f5a4b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #071318;
+    --hoja: #0d1e26;
+    --campo: #132a35;
+    --tinta: #eaf4f6;
+    --suave: #a6bcc5;
+    --titulo: #d9f1f4;
+    --raya: #648291;
+    --accion: #2eb9c2;
+    --en-accion: #062a33;
+    --error: #ffab9f;
+    --exito: #a2dbb8;
+  }
+
+  .acceso {
+    --fondo: #0a2f42;
+    --hoja: #124058;
+    --campo: #0a2f42;
+    --suave: #bdd0d8;
+    --raya: #86a3b0;
+  }
+}
+
 @theme inline {
-  --color-azul-panalvia: #044c6d;
-  --color-crema: #fcf9ef;
+  --color-fondo: var(--fondo);
+  --color-hoja: var(--hoja);
+  --color-campo: var(--campo);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-titulo: var(--titulo);
+  --color-raya: var(--raya);
+  --color-accion: var(--accion);
+  --color-en-accion: var(--en-accion);
+  --color-error: var(--error);
+  --color-exito: var(--exito);
+  --color-sol: #f9b42c;
   --font-sans: var(--font-inter);
   --font-title: var(--font-roboto-condensed);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-sol);
+    outline-offset: 2px;
+  }
+}
+
+@utility boton {
+  @apply min-h-13 cursor-pointer rounded-lg border border-accion px-5 text-lg font-semibold disabled:cursor-wait disabled:opacity-60;
 }

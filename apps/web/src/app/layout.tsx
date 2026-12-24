@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Roboto_Condensed } from "next/font/google";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const robotoCondensed = Roboto_Condensed({
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${inter.variable} ${robotoCondensed.variable}`}>
-      <body className="bg-crema font-sans text-azul-panalvia">{children}</body>
+      <body className="bg-fondo font-sans text-tinta">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

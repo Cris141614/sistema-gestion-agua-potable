@@ -49,3 +49,4 @@ jobs:
       # Arranca Supabase desde cero y aplica supabase/migrations
       - run: npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor,mailpit
       - run: npm run test:integration
+      - run: npm run test:e2e

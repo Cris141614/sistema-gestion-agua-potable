@@ -27,7 +27,7 @@ Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiap
 
 ## Estado
 
-En base técnica: la API ya verifica usuarios y roles. Falta la pantalla de login.
+En base técnica: ya se puede iniciar sesión. Falta restablecer la contraseña.
 
 ## Correr en local
 
@@ -35,12 +35,6 @@ Requiere [Node.js 24](https://nodejs.org).
 
 ```bash
 npm install
-```
-
-El frontend queda en `http://localhost:3000`:
-
-```bash
-npm run dev:web
 ```
 
 La base de datos local requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto. En Windows también requiere Ubuntu en WSL (`wsl --install -d Ubuntu`), porque el sistema puede bloquear el programa de Supabase para Windows:
@@ -53,6 +47,12 @@ El backend necesita la base y un archivo `apps/api/.env` con las variables de [.
 
 ```bash
 npm run dev:api
+```
+
+El frontend necesita `apps/web/.env.local`, también con las variables de [.env.example](.env.example); `NEXT_PUBLIC_API_URL` es `http://localhost:4000`. Queda en `http://localhost:3000`:
+
+```bash
+npm run dev:web
 ```
 
 Para entrar hace falta [crear un usuario](docs/operaciones/usuarios.md). Las peticiones de `bruno/` se abren con [Bruno](https://www.usebruno.com).
@@ -81,6 +81,7 @@ Para entrar hace falta [crear un usuario](docs/operaciones/usuarios.md). Las pet
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square)
 ![Bruno](https://img.shields.io/badge/Bruno-F4AA41?style=flat-square&logo=bruno&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)

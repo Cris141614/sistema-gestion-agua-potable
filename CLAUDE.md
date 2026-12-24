@@ -26,7 +26,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles y autenticación de la API. Falta la pantalla de login.
+- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles, autenticación de la API y pantalla de login. Falta restablecer la contraseña.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
@@ -64,11 +64,11 @@ Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend),
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
-Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS.
+Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod.
 
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 
-Pruebas: Vitest + Testing Library. Bruno para probar la API a mano (`bruno/`). Propuesto, confirmar antes de usar: Playwright.
+Pruebas: Vitest + Testing Library, y Playwright para E2E (`apps/web/e2e/`). Bruno para probar la API a mano (`bruno/`).
 
 Migraciones: solo SQL en `supabase/migrations/`; Drizzle no genera las suyas.
 
@@ -128,4 +128,5 @@ Requiere Node.js 24. Los comandos `db:*` requieren Docker abierto y, en Windows,
 | `npm run db:reset` | Borrar la base local y aplicar las migraciones |
 | `npm test` | Pruebas que no necesitan la base |
 | `npm run test:integration` | Pruebas de la API contra Supabase local; requiere `db:start` |
+| `npm run test:e2e` | Pruebas en un navegador real; compila el frontend y el backend, y requiere `db:start`. Usa Edge en Windows y Google Chrome en Linux y macOS |
 | `npm run build` | Compilar |

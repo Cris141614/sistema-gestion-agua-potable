@@ -14,6 +14,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "test:integration": "npm run test:integration -w api",
+    "test:e2e": "npm run test:e2e -w web",
     "build": "npm run build --workspaces",
     "db:start": "node scripts/supabase.mjs start",
     "db:stop": "node scripts/supabase.mjs stop",
