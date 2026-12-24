@@ -27,7 +27,7 @@ Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiap
 
 ## Estado
 
-En base técnica: el frontend y el backend arrancan, pero todavía no hay funciones del sistema.
+En base técnica: la API ya verifica usuarios y roles. Falta la pantalla de login.
 
 ## Correr en local
 
@@ -43,17 +43,19 @@ El frontend queda en `http://localhost:3000`:
 npm run dev:web
 ```
 
-El backend queda en `http://localhost:4000/health`, en otra terminal:
-
-```bash
-npm run dev:api
-```
-
 La base de datos local requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto:
 
 ```bash
 npm run db:start
 ```
+
+El backend necesita la base y un archivo `apps/api/.env` con las variables de [.env.example](.env.example). `npx supabase status` muestra los valores locales, y `CORS_ORIGIN` es `http://localhost:3000`. Queda en `http://localhost:4000/health`:
+
+```bash
+npm run dev:api
+```
+
+Para entrar hace falta [crear un usuario](docs/operaciones/usuarios.md). Las peticiones de `bruno/` se abren con [Bruno](https://www.usebruno.com).
 
 ## Documentación
 
@@ -79,6 +81,7 @@ npm run db:start
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Bruno](https://img.shields.io/badge/Bruno-F4AA41?style=flat-square&logo=bruno&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)
 

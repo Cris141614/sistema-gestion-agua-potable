@@ -12,6 +12,8 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 | [operaciones/configuracion-github.md](operaciones/configuracion-github.md) | Configuración de GitHub y flujo de trabajo |
 | [arquitectura/adr/0001-backend-nestjs.md](arquitectura/adr/0001-backend-nestjs.md) | ADR 0001: backend en NestJS, hosting y seguridad |
 | [arquitectura/adr/0002-respaldos-google-drive.md](arquitectura/adr/0002-respaldos-google-drive.md) | ADR 0002: respaldos cifrados en Google Drive |
+| [arquitectura/adr/0003-verificacion-jwt.md](arquitectura/adr/0003-verificacion-jwt.md) | ADR 0003: verificación del JWT y acceso a la base |
+| [operaciones/usuarios.md](operaciones/usuarios.md) | Crear y desactivar usuarios |
 
 ## Dónde está cada tema en SPEC.md
 

@@ -26,7 +26,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **base técnica (Fase 4).** Esqueleto de frontend, backend, Supabase local y CI, sin funciones del sistema.
+- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles y autenticación de la API. Falta la pantalla de login.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
@@ -64,9 +64,11 @@ Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend),
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
+Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS.
+
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 
-Pruebas: Vitest + Testing Library. Propuesto, confirmar antes de usar: Playwright.
+Pruebas: Vitest + Testing Library. Bruno para probar la API a mano (`bruno/`). Propuesto, confirmar antes de usar: Playwright.
 
 Migraciones: solo SQL en `supabase/migrations/`; Drizzle no genera las suyas.
 
@@ -91,6 +93,7 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 ├─ apps/
 │  ├─ web/
 │  └─ api/
+├─ bruno/
 ├─ supabase/
 ├─ .env.example
 ├─ package.json
@@ -120,5 +123,7 @@ Requiere Node.js 24. `db:start` también requiere Docker abierto.
 | `npm run db:start` y `npm run db:stop` | Supabase local |
 | `npm run lint` | Revisar estilo |
 | `npm run typecheck` | Revisar tipos |
-| `npm test` | Pruebas |
+| `npm run db:reset` | Borrar la base local y aplicar las migraciones |
+| `npm test` | Pruebas que no necesitan la base |
+| `npm run test:integration` | Pruebas de la API contra Supabase local; requiere `db:start` |
 | `npm run build` | Compilar |
