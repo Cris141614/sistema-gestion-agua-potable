@@ -1,8 +1,8 @@
-export default function Home() {
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="font-title text-4xl font-bold">Agua Panalvia</h1>
-      <p>Gestión comunitaria de agua potable</p>
-    </main>
-  );
+import { connection } from "next/server";
+import { Session } from "./session";
+
+export default async function Home() {
+  // La CSP necesita un nonce nuevo en cada visita
+  await connection();
+  return <Session />;
 }

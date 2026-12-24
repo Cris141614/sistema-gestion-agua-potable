@@ -34,8 +34,10 @@ async function supabase(path: string, key: string, body?: object, token?: string
   });
 }
 
+const newPassword = () => `Aa1$${randomUUID()}`;
+
 async function createUser(): Promise<TestUser> {
-  const credentials = { email: `${randomUUID()}@example.com`, password: randomUUID() };
+  const credentials = { email: `${randomUUID()}@example.com`, password: newPassword() };
   const created = await supabase("/auth/v1/admin/users", secretKey, {
     ...credentials,
     email_confirm: true,
@@ -146,9 +148,24 @@ test.each(["profiles", "user_roles"])("el navegador no puede leer ni escribir %s
 test("nadie puede registrarse solo", async () => {
   const response = await supabase("/auth/v1/signup", publishableKey, {
     email: `${randomUUID()}@example.com`,
-    password: randomUUID(),
+    password: newPassword(),
   });
   expect(response.status).toBe(422);
+});
+
+test.each([
+  ["corta", "Aa1$corta"],
+  ["sin mayuscula", "aa1$larga-de-prueba"],
+  ["sin minuscula", "AA1$LARGA-DE-PRUEBA"],
+  ["sin numero", "Aaa$larga-de-prueba"],
+  ["sin signo especial", "Aa1largadeprueba"],
+])("rechaza una contrasena %s", async (_, password) => {
+  const response = await supabase("/auth/v1/admin/users", secretKey, {
+    email: `${randomUUID()}@example.com`,
+    password,
+  });
+  expect(response.status).toBe(422);
+  expect(await response.json()).toMatchObject({ error_code: "weak_password" });
 });
 
 test("solo el frontend recibe permiso de CORS", async () => {

@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.9 — entorno local sin Docker Compose |
+| Versión | 1.10 — pantalla de login y reglas de contraseña |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -79,6 +79,7 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 
 - Iniciar y cerrar sesión de forma segura.
 - Restablecer la contraseña con un enlace enviado al correo del encargado. Si pierde acceso a ese correo, el responsable técnico restablece la cuenta.
+- Exigir contraseñas de 12 caracteres como mínimo, con mayúscula, minúscula, número y signo especial. Mostrar estas reglas en toda pantalla con contraseña, y mientras se escribe decir cuáles faltan y el nivel de seguridad.
 - Aplicar autorización por rol en interfaz y servidor/base de datos.
 - No habilitar proveedores de login adicionales hasta aprobarlos.
 
@@ -295,6 +296,8 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 
 - Mobile-first, español claro y etiquetas familiares para la comunidad.
 - Una acción principal visible por pantalla; controles grandes y formularios breves.
+- En todo formulario, cada campo muestra un ejemplo o sus reglas, y el error aparece debajo del campo y dice qué corregir. Todo campo de contraseña tiene un botón para mostrarla u ocultarla.
+- Cada campo acepta solo el tipo de dato que espera: un nombre no admite números ni una lectura admite letras. El formulario avisa del error y el backend rechaza el dato aunque el formulario falle.
 - Lectura numérica legible, teclado numérico y confirmación visual de los dígitos introducidos.
 - Evitar exigir memoria: mostrar nombre, vivienda, serie y lectura previa durante captura.
 - Guardado local confirmado aunque no exista conexión.
@@ -387,7 +390,7 @@ flowchart LR
 - **React Hook Form:** formularios con validación Zod.
 - **Sentry:** errores de frontend y backend, con las reglas de privacidad de §13.
 - **Vitest y Testing Library:** pruebas unitarias y de interfaz.
-- **Playwright (propuesto):** pruebas end-to-end.
+- **Playwright (confirmado):** pruebas end-to-end en un navegador real, en `apps/web/e2e/`.
 
 ### Compatibilidad SPA/PWA
 
@@ -518,6 +521,7 @@ sistema-gestion-agua-potable/
 │  └─ manuales/
 ├─ apps/
 │  ├─ web/                        # Next.js, solo frontend
+│  │  ├─ e2e/                     # Playwright
 │  │  ├─ public/
 │  │  │  ├─ icons/
 │  │  │  └─ manifest.webmanifest
@@ -564,8 +568,6 @@ sistema-gestion-agua-potable/
 │  ├─ migrations/
 │  ├─ seed.sql                     # datos ficticios locales únicamente
 │  └─ tests/                       # políticas SQL/RLS
-├─ tests/
-│  └─ e2e/                         # Playwright
 ├─ scripts/
 ├─ .env.example                    # nombres de variables, nunca secretos
 ├─ .gitignore
@@ -605,7 +607,7 @@ Frontend (`apps/web`), solo valores públicos:
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 NEXT_PUBLIC_API_URL=
 NEXT_PUBLIC_SENTRY_DSN=
 ```
@@ -948,3 +950,4 @@ Antes de empezar a programar:
 | 1.7 | Recuperación de cuenta y cobro de varios meses sin lectura, con reparto de los metros sobrantes. |
 | 1.8 | Tablas de usuarios y roles, verificación del JWT (ADR 0003), registro público desactivado y Bruno para probar la API. |
 | 1.9 | Docker Compose pasa a opción futura; en Windows, Supabase CLI corre desde WSL. |
+| 1.10 | Pantalla de login, reglas de contraseña, ayudas en los formularios y Playwright confirmado para las pruebas E2E. |

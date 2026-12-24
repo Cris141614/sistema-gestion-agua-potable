@@ -6,7 +6,7 @@ En local, el panel está en `http://127.0.0.1:54323` después de `npm run db:sta
 
 ## Crear al encargado
 
-1. En **Authentication**, **Users**, **Add user**, escribir el correo y una contraseña, y marcar **Auto Confirm User**.
+1. En **Authentication**, **Users**, **Add user**, escribir el correo y una contraseña, y marcar **Auto Confirm User**. La contraseña debe tener 12 caracteres como mínimo, con mayúscula, minúscula, número y signo especial.
 2. En **SQL Editor**, cambiar el correo y ejecutar:
 
 ```sql
@@ -30,4 +30,4 @@ where id = (select id from auth.users where email = 'correo@example.com');
 
 ## En el proyecto alojado
 
-`supabase/config.jsonc` solo configura Supabase local. En el panel del proyecto alojado hay que desactivar el registro público y usar llaves de firma ES256.
+`supabase/config.jsonc` solo configura Supabase local. En el panel del proyecto alojado hay que desactivar el registro público, exigir las mismas reglas de contraseña y usar llaves de firma ES256.

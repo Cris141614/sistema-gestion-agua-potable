@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 
 # Obsidian: estado local de la bóveda
 docs/.obsidian/workspace*.json
+
+# Resultados de Playwright
+test-results
+playwright-report
