@@ -1,5 +1,8 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
+import { configureApp } from "./configure-app.js";
+import { env } from "./env.js";
 
 const app = await NestFactory.create(AppModule);
-await app.listen(process.env.PORT ?? 4000);
+configureApp(app);
+await app.listen(env.PORT);

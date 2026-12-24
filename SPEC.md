@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.7 — recuperación de cuenta y meses sin lectura |
+| Versión | 1.8 — usuarios, roles y autenticación de la API |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -560,6 +560,7 @@ sistema-gestion-agua-potable/
 │     └─ package.json
 ├─ packages/
 │  └─ shared/                     # esquemas Zod y tipos compartidos
+├─ bruno/                         # peticiones para probar la API a mano
 ├─ supabase/
 │  ├─ config.jsonc
 │  ├─ migrations/
@@ -655,7 +656,6 @@ Backend (`apps/api`), nunca llegan al navegador:
 
 ```text
 SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=       # solo si una operación admin realmente la requiere
 DATABASE_URL=
 CORS_ORIGIN=                     # dominio del frontend
 SENTRY_DSN=
@@ -670,7 +670,8 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 - Supabase Auth emite el JWT. El frontend inicia sesión directo con Supabase Auth usando la clave pública.
 - La sesión se guarda en cookies `Secure` y `SameSite=Lax` del dominio del frontend, manejadas por `@supabase/ssr`. No son `HttpOnly` porque el cliente necesita leer el token para enviarlo al backend; no se guardan tokens en `localStorage`.
 - El token de acceso dura poco y el cliente de Supabase lo renueva solo con el refresh token, que se rota en cada uso. Tras recargar la página, el cliente recupera la sesión desde la cookie.
-- En cada petición, el cliente de API toma el token vigente de la sesión y lo envía en `Authorization: Bearer`. NestJS lo verifica con las llaves públicas de Supabase (JWKS) y revisa rol y permisos en cada endpoint.
+- En cada petición, el cliente de API toma el token vigente de la sesión y lo envía en `Authorization: Bearer`. NestJS lo verifica con las llaves públicas de Supabase (JWKS) y revisa cuenta activa y rol en cada endpoint. Toda ruta es privada salvo las marcadas como públicas. Ver [ADR 0003](docs/arquitectura/adr/0003-verificacion-jwt.md).
+- El registro público está desactivado; las cuentas se crean según [usuarios.md](docs/operaciones/usuarios.md).
 - Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
 - Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
 - CORS solo acepta el dominio del frontend; nunca `*`.
@@ -987,3 +988,4 @@ Antes de empezar a programar:
 | 1.5 | Recibos guardados como datos y respaldos cifrados en Google Drive (ADR 0002). |
 | 1.6 | npm workspaces, Node.js 24, Vitest y migraciones SQL de Supabase confirmados; CI en cada push. |
 | 1.7 | Recuperación de cuenta y cobro de varios meses sin lectura, con reparto de los metros sobrantes. |
+| 1.8 | Tablas de usuarios y roles, verificación del JWT (ADR 0003), registro público desactivado y Bruno para probar la API. |
