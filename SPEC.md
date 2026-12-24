@@ -186,7 +186,7 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 - El encargado puede seguir usando su talonario físico: la pantalla muestra los datos del recibo ya calculados, en el mismo orden, para copiarlos sin imprimir.
 - El PDF para enviar contiene un solo recibo, solo con la parte del cliente, y nunca datos de otra vivienda. La hoja carta horizontal con dos recibos es solo para imprimir y cortar.
 - Si se pagan varios meses juntos, se emite un solo recibo con el total.
-- El recibo se entrega solo después de recibir el pago.
+- El recibo se entrega solo después de recibir el pago. La palabra "Cancelado" marca los recibos pagados que aún no se han entregado.
 - Contenido de cada campo del recibo pequeño:
 
 | Campo | Contenido |
@@ -208,17 +208,19 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 
 ### Reglas propuestas, por confirmar
 
-- El recibo tiene tres estados: pendiente, pagado sin entregar y entregado. La palabra "Cancelado" aparece en los pagados sin entregar, que también salen en una lista por entregar.
+- El sistema maneja tres estados del recibo: pendiente, pagado sin entregar y entregado. Los pagados sin entregar salen además en una lista por entregar.
 - La deuda anterior no cambia por una lectura menor ni por un contador dañado: se suma aparte.
 - El importe que se repite durante los dos meses de contador dañado es el del agua, sin multas.
 - El encargado ve una alerta con las viviendas que llevan tres meses o más con el contador dañado.
 - No se cobra multa por una diferencia causada por un error del encargado.
-- Un recibo que cubre varios meses lleva el número de la lectura más reciente.
+- Un recibo que cubre varios meses ya leídos lleva el número de la lectura más reciente y, como fecha, el último día del mes más reciente. No aplica a los pagos por adelantado.
 - La regla de los Q150 queda aprobada en un acta del COCODE antes de usarse.
 
 ### Elementos aún pendientes
 
 - Reparto de los metros de un mes sin lectura cuando el total no se divide exacto entre los meses.
+- Cobro cuando un contador pasa dos meses seguidos o más sin lectura.
+- Número y fecha del recibo de un pago por adelantado, que no tiene lectura.
 - Validar con el encargado los cálculos y el recibo pequeño, y definir la versión carta con logo.
 - Definir dominio, presupuesto/hosting, respaldos y recuperación, y otros requisitos operativos antes de producción (ver §21).
 
@@ -454,7 +456,7 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 
 - Unicidad de código de vivienda.
 - Unicidad de mes y número de recibo entre los recibos vigentes.
-- Unicidad de vivienda y mes en los pagos por adelantado.
+- Unicidad de vivienda y mes entre los pagos por adelantado vigentes; los revertidos se conservan en el historial.
 - Unicidad de serie activa de contador y vigencias no solapadas.
 - Un evento de lectura idempotente por `event_id`; política de varias lecturas candidatas por período a confirmar.
 - `CHECK` para importes no negativos cuando aplique, importes positivos y estados válidos.
