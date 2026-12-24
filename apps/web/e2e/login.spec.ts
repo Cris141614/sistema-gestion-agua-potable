@@ -114,3 +114,20 @@ test("sin conexion con la API, avisa y deja probar de nuevo", async ({ page }) =
   await page.getByRole("button", { name: "Probar de nuevo" }).click();
   await expect(welcome(page)).toBeVisible();
 });
+
+test("una sesion guardada que ya no sirve avisa que termino", async ({ page, context }) => {
+  await login(page, await createUser({ encargado: true }));
+  await expect(welcome(page)).toBeVisible();
+  const cookies = (await context.cookies()).filter(({ name }) => name.includes("auth-token"));
+  await context.addCookies(cookies.map((cookie) => ({ ...cookie, value: "base64-e30" })));
+  await page.goto("/");
+  await expect(page.getByText("Tu sesión terminó. Entra de nuevo.")).toBeVisible();
+});
+
+test("puede salir aunque Supabase no responda", async ({ page }) => {
+  await login(page, await createUser({ encargado: true }));
+  await expect(welcome(page)).toBeVisible();
+  await page.route("**/auth/v1/logout*", () => {});
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL("/iniciar-sesion");
+});

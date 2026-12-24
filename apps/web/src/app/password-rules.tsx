@@ -1,6 +1,6 @@
 // Las mismas reglas que exige supabase/config.jsonc
 const rules: [string, RegExp][] = [
-  ["12 caracteres o más", /^.{12,}$/],
+  ["12 caracteres o más", /^.{12,}$/u],
   ["Una letra mayúscula (A, B, C)", /[A-Z]/],
   ["Una letra minúscula (a, b, c)", /[a-z]/],
   ["Un número (1, 2, 3)", /[0-9]/],

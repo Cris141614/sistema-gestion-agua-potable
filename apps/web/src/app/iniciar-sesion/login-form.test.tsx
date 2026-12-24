@@ -70,6 +70,7 @@ test.each([
   ["aguaagua1$", "Media", 2],
   ["aguaaguaagua", "Débil", 3],
   ["Agua$Ejemplo12", "Fuerte", 0],
+  ["Aa1$" + "\u{1F600}".repeat(4), "Media", 1],
 ])("dice el nivel de '%s' y cuantas reglas faltan", (password, level, missing) => {
   render(<LoginForm expired={false} />);
   expect(screen.queryByText("Falta")).toBeNull();

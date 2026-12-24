@@ -128,5 +128,5 @@ Requiere Node.js 24. Los comandos `db:*` requieren Docker abierto y, en Windows,
 | `npm run db:reset` | Borrar la base local y aplicar las migraciones |
 | `npm test` | Pruebas que no necesitan la base |
 | `npm run test:integration` | Pruebas de la API contra Supabase local; requiere `db:start` |
-| `npm run test:e2e` | Pruebas en un navegador real; compila el frontend y el backend, y requiere `db:start` |
+| `npm run test:e2e` | Pruebas en un navegador real; compila el frontend y el backend, y requiere `db:start`. Usa Edge en Windows y Google Chrome en Linux y macOS |
 | `npm run build` | Compilar |

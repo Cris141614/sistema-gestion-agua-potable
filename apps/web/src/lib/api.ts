@@ -9,7 +9,11 @@ export class ApiError extends Error {
 }
 
 export async function signOut(path = "/iniciar-sesion") {
-  await createClient().auth.signOut({ scope: "local" });
+  // La sesion local se borra primero; el aviso a Supabase no puede detener la salida mas de 3 segundos
+  await Promise.race([
+    createClient().auth.signOut({ scope: "local" }),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]);
   // Recargar la pagina borra de la memoria los datos de la sesion anterior
   window.location.replace(path);
 }

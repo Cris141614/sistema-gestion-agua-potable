@@ -21,6 +21,7 @@ function contentSecurityPolicy(nonce: string) {
 
 export async function proxy(request: NextRequest) {
   const csp = contentSecurityPolicy(crypto.randomUUID());
+  const hadSession = request.cookies.getAll().some(({ name }) => /-auth-token(\.\d+)?$/.test(name));
   let refreshed: { name: string; value: string; options: object }[] = [];
   let cacheHeaders: Record<string, string> = {};
 
@@ -44,7 +45,7 @@ export async function proxy(request: NextRequest) {
 
   const response =
     Boolean(data) === isLogin
-      ? NextResponse.redirect(new URL(isLogin ? "/" : loginPath, request.url))
+      ? NextResponse.redirect(new URL(isLogin ? "/" : `${loginPath}${hadSession ? "?vencida" : ""}`, request.url))
       : NextResponse.next({ request: { headers } });
 
   refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
