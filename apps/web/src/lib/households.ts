@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+export interface Household {
+  number: number;
+  holderName: string;
+  reference: string | null;
+  sector: string | null;
+  phone: string | null;
+  notes: string | null;
+  isActive: boolean;
+}
+
+export interface HouseholdDetail extends Household {
+  history: {
+    id: number;
+    action: "create" | "update";
+    actor: string;
+    createdAt: string;
+    changes: Partial<Record<keyof Household, { from: string | boolean | null; to: string | boolean | null }>>;
+  }[];
+}
+
+// Las mismas reglas de apps/api/src/households/households.schemas.ts, con mensajes para el encargado
+export const householdSchema = z.object({
+  holderName: z
+    .string()
+    .trim()
+    .normalize()
+    .min(1, { error: "Escribe el nombre del titular.", abort: true })
+    .regex(/^\P{N}*$/u, { error: "El nombre no lleva números. Escribe solo letras.", abort: true })
+    .regex(/^\p{L}[\p{L}\p{M}\s.'-]*$/u, {
+      error: "El nombre solo lleva letras, espacios, puntos, guiones y apóstrofos.",
+      abort: true,
+    })
+    .min(3, "El nombre es muy corto. Escribe al menos 3 letras.")
+    .max(100, "El nombre es muy largo. Usa 100 letras como máximo."),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, { error: "El teléfono solo lleva números, sin espacios ni guiones.", abort: true })
+    .regex(/^(\d{8})?$/, "El teléfono debe tener 8 números."),
+  reference: z.string().trim().max(200, "La referencia es muy larga. Usa 200 letras como máximo."),
+  sector: z.string().trim().max(60, "El sector es muy largo. Usa 60 letras como máximo."),
+  notes: z.string().trim().max(500, "Las notas son muy largas. Usa 500 letras como máximo."),
+});
+
+export type HouseholdValues = z.infer<typeof householdSchema>;
+
+export const formatNumber = (number: number) => String(number).padStart(3, "0");
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// Un numero busca la vivienda exacta; un texto busca sin importar tildes ni mayusculas
+export function matches({ number, holderName, reference }: Household, search: string) {
+  const text = plain(search.trim());
+  return !text || (/^\d+$/.test(text) && Number(text) === number) || plain(`${holderName} ${reference ?? ""}`).includes(text);
+}

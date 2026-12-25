@@ -1,4 +1,15 @@
-import { boolean, pgSchema, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  integer,
+  jsonb,
+  pgSchema,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 // Tabla de Supabase Auth; aqui solo se consulta
 export const sessions = pgSchema("auth").table("sessions", { id: uuid().primaryKey() });
@@ -21,3 +32,30 @@ export const userRoles = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.role] })],
 );
+
+export const households = pgTable("households", {
+  id: uuid().primaryKey().defaultRandom(),
+  number: integer().notNull().unique(),
+  holderName: text("holder_name").notNull(),
+  reference: text(),
+  sector: text(),
+  phone: text(),
+  notes: text(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Changes = Record<string, { from: unknown; to: unknown }>;
+
+export const auditLog = pgTable("audit_log", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  actorId: uuid("actor_id")
+    .notNull()
+    .references(() => profiles.id),
+  action: text({ enum: ["create", "update"] }).notNull(),
+  entity: text({ enum: ["household"] }).notNull(),
+  entityId: uuid("entity_id").notNull(),
+  changes: jsonb().$type<Changes>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
