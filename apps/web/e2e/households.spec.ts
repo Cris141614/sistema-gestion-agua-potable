@@ -82,6 +82,48 @@ test("sin conexion avisa y conserva lo escrito", async ({ page }) => {
   await expect(page.getByLabel("Buscar vivienda")).toBeVisible();
 });
 
+test("recargar con F5 mientras guarda no duplica la vivienda", async ({ page }) => {
+  const reference = `Casa ${randomUUID()}`;
+  const count = async () => {
+    const { data } = await admin.from("households").select("id").eq("reference", reference).then(check);
+    return data!.length;
+  };
+  await page.goto("/viviendas/nueva");
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.getByLabel("Nombre o referencia").fill(reference);
+  // La API guarda, pero la respuesta nunca llega a la pagina
+  await page.route("**/households", async (route) => {
+    if (route.request().method() === "POST") await route.fetch();
+    else await route.continue();
+  });
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect.poll(count).toBe(1);
+  await page.reload();
+  await page.unroute("**/households");
+  await expect(page.getByLabel("Titular")).toHaveValue("Ana Lopez");
+  await expect(page.getByLabel("Nombre o referencia")).toHaveValue(reference);
+
+  await page.getByLabel("Titular").fill("Luis Solis");
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect(page.getByText("Esta vivienda ya se había guardado con otros datos.")).toBeVisible();
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect(page.getByText(/Vivienda guardada con el número \d+/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Titular")).toHaveValue("Ana Lopez");
+  await expect(page.getByText(/Vivienda guardada con el número/)).toBeHidden();
+  expect(await count()).toBe(1);
+});
+
+test("salir del formulario descarta lo escrito", async ({ page }) => {
+  await page.goto("/viviendas/nueva");
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.getByRole("link", { name: "Cancelar" }).click();
+  await page.getByRole("link", { name: "Nueva vivienda" }).click();
+  await expect(page.getByLabel("Titular")).toHaveValue("");
+});
+
 test("muestra el estado guardado aunque el historial no se pueda actualizar", async ({ page }) => {
   await create(page, `Casa ${randomUUID()}`);
   await page.route("**/households/*", (route) => (route.request().method() === "GET" ? route.abort() : route.continue()));
@@ -135,6 +177,11 @@ test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page })
   await page.setViewportSize({ width: 844, height: 390 });
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("link", { name: "Viviendas", exact: true }).click();
+  await page.evaluate(() => {
+    Storage.prototype.clear = () => {
+      throw new Error("almacenamiento bloqueado");
+    };
+  });
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");

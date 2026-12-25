@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -19,7 +20,7 @@ async function api(method: string, path: string, body?: unknown, token: string |
 }
 
 async function create(body: object = { holderName }) {
-  const response = await api("POST", "", body);
+  const response = await api("POST", "", { id: randomUUID(), ...body });
   expect(response.status).toBe(201);
   return response.json();
 }
@@ -49,6 +50,19 @@ test("cada vivienda nueva recibe el siguiente numero, aunque se creen a la vez",
     number + 2,
     number + 3,
   ]);
+});
+
+test("repetir el mismo guardado deja una sola vivienda", async () => {
+  const body = { id: randomUUID(), holderName, reference: "Casa azul", phone: "" };
+  const [first, ...others] = await Promise.all([create(body), create(body), create(body)]);
+  expect(others).toEqual([first, first]);
+  const { history } = await (await api("GET", `/${first.number}`)).json();
+  expect(history).toHaveLength(1);
+
+  const different = await api("POST", "", { ...body, holderName: "Familia Solis" });
+  expect(different.status).toBe(409);
+  expect(await different.json()).toEqual({ number: first.number });
+  expect(await (await api("GET", `/${first.number}`)).json()).toMatchObject(first);
 });
 
 test("guarda los datos limpios y los opcionales vacios como nulos", async () => {
@@ -110,8 +124,10 @@ test.each([
   ["telefono incompleto", { holderName, phone: "5555" }],
   ["referencia muy larga", { holderName, reference: "a".repeat(201) }],
   ["numero elegido a mano", { holderName, number: 7 }],
+  ["id que no es un UUID", { holderName, id: "1" }],
+  ["sin id", { holderName, id: undefined }],
 ])("rechaza %s", async (_, body) => {
-  expect((await api("POST", "", body)).status).toBe(400);
+  expect((await api("POST", "", { id: randomUUID(), ...body })).status).toBe(400);
 });
 
 test("nadie puede cambiar el numero", async () => {

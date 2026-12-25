@@ -52,6 +52,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - **Dinero en `numeric` exacto**, nunca `float`.
 - **Facturas, pagos y recibos son inmutables:** se corrigen con eventos compensatorios auditables, nunca editando o borrando.
 - **Nada de "última escritura gana"** para lecturas, facturas o pagos. Los reintentos usan el mismo `event_id` idempotente.
+- **Recargar con F5 nunca duplica:** todo formulario que crea registros envía un UUID propio y el backend lo guarda una sola vez (ejemplo: `new-household.tsx` y `HouseholdsService.create`).
 - **No agregues** RabbitMQ, Redis, multi-tenant, microservicios ni dependencias fuera del stack sin un ADR aprobado.
 - **No cambies de proveedor** de hosting (Vercel, Render, Supabase) sin un ADR. Dominio, región y planes de pago siguen pendientes.
 

@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.13 — estilo de libreta y tema |
+| Versión | 1.14 — guardar una sola vez aunque se recargue |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -303,6 +303,7 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 - Una acción principal visible por pantalla; controles grandes y formularios breves.
 - En todo formulario, cada campo muestra un ejemplo o sus reglas, y el error aparece debajo del campo y dice qué corregir. Todo campo de contraseña tiene un botón para mostrarla u ocultarla.
 - Cada campo acepta solo el tipo de dato que espera: un nombre no admite números ni una lectura admite letras. El formulario avisa del error y el backend rechaza el dato aunque el formulario falle.
+- **Confirmado:** recargar la página o repetir un guardado nunca duplica un registro. Cada formulario que crea registros genera un UUID, lo repite en cada intento y conserva lo escrito si la página se recarga; el backend guarda cada UUID una sola vez y, si llega con datos distintos, responde conflicto sin cambiar nada.
 - Lectura numérica legible, teclado numérico y confirmación visual de los dígitos introducidos.
 - Evitar exigir memoria: mostrar nombre, vivienda, serie y lectura previa durante captura.
 - Guardado local confirmado aunque no exista conexión.
@@ -962,3 +963,5 @@ Antes de empezar a programar:
 | 1.10 | Pantalla de login, reglas de contraseña, ayudas en los formularios y Playwright confirmado para las pruebas E2E. |
 | 1.11 | Restablecimiento de la contraseña por correo y cierre inmediato de las sesiones. |
 | 1.12 | Padrón de viviendas con número fijo asignado por el sistema e historial de cambios. |
+| 1.13 | Estilo de libreta aprobado y tema claro u oscuro. |
+| 1.14 | Recargar la página o repetir un guardado no duplica registros. |

@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import { formatNumber, type Household, type HouseholdDetail, type HouseholdValues } from "@/lib/households";
 import { PageHeader } from "../../page-header";
@@ -21,6 +21,11 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
     queryKey: ["households", number],
     queryFn: () => api<HouseholdDetail>(path),
   });
+
+  // Al recargar la pagina, el aviso de vivienda guardada ya no se repite
+  useEffect(() => {
+    if (isNew) window.history.replaceState(null, "", window.location.pathname);
+  }, [isNew]);
 
   async function update(changes: HouseholdValues | { isActive: boolean }, done: string) {
     setMessage("");
@@ -93,7 +98,7 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
             <div>
               <HouseholdForm
                 household={data}
-                failedMessage="No se pudo guardar. Revisa tu Internet y prueba de nuevo."
+                failedMessage={() => "No se pudo guardar. Revisa tu Internet y prueba de nuevo."}
                 save={(values) => update(values, "Cambios guardados.")}
               />
             </div>
