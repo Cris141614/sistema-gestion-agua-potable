@@ -11,6 +11,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - Producto: **Agua Panalvia**, gestión comunitaria de agua potable.
 - Organización: **COCODE de Panalvia** (Consejo Comunitario de Desarrollo) · Panalvia, Agua Blanca, Jutiapa.
 - Prototipo: [Figma · Agua Panalvia — Prototipo de gestión](https://www.figma.com/design/EyVxdssuZI0e6BRxBmqJgb). Escritorio con barra lateral fija y hojas tipo libreta, móvil para trabajo de campo, tema claro y oscuro.
+- Cada pantalla debe quedar igual al prototipo, en claro y oscuro. Si una pantalla no existe en Figma, sigue el mismo estilo; si un dato contradice `SPEC.md`, se copia el diseño con el dato correcto. Las secciones que aún no existen aparecen en el menú como "Pronto".
 - Tipografía: Roboto Condensed para marca y títulos; Inter para texto y números.
 - Paleta del logo: Azul Panalvia `#044C6D`, Río `#065F78`, Turquesa `#2EB9C2`, Valle `#41847D`, Verde claro `#A2CBA8`, Sol `#F9B42C`, Crema `#FCF9EF`. Los colores de interfaz salen de las variables `claro/*` y `oscuro/*` del archivo de Figma.
 
@@ -26,7 +27,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
+- Etapa: **padrón y lecturas online (Fase 5).** Padrón de viviendas listo; siguen contadores y lecturas. La Fase 4 dejó esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
@@ -64,7 +65,7 @@ Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend),
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
-Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod.
+Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. La API valida cada entrada con un esquema Zod en `@Body` y `@Param`, y los cambios de datos maestros se anotan en `audit_log` dentro de la misma transacción. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Las páginas con sesión van en `apps/web/src/app/(sistema)/`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod.
 
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 

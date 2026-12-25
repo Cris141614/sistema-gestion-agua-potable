@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.11 — restablecimiento de la contraseña |
+| Versión | 1.12 — padrón de viviendas |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -86,7 +86,12 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 ### RF-02 — Viviendas y contadores
 
 - Crear y actualizar vivienda, responsable, dirección/referencia y contactos opcionales.
-- Asignar número de vivienda y uno o más contadores a lo largo del tiempo.
+- **Confirmado:** hoy las casas no tienen número. El sistema asigna a cada vivienda un número fijo, del 1 en adelante, que no se edita ni se reutiliza y se conserva aunque cambie el responsable. No es el número de recibo.
+- Solo el responsable es obligatorio; la interfaz lo llama titular, como el prototipo. El nombre o referencia de la casa, el sector, el teléfono y las notas son opcionales.
+- **Confirmado:** cada vivienda puede llevar su sector, escrito por el encargado, para filtrar la lista.
+- Cada cambio queda en el historial con autor, fecha y valores anterior y nuevo.
+- Desactivar una vivienda no registra un corte de servicio.
+- Asignar uno o más contadores a lo largo del tiempo.
 - Guardar marca/modelo, serie, fecha de instalación, estado y notas si se requieren.
 - Mantener identificadores históricos; desactivar registros en vez de borrar datos con actividad financiera.
 - Detectar números de serie duplicados y relaciones solapadas.
@@ -450,7 +455,7 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 |---|---|
 | `profiles` | `id` enlazado a Supabase Auth; nombre visible; estado. No guardar credenciales. |
 | `user_roles` | usuario, rol, alcance/estado; cambios auditados. |
-| `households` | código de vivienda único, responsable, referencia, contactos opcionales, estado, notas. |
+| `households` | número único asignado por el sistema, responsable, nombre o referencia, sector y teléfono opcionales, estado, notas. |
 | `meters` | serie única cuando activa, tipo/unidad, estado y metadatos. |
 | `household_meters` | vivienda, contador, vigencia desde/hasta; evita perder historia de sustituciones. |
 | `billing_periods` | nombre/código, fechas, estado y marcas de apertura/cierre. |
@@ -472,14 +477,14 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 
 ### Restricciones a definir en la migración inicial
 
-- Unicidad de código de vivienda.
+- Unicidad de número de vivienda.
 - Unicidad de mes y número de recibo entre los recibos vigentes.
 - Unicidad de vivienda y mes entre los pagos por adelantado vigentes; los revertidos se conservan en el historial.
 - Unicidad de serie activa de contador y vigencias no solapadas.
 - Un evento de lectura idempotente por `event_id`; política de varias lecturas candidatas por período a confirmar.
 - `CHECK` para importes no negativos cuando aplique, importes positivos y estados válidos.
 - Restricciones para que la asignación de pagos no exceda el monto disponible salvo política explícita.
-- Índices por código de vivienda, serie, responsable, período, estado y fecha de movimientos.
+- Índices por número de vivienda, serie, responsable, período, estado y fecha de movimientos.
 - Claves foráneas y borrado restringido en registros históricos.
 - Índices/consultas con filtro de tenant si en el futuro hay más de una comunidad. La primera versión no debe introducir multi-tenant sin requisito confirmado.
 
@@ -954,3 +959,4 @@ Antes de empezar a programar:
 | 1.9 | Docker Compose pasa a opción futura; en Windows, Supabase CLI corre desde WSL. |
 | 1.10 | Pantalla de login, reglas de contraseña, ayudas en los formularios y Playwright confirmado para las pruebas E2E. |
 | 1.11 | Restablecimiento de la contraseña por correo y cierre inmediato de las sesiones. |
+| 1.12 | Padrón de viviendas con número fijo asignado por el sistema e historial de cambios. |

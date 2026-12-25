@@ -1,0 +1,25 @@
+meta {
+  name: Editar vivienda
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{apiUrl}}/households/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "holderName": "Familia Solis"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

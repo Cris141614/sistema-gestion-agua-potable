@@ -2,32 +2,60 @@
 
 :root {
   color-scheme: light dark;
-  --fondo: #e6dfcd;
-  --hoja: #fcf9ef;
+  --fondo: #e7e1d1;
+  --hoja: #f7f4eb;
   --campo: #ffffff;
-  --tinta: #16303d;
-  --suave: #4d626d;
+  --caja: #eef3f2;
+  --linea: #dce5e4;
+  --tinta: #1c3540;
+  --suave: #5c6f76;
   --titulo: #044c6d;
   --raya: #7b8b8f;
   --accion: #044c6d;
   --en-accion: #ffffff;
   --error: #a3271b;
   --exito: #1f5a4b;
+  --barra: #044c6d;
+  --barra-activa: #0e6688;
+  --barra-linea: #1b6385;
+  --boton-barra: #ffffff;
+  --argolla: #8e9ca1;
+  --margen: #f3d493;
+  --renglon: #e9e5d9;
+  --atras: #efeadc;
+  --bien: #e2f1ea;
+  --en-bien: #2d6a5c;
+  --aviso: #fef2d8;
+  --en-aviso: #8a5600;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #071318;
-    --hoja: #0d1e26;
-    --campo: #132a35;
-    --tinta: #eaf4f6;
-    --suave: #a6bcc5;
-    --titulo: #d9f1f4;
+    --fondo: #050f13;
+    --hoja: #0b1a21;
+    --campo: #11262f;
+    --caja: #17323d;
+    --linea: #26434f;
+    --tinta: #dce7ea;
+    --suave: #98aeb5;
+    --titulo: #e6f4f7;
     --raya: #648291;
     --accion: #2eb9c2;
-    --en-accion: #062a33;
+    --en-accion: #052b3b;
     --error: #ffab9f;
     --exito: #a2dbb8;
+    --barra: #072b3c;
+    --barra-activa: #0f4560;
+    --barra-linea: #163e50;
+    --boton-barra: #11262f;
+    --argolla: #4e6772;
+    --margen: #6b5318;
+    --renglon: #0e2028;
+    --atras: #0b1a21;
+    --bien: #133a33;
+    --en-bien: #a2cba8;
+    --aviso: #3a2d0f;
+    --en-aviso: #f9c866;
   }
 
   .acceso {
@@ -43,6 +71,8 @@
   --color-fondo: var(--fondo);
   --color-hoja: var(--hoja);
   --color-campo: var(--campo);
+  --color-caja: var(--caja);
+  --color-linea: var(--linea);
   --color-tinta: var(--tinta);
   --color-suave: var(--suave);
   --color-titulo: var(--titulo);
@@ -51,6 +81,18 @@
   --color-en-accion: var(--en-accion);
   --color-error: var(--error);
   --color-exito: var(--exito);
+  --color-barra: var(--barra);
+  --color-barra-activa: var(--barra-activa);
+  --color-barra-linea: var(--barra-linea);
+  --color-boton-barra: var(--boton-barra);
+  --color-argolla: var(--argolla);
+  --color-margen: var(--margen);
+  --color-renglon: var(--renglon);
+  --color-atras: var(--atras);
+  --color-bien: var(--bien);
+  --color-en-bien: var(--en-bien);
+  --color-aviso: var(--aviso);
+  --color-en-aviso: var(--en-aviso);
   --color-sol: #f9b42c;
   --font-sans: var(--font-inter);
   --font-title: var(--font-roboto-condensed);
@@ -61,6 +103,57 @@
     outline: 3px solid var(--color-sol);
     outline-offset: 2px;
   }
+}
+
+/* Hoja de libreta del prototipo: margen, renglones y dos hojas detras */
+@utility libreta {
+  @apply rounded-2xl border border-linea bg-hoja;
+  background-image:
+    linear-gradient(var(--margen), var(--margen)),
+    repeating-linear-gradient(var(--renglon) 0 1px, transparent 1px 32px);
+  background-position:
+    30px 0,
+    0 112px;
+  background-size:
+    1px 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 4px 0 -1px var(--atras),
+    0 4px 0 0 var(--linea),
+    0 8px 0 -1px var(--atras),
+    0 8px 0 0 var(--linea);
+}
+
+@utility pasar-hoja {
+  animation: pasar-hoja 0.35s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pasar-hoja {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@utility tarjeta {
+  @apply rounded-xl border border-linea bg-campo;
+}
+
+@utility rotulo {
+  @apply text-[11px] font-semibold tracking-[0.08em] uppercase;
+}
+
+@utility boton-hoja {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-linea bg-campo px-5 text-sm font-semibold text-titulo disabled:cursor-wait disabled:opacity-60;
+}
+
+@utility boton-principal {
+  @apply border-accion bg-accion text-en-accion;
 }
 
 @utility boton {

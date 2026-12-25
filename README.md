@@ -5,7 +5,7 @@
 <br>
 
 [![Estado: base técnica](https://img.shields.io/badge/estado-base%20t%C3%A9cnica-F9B42C?style=flat-square)](SPEC.md)
-[![Fase 4](https://img.shields.io/badge/fase-4%20%C2%B7%20base%20t%C3%A9cnica%20y%20auth-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
+[![Fase 5](https://img.shields.io/badge/fase-5%20%C2%B7%20padr%C3%B3n%20y%20lecturas-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
 [![PWA offline](https://img.shields.io/badge/PWA-offline--first-41847D?style=flat-square)](SPEC.md)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-044C6D?style=flat-square)](LICENSE)
 

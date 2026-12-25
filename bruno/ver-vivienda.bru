@@ -1,0 +1,19 @@
+meta {
+  name: Ver vivienda
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{apiUrl}}/households/1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}

@@ -29,4 +29,4 @@ export async function login(page: Page, { email, password }: { email: string; pa
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 
-export const welcome = (page: Page) => page.getByText("Sesión iniciada: Encargado de prueba");
+export const welcome = (page: Page) => page.getByRole("button", { name: "Opciones de la cuenta" });

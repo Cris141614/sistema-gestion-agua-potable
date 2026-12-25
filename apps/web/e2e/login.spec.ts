@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { admin, check, createUser, login, welcome } from "./helpers";
 
 test("sin sesion, cualquier pagina lleva al inicio de sesion", async ({ page }) => {
-  for (const path of ["/", "/pagina-que-no-existe"]) {
+  for (const path of ["/", "/viviendas", "/viviendas/1", "/pagina-que-no-existe"]) {
     await page.goto(path);
     await expect(page).toHaveURL("/iniciar-sesion");
   }
@@ -24,9 +24,11 @@ test("el encargado entra, recarga y sale", async ({ page }) => {
   await expect(welcome(page)).toBeVisible();
   await page.reload();
   await expect(welcome(page)).toBeVisible();
+  await expect(page.getByText("Encargado de prueba").first()).toBeVisible();
   await page.goto("/iniciar-sesion");
   await expect(page).toHaveURL("/");
 
+  await welcome(page).click();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");
   await page.goto("/");
@@ -57,7 +59,7 @@ test("un correo que no existe y una contrasena incorrecta dan el mismo mensaje",
 test("una cuenta sin rol no entra al sistema", async ({ page }) => {
   await login(page, await createUser({ encargado: false }));
   await expect(page.getByText("Tu cuenta no tiene permiso")).toBeVisible();
-  await expect(page.getByText("Sesión iniciada")).toBeHidden();
+  await expect(welcome(page)).toBeHidden();
 });
 
 test("una cuenta desactivada pierde el acceso", async ({ page }) => {
@@ -99,6 +101,7 @@ test("puede salir aunque Supabase no responda", async ({ page }) => {
   await login(page, await createUser({ encargado: true }));
   await expect(welcome(page)).toBeVisible();
   await page.route("**/auth/v1/logout*", () => {});
+  await welcome(page).click();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");
 });

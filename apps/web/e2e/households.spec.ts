@@ -1,0 +1,100 @@
+import { randomUUID } from "node:crypto";
+import { expect, type Page, test } from "@playwright/test";
+import { admin, check, createUser, login, welcome } from "./helpers";
+
+let userId: string;
+
+test.beforeEach(async ({ page }) => {
+  const user = await createUser({ encargado: true });
+  userId = user.id;
+  await login(page, user);
+  await expect(welcome(page)).toBeVisible();
+});
+
+test.afterEach(async () => {
+  const { data } = await admin.from("audit_log").delete().eq("actor_id", userId).select("entity_id").then(check);
+  await admin.from("households").delete().in("id", data!.map(({ entity_id }) => entity_id)).then(check);
+});
+
+async function create(page: Page, reference: string) {
+  await page.goto("/viviendas/nueva");
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.getByLabel("Nombre o referencia").fill(reference);
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect(page.getByText(/Vivienda guardada con el número \d+/)).toBeVisible();
+}
+
+test("el encargado registra, busca, edita y desactiva una vivienda", async ({ page }) => {
+  const reference = `Casa ${randomUUID()}`;
+  await page.getByRole("link", { name: "Viviendas", exact: true }).click();
+  await page.getByRole("link", { name: "Nueva vivienda" }).click();
+  await expect(page).toHaveURL("/viviendas/nueva");
+  await create(page, reference);
+  const title = await page.getByRole("heading", { level: 1 }).textContent();
+
+  await page.getByLabel("Titular").fill("Luis Solis");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+  await expect(page.getByText("Titular: antes Ana Lopez, ahora Luis Solis")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title!);
+
+  await page.getByRole("button", { name: "Desactivar vivienda" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.getByRole("button", { name: "Desactivar vivienda" }).click();
+  await page.getByRole("button", { name: "Sí, desactivar" }).click();
+  await expect(page.getByText("Estado: antes activa, ahora inactiva")).toBeVisible();
+
+  await page.getByRole("link", { name: "Volver a la lista" }).click();
+  await page.getByLabel("Buscar vivienda").fill(reference);
+  await page.getByLabel("Estado").selectOption("active");
+  await expect(page.getByText("Ninguna vivienda coincide.")).toBeVisible();
+  await page.getByLabel("Estado").selectOption("inactive");
+  await page.getByRole("link", { name: reference }).click();
+  await page.getByRole("button", { name: "Activar vivienda" }).click();
+  await page.getByRole("button", { name: "Sí, activar" }).click();
+  await expect(page.getByText("La vivienda está activa.")).toBeVisible();
+});
+
+test("el formulario explica el error debajo del campo y no guarda", async ({ page }) => {
+  let sent = false;
+  page.on("request", (request) => (sent ||= request.method() === "POST" && request.url().endsWith("/households")));
+  await page.goto("/viviendas/nueva");
+  await page.getByLabel("Titular").fill("Rivera 2");
+  await page.getByLabel("Teléfono").fill("5555abcd");
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect(page.getByLabel("Titular")).toHaveAccessibleDescription(/El nombre no lleva números/);
+  await expect(page.getByLabel("Teléfono")).toHaveAccessibleDescription(/El teléfono solo lleva números/);
+  expect(sent).toBe(false);
+});
+
+test("sin conexion avisa y conserva lo escrito", async ({ page }) => {
+  await page.goto("/viviendas/nueva");
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.route("**/households", (route) => route.abort());
+  await page.getByRole("button", { name: "Guardar vivienda" }).click();
+  await expect(page.getByText("No se pudo confirmar.")).toBeVisible();
+  await expect(page.getByLabel("Titular")).toHaveValue("Ana Lopez");
+
+  await page.goto("/viviendas");
+  await expect(page.getByText("No se pudo cargar.")).toBeVisible();
+  await page.unroute("**/households");
+  await page.getByRole("button", { name: "Probar de nuevo" }).click();
+  await expect(page.getByLabel("Buscar vivienda")).toBeVisible();
+});
+
+test("una vivienda que no existe lo dice", async ({ page }) => {
+  for (const number of ["2147483647", "abc"]) {
+    await page.goto(`/viviendas/${number}`);
+    await expect(page.getByText("Esa vivienda no existe.")).toBeVisible();
+  }
+});
+
+test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Más" }).click();
+  await page.getByRole("link", { name: "Viviendas", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nuestras viviendas" })).toBeVisible();
+  await page.getByRole("button", { name: "Más" }).click();
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL("/iniciar-sesion");
+});

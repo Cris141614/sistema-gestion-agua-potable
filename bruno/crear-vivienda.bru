@@ -1,0 +1,27 @@
+meta {
+  name: Crear vivienda
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{apiUrl}}/households
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "holderName": "Familia Rivera",
+    "reference": "Casa azul",
+    "sector": "Sector Norte"
+  }
+}
+
+assert {
+  res.status: eq 201
+}

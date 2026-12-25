@@ -1,60 +1,25 @@
 import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
 import { eq } from "drizzle-orm";
 import { decodeJwt, decodeProtectedHeader, generateKeyPair, SignJWT, UnsecuredJWT } from "jose";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
-import { AppModule } from "../src/app.module.js";
-import { configureApp } from "../src/configure-app.js";
 import { Database } from "../src/db/database.js";
-import { profiles, userRoles } from "../src/db/schema.js";
-
-const supabaseUrl = process.env.SUPABASE_URL!;
-const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY!;
-const secretKey = process.env.SUPABASE_SECRET_KEY!;
+import { profiles } from "../src/db/schema.js";
+import {
+  createEncargado,
+  createUser,
+  newPassword,
+  publishableKey,
+  secretKey,
+  startApp,
+  supabase,
+  supabaseUrl,
+  type TestUser,
+} from "./helpers.js";
 
 let app: INestApplication;
 let database: Database;
 let encargado: TestUser;
-
-interface TestUser {
-  id: string;
-  token: string;
-}
-
-async function supabase(path: string, key: string, body?: object, token?: string) {
-  return fetch(`${supabaseUrl}${path}`, {
-    method: body ? "POST" : "GET",
-    headers: {
-      apikey: key,
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body && JSON.stringify(body),
-  });
-}
-
-const newPassword = () => `Aa1$${randomUUID()}`;
-
-async function createUser(): Promise<TestUser> {
-  const credentials = { email: `${randomUUID()}@example.com`, password: newPassword() };
-  const created = await supabase("/auth/v1/admin/users", secretKey, {
-    ...credentials,
-    email_confirm: true,
-  });
-  expect(created.status).toBe(200);
-  const session = await supabase("/auth/v1/token?grant_type=password", publishableKey, credentials);
-  expect(session.status).toBe(200);
-  const { access_token: token, user } = await session.json();
-  return { id: user.id, token };
-}
-
-async function createEncargado() {
-  const user = await createUser();
-  await database.orm.insert(profiles).values({ id: user.id, displayName: "Encargado de prueba" });
-  await database.orm.insert(userRoles).values({ userId: user.id, role: "encargado" });
-  return user;
-}
 
 async function getMe(token?: string) {
   return fetch(`${await app.getUrl()}/me`, {
@@ -63,12 +28,9 @@ async function getMe(token?: string) {
 }
 
 beforeAll(async () => {
-  const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = module.createNestApplication();
-  configureApp(app);
-  await app.listen(0, "127.0.0.1");
+  app = await startApp();
   database = app.get(Database);
-  encargado = await createEncargado();
+  encargado = await createEncargado(database);
 });
 
 afterEach(() => {
@@ -130,14 +92,14 @@ test("un usuario sin perfil ni rol responde 403", async () => {
 });
 
 test("un usuario desactivado pierde el acceso de inmediato", async () => {
-  const user = await createEncargado();
+  const user = await createEncargado(database);
   expect((await getMe(user.token)).status).toBe(200);
   await database.orm.update(profiles).set({ isActive: false }).where(eq(profiles.id, user.id));
   expect((await getMe(user.token)).status).toBe(403);
 });
 
 test("un token de una sesion cerrada responde 401", async () => {
-  const user = await createEncargado();
+  const user = await createEncargado(database);
   expect((await getMe(user.token)).status).toBe(200);
   await supabase("/auth/v1/logout", publishableKey, {}, user.token);
   expect((await getMe(user.token)).status).toBe(401);
@@ -154,7 +116,7 @@ test("con una sesion robada no se cambia la contrasena sin saber la actual", asy
   expect(await response.json()).toMatchObject({ error_code: "current_password_required" });
 });
 
-test.each(["profiles", "user_roles"])("el navegador no puede leer ni escribir %s", async (table) => {
+test.each(["profiles", "user_roles", "households", "audit_log"])("el navegador no puede leer ni escribir %s", async (table) => {
   for (const token of [undefined, encargado.token]) {
     const read = await supabase(`/rest/v1/${table}`, publishableKey, undefined, token);
     expect([401, 403]).toContain(read.status);

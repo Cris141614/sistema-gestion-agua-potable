@@ -18,10 +18,15 @@ export async function signOut(path = "/iniciar-sesion") {
   window.location.replace(path);
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+export async function api<T>(path: string, method = "GET", body?: object): Promise<T> {
   const { data } = await createClient().auth.getSession();
   const response = await fetch(`${apiUrl}${path}`, {
-    headers: { Authorization: `Bearer ${data.session?.access_token}` },
+    method,
+    headers: {
+      Authorization: `Bearer ${data.session?.access_token}`,
+      ...(body && { "Content-Type": "application/json" }),
+    },
+    body: body && JSON.stringify(body),
   });
   if (response.status === 401) await signOut("/iniciar-sesion?vencida");
   if (!response.ok) throw new ApiError(response.status);
