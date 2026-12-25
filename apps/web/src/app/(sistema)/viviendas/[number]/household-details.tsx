@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
-import { formatNumber, type HouseholdDetail, type HouseholdValues } from "@/lib/households";
+import { formatNumber, type Household, type HouseholdDetail, type HouseholdValues } from "@/lib/households";
 import { PageHeader } from "../../page-header";
 import { HouseholdForm } from "../household-form";
 import { LoadState } from "../load-state";
@@ -25,7 +25,8 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
   async function update(changes: HouseholdValues | { isActive: boolean }, done: string) {
     setMessage("");
     setFailed(false);
-    await api(path, "PATCH", changes);
+    const saved = await api<Household>(path, "PATCH", changes);
+    queryClient.setQueryData<HouseholdDetail>(["households", number], (old) => old && { ...old, ...saved });
     setMessage(done);
     await queryClient.invalidateQueries({ queryKey: ["households"] });
   }
@@ -88,6 +89,7 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
                   {failed && "No se pudo cambiar el estado. Revisa tu Internet y prueba de nuevo."}
                 </p>
               </div>
+              {error && <LoadState failed retry={refetch} />}
               <History entries={data.history} />
             </div>
             <dialog

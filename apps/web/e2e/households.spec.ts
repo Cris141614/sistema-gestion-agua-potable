@@ -82,6 +82,19 @@ test("sin conexion avisa y conserva lo escrito", async ({ page }) => {
   await expect(page.getByLabel("Buscar vivienda")).toBeVisible();
 });
 
+test("muestra el estado guardado aunque el historial no se pueda actualizar", async ({ page }) => {
+  await create(page, `Casa ${randomUUID()}`);
+  await page.route("**/households/*", (route) => (route.request().method() === "GET" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: "Desactivar vivienda" }).click();
+  await page.getByRole("button", { name: "Sí, desactivar" }).click();
+  await expect(page.getByRole("button", { name: "Activar vivienda", exact: true })).toBeVisible();
+  await expect(page.getByText("No se pudo cargar.")).toBeVisible();
+  await page.unroute("**/households/*");
+  await page.getByRole("button", { name: "Probar de nuevo" }).click();
+  await expect(page.getByText("Estado: antes activa, ahora inactiva")).toBeVisible();
+  await expect(page.getByText("No se pudo cargar.")).toBeHidden();
+});
+
 test("una vivienda que no existe lo dice", async ({ page }) => {
   for (const number of ["2147483647", "abc"]) {
     await page.goto(`/viviendas/${number}`);
@@ -94,6 +107,10 @@ test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page })
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("link", { name: "Viviendas", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Nuestras viviendas" })).toBeVisible();
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole("button", { name: "Más" }).click();
+  await page.getByRole("link", { name: "Viviendas", exact: true }).click();
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");

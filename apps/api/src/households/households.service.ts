@@ -12,23 +12,29 @@ export class HouseholdsService {
     return this.database.orm.select().from(households).orderBy(households.number);
   }
 
-  async find(number: number) {
-    const [household] = await this.database.orm.select().from(households).where(eq(households.number, number));
-    if (!household) throw new NotFoundException();
+  find(number: number) {
+    // Una sola foto de la base evita mezclar datos viejos con un historial mas nuevo
+    return this.database.orm.transaction(
+      async (tx) => {
+        const [household] = await tx.select().from(households).where(eq(households.number, number));
+        if (!household) throw new NotFoundException();
 
-    const history = await this.database.orm
-      .select({
-        id: auditLog.id,
-        action: auditLog.action,
-        changes: auditLog.changes,
-        createdAt: auditLog.createdAt,
-        actor: profiles.displayName,
-      })
-      .from(auditLog)
-      .innerJoin(profiles, eq(profiles.id, auditLog.actorId))
-      .where(and(eq(auditLog.entity, "household"), eq(auditLog.entityId, household.id)))
-      .orderBy(desc(auditLog.id));
-    return { ...household, history };
+        const history = await tx
+          .select({
+            id: auditLog.id,
+            action: auditLog.action,
+            changes: auditLog.changes,
+            createdAt: auditLog.createdAt,
+            actor: profiles.displayName,
+          })
+          .from(auditLog)
+          .innerJoin(profiles, eq(profiles.id, auditLog.actorId))
+          .where(and(eq(auditLog.entity, "household"), eq(auditLog.entityId, household.id)))
+          .orderBy(desc(auditLog.id));
+        return { ...household, history };
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
   }
 
   create(actorId: string, input: CreateHousehold) {

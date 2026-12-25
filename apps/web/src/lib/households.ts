@@ -25,6 +25,7 @@ export const householdSchema = z.object({
   holderName: z
     .string()
     .trim()
+    .normalize()
     .min(1, { error: "Escribe el nombre del titular.", abort: true })
     .regex(/^\P{N}*$/u, { error: "El nombre no lleva números. Escribe solo letras.", abort: true })
     .regex(/^\p{L}[\p{L}\p{M}\s.'-]*$/u, {

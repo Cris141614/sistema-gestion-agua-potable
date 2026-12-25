@@ -11,6 +11,7 @@ test.each([
   [{ holderName: " " }, ["Escribe el nombre del titular."]],
   [{ holderName: "Rivera 2" }, ["El nombre no lleva números. Escribe solo letras."]],
   [{ holderName: "Rivera@" }, ["El nombre solo lleva letras, espacios, puntos, guiones y apóstrofos."]],
+  [{ holderName: "A\u0301b" }, ["El nombre es muy corto. Escribe al menos 3 letras."]],
   [{ holderName: "Al" }, ["El nombre es muy corto. Escribe al menos 3 letras."]],
   [{ phone: "5555-000" }, ["El teléfono solo lleva números, sin espacios ni guiones."]],
   [{ phone: "5555" }, ["El teléfono debe tener 8 números."]],
