@@ -22,11 +22,16 @@ function show(value: string | boolean | null) {
 
 export function History({ entries }: { entries: HouseholdDetail["history"] }) {
   return (
-    <div className="tarjeta p-5 lg:p-7">
-      <h2 className="font-title text-[22px] font-semibold text-titulo">Historial de cambios</h2>
-      <ol className="mt-4 flex flex-col gap-3 text-sm">
+    // En escritorio el historial se desplaza dentro de su tarjeta y no alarga la pagina
+    <section
+      tabIndex={0}
+      aria-labelledby="historial"
+      className="tarjeta px-5 py-4 lg:h-0 lg:min-h-48 lg:grow lg:overflow-y-auto"
+    >
+      <h2 id="historial" className="titulo-hoja">Historial de cambios</h2>
+      <ol className="mt-2 flex flex-col gap-3 text-sm leading-6">
         {entries.map(({ id, action, actor, createdAt, changes }) => (
-          <li key={id} className="rounded-lg bg-caja p-4 wrap-anywhere">
+          <li key={id} className="rounded-lg bg-caja px-4 py-3 wrap-anywhere">
             <p className="text-xs text-suave">
               {dateFormat.format(new Date(createdAt))} · {actor}
             </p>
@@ -39,6 +44,6 @@ export function History({ entries }: { entries: HouseholdDetail["history"] }) {
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   );
 }

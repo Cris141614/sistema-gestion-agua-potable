@@ -12,10 +12,10 @@ export default function Home() {
         title="Cada gota cuenta."
         subtitle={`Así va ${month({})} en nuestra comunidad.`}
       />
-      <h2 className="mt-6 mb-4 font-title text-xl font-semibold text-titulo first-letter:uppercase">
-        {month({ year: "numeric" })}
-      </h2>
-      <HouseholdCount />
+      <div className="renglones flex-1 pb-8">
+        <h2 className="titulo-hoja en-renglon mb-8 first-letter:uppercase">{month({ year: "numeric" })}</h2>
+        <HouseholdCount />
+      </div>
     </>
   );
 }

@@ -2,69 +2,53 @@
 
 :root {
   color-scheme: light dark;
-  --fondo: #e7e1d1;
-  --hoja: #f7f4eb;
-  --campo: #ffffff;
-  --caja: #eef3f2;
-  --linea: #dce5e4;
-  --tinta: #1c3540;
-  --suave: #5c6f76;
-  --titulo: #044c6d;
-  --raya: #7b8b8f;
-  --accion: #044c6d;
-  --en-accion: #ffffff;
-  --error: #a3271b;
-  --exito: #1f5a4b;
-  --barra: #044c6d;
-  --barra-activa: #0e6688;
-  --barra-linea: #1b6385;
-  --boton-barra: #ffffff;
-  --argolla: #8e9ca1;
-  --margen: #f3d493;
-  --renglon: #e9e5d9;
-  --atras: #efeadc;
-  --bien: #e2f1ea;
-  --en-bien: #2d6a5c;
-  --aviso: #fef2d8;
-  --en-aviso: #8a5600;
+  --fondo: light-dark(#e7e1d1, #050f13);
+  --hoja: light-dark(#fcf4dd, #14252b);
+  --campo: light-dark(#ffffff, #11262f);
+  --caja: light-dark(#eef3f2, #17323d);
+  --linea: light-dark(#dce5e4, #26434f);
+  --tinta: light-dark(#1c3540, #dce7ea);
+  --suave: light-dark(#5c6f76, #98aeb5);
+  --titulo: light-dark(#044c6d, #e6f4f7);
+  --raya: light-dark(#7b8b8f, #648291);
+  --accion: light-dark(#044c6d, #2eb9c2);
+  --en-accion: light-dark(#ffffff, #052b3b);
+  --error: light-dark(#a3271b, #ffab9f);
+  --exito: light-dark(#1f5a4b, #a2dbb8);
+  --barra: light-dark(#044c6d, #072b3c);
+  --barra-activa: light-dark(#0e6688, #0f4560);
+  --barra-linea: light-dark(#1b6385, #163e50);
+  --boton-barra: light-dark(#ffffff, #11262f);
+  --argolla: light-dark(#8e9ca1, #4e6772);
+  --margen: light-dark(#e3988c, #8a4b45);
+  --renglon: light-dark(#cfdfe3, #25424c);
+  --atras: light-dark(#f3e8c8, #102026);
+  --bien: light-dark(#e2f1ea, #133a33);
+  --en-bien: light-dark(#2d6a5c, #a2cba8);
+  --aviso: light-dark(#fef2d8, #3a2d0f);
+  --en-aviso: light-dark(#8a5600, #f9c866);
+  --nota: light-dark(#ffe88c, #efd27a);
+  --nota-borde: light-dark(#f7d866, #d9b857);
+  --en-nota: light-dark(#4f3a05, #3a2a04);
+  --cinta: light-dark(#ffffffa6, #dce7ea59);
+  --sombra: light-dark(#5b4a1c40, #00000099);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #050f13;
-    --hoja: #0b1a21;
-    --campo: #11262f;
-    --caja: #17323d;
-    --linea: #26434f;
-    --tinta: #dce7ea;
-    --suave: #98aeb5;
-    --titulo: #e6f4f7;
-    --raya: #648291;
-    --accion: #2eb9c2;
-    --en-accion: #052b3b;
-    --error: #ffab9f;
-    --exito: #a2dbb8;
-    --barra: #072b3c;
-    --barra-activa: #0f4560;
-    --barra-linea: #163e50;
-    --boton-barra: #11262f;
-    --argolla: #4e6772;
-    --margen: #6b5318;
-    --renglon: #0e2028;
-    --atras: #0b1a21;
-    --bien: #133a33;
-    --en-bien: #a2cba8;
-    --aviso: #3a2d0f;
-    --en-aviso: #f9c866;
-  }
+/* El tema elegido manda sobre el del dispositivo */
+[data-tema="claro"] {
+  color-scheme: light;
+}
 
-  .acceso {
-    --fondo: #0a2f42;
-    --hoja: #124058;
-    --campo: #0a2f42;
-    --suave: #bdd0d8;
-    --raya: #86a3b0;
-  }
+[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+.acceso {
+  --fondo: light-dark(#e7e1d1, #0a2f42);
+  --hoja: light-dark(#f7f4eb, #124058);
+  --campo: light-dark(#ffffff, #0a2f42);
+  --suave: light-dark(#5c6f76, #bdd0d8);
+  --raya: light-dark(#7b8b8f, #86a3b0);
 }
 
 @theme inline {
@@ -93,9 +77,16 @@
   --color-en-bien: var(--en-bien);
   --color-aviso: var(--aviso);
   --color-en-aviso: var(--en-aviso);
+  --color-en-nota: var(--en-nota);
   --color-sol: #f9b42c;
-  --font-sans: var(--font-inter);
-  --font-title: var(--font-roboto-condensed);
+  --font-sans: var(--font-caveat);
+  /* La letra cursiva se ve mas pequena que una de imprenta del mismo tamano */
+  --text-xs: 17px;
+  --text-sm: 19px;
+  --text-base: 21px;
+  --text-lg: 23px;
+  --text-xl: 27px;
+  --text-4xl: 46px;
 }
 
 @layer base {
@@ -105,19 +96,28 @@
   }
 }
 
-/* Hoja de libreta del prototipo: margen, renglones y dos hojas detras */
+/* Hoja con la linea del margen */
+@utility hoja {
+  background: linear-gradient(var(--margen), var(--margen)) 14px 0 / 1.5px 100% no-repeat var(--hoja);
+}
+
+/* Renglones de 32 px de lado a lado de la hoja, debajo del encabezado */
+@utility renglones {
+  @apply -mr-5 -ml-7 border-t-2 border-renglon pr-5 pl-7 lg:-mx-8.5 lg:px-8.5;
+  background-image: repeating-linear-gradient(transparent 0 31px, var(--renglon) 31px 32px);
+}
+
+/* Texto de una linea escrito sobre el renglon */
+@utility en-renglon {
+  position: relative;
+  top: calc(13px - 0.33em);
+  line-height: 32px;
+}
+
+/* En escritorio se ven el borde y dos hojas detras */
 @utility libreta {
-  @apply rounded-2xl border border-linea bg-hoja;
-  background-image:
-    linear-gradient(var(--margen), var(--margen)),
-    repeating-linear-gradient(var(--renglon) 0 1px, transparent 1px 32px);
-  background-position:
-    30px 0,
-    0 112px;
-  background-size:
-    1px 100%,
-    100% 100%;
-  background-repeat: no-repeat;
+  @apply rounded-2xl border border-linea;
+  background-position: 30px 0;
   box-shadow:
     0 4px 0 -1px var(--atras),
     0 4px 0 0 var(--linea),
@@ -125,18 +125,85 @@
     0 8px 0 0 var(--linea);
 }
 
-@utility pasar-hoja {
-  animation: pasar-hoja 0.35s ease-out;
+/* Las argollas y el menu del telefono quedan encima de la hoja que gira */
+@utility argollas {
+  view-transition-name: argollas;
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+@utility menu-inferior {
+  view-transition-name: menu-inferior;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(argollas),
+::view-transition-group(menu-inferior) {
+  z-index: 2;
+}
+
+::view-transition-group(.hoja-sale),
+::view-transition-group(.hoja-entra) {
+  z-index: 1;
+}
+
+::view-transition-old(.hoja-quieta),
+::view-transition-new(.hoja-quieta) {
+  animation: none;
+}
+
+::view-transition-old(.hoja-sale),
+::view-transition-new(.hoja-entra) {
+  animation: girar-hoja 0.6s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+}
+
+::view-transition-new(.hoja-entra) {
+  animation-direction: reverse;
+}
+
+@keyframes girar-hoja {
+  from {
+    transform: perspective(5000px) rotateY(0);
+  }
+  to {
+    transform: perspective(5000px) rotateY(-105deg);
+    filter: brightness(0.7);
   }
 }
 
-@keyframes pasar-hoja {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@utility titulo-hoja {
+  @apply text-xl leading-8 font-bold text-titulo;
+}
+
+/* Nota de papel pegada con cinta */
+@utility pegatina {
+  @apply relative mx-1.5 mt-3 -rotate-[1.6deg] px-5.5 pt-7.5 pb-5.5 text-en-nota;
+  background: linear-gradient(160deg, var(--nota), var(--nota-borde));
+  box-shadow:
+    0 1px 2px var(--sombra),
+    0 12px 18px -8px var(--sombra);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: calc(50% - 52px);
+    width: 104px;
+    height: 27px;
+    background: var(--cinta);
+    box-shadow: 0 1px 2px var(--sombra);
+    transform: rotate(1.5deg);
   }
 }
 
@@ -145,11 +212,11 @@
 }
 
 @utility rotulo {
-  @apply text-[11px] font-semibold tracking-[0.08em] uppercase;
+  @apply text-xs font-semibold;
 }
 
 @utility boton-hoja {
-  @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-linea bg-campo px-5 text-sm font-semibold text-titulo disabled:cursor-wait disabled:opacity-60;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-linea bg-campo px-5 text-base font-bold text-titulo disabled:cursor-wait disabled:opacity-60;
 }
 
 @utility boton-principal {
@@ -157,5 +224,5 @@
 }
 
 @utility boton {
-  @apply min-h-13 cursor-pointer rounded-lg border border-accion px-5 text-lg font-semibold disabled:cursor-wait disabled:opacity-60;
+  @apply min-h-13 cursor-pointer rounded-lg border border-accion px-5 text-xl font-bold disabled:cursor-wait disabled:opacity-60;
 }

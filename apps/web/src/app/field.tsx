@@ -9,17 +9,17 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
 
   return (
     <div>
-      <label htmlFor={id} className="font-medium">
+      <label htmlFor={id} className="block leading-7 font-semibold">
         {label}
       </label>
-      <div className="relative mt-1">
+      <div className="relative">
         <input
           {...input}
           id={id}
           type={visible ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={`${id}-error ${id}-hint`}
-          className={`block min-h-13 w-full rounded-lg border border-raya bg-campo pl-3 text-lg aria-invalid:border-error ${isPassword ? "pr-14" : "pr-3"}`}
+          className={`block h-11 w-full rounded-lg border border-raya bg-campo pl-3 text-lg aria-invalid:border-error ${isPassword ? "pr-14" : "pr-3"}`}
         />
         {isPassword && (
           <button
@@ -36,10 +36,10 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
           </button>
         )}
       </div>
-      <p id={`${id}-error`} className="mt-2 text-error empty:hidden">
+      <p id={`${id}-error`} className="text-sm leading-6 text-error empty:hidden">
         {error}
       </p>
-      <div id={`${id}-hint`} className="mt-2 text-sm text-pretty text-suave">
+      <div id={`${id}-hint`} className="text-sm leading-6 text-pretty text-suave">
         {hint}
       </div>
     </div>

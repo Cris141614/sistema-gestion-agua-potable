@@ -33,7 +33,7 @@ export function PasswordRules({ password }: { password: string }) {
         </div>
       )}
       <p>La contraseña debe tener:</p>
-      <ul>
+      <ul className="grid gap-x-5 sm:grid-cols-2">
         {rules.map(([text, pattern]) => (
           <li key={text} className="flex justify-between gap-3">
             {text}

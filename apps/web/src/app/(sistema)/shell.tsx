@@ -2,11 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, ViewTransition } from "react";
 import { ApiError, api, signOut } from "@/lib/api";
 import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
 import { Sidebar } from "./sidebar";
+import { ThemeToggle } from "./theme-toggle";
 
 export function Shell({ children }: { children: ReactNode }) {
   const menuId = useId();
@@ -30,19 +31,24 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="flex items-center gap-2.5 bg-campo px-5 py-3 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image agrega estilos que la CSP bloquea */}
           <img src="/icon.png" alt="" width={36} height={36} />
-          <span className="font-title text-xl font-bold text-titulo">Agua Panalvia</span>
+          <span className="flex-1 text-xl font-bold text-titulo">Agua Panalvia</span>
+          <ThemeToggle />
         </header>
-        <div className="relative min-w-0 flex-1 pb-24 lg:pt-2.5 lg:pb-2">
-          <main
+        <div className="relative min-w-0 flex-1 pb-17 lg:pt-2.5 lg:pb-2">
+          <ViewTransition
             key={pathname}
-            className="pasar-hoja bg-hoja px-5 py-6 lg:libreta lg:flex lg:min-h-[calc(100dvh-44px)] lg:flex-col lg:px-8.5 lg:pt-6 lg:pb-8"
+            enter={{ volver: "hoja-entra", default: "hoja-quieta" }}
+            exit={{ volver: "hoja-quieta", default: "hoja-sale" }}
+            default="none"
           >
-            <div className="mx-auto w-full max-w-276 flex-1">{children}</div>
-            <p className="mt-6 hidden text-right text-xs text-suave lg:mx-auto lg:block lg:w-full lg:max-w-276">
-              Agua Panalvia · Hecho para nuestra comunidad
-            </p>
-          </main>
-          <div aria-hidden className="absolute inset-x-14 top-0 hidden justify-between lg:flex">
+            <main className="hoja relative flex min-h-[calc(100dvh-136px)] flex-col pt-4 pr-5 pl-7 lg:libreta lg:min-h-[calc(100dvh-44px)] lg:px-8.5">
+              {children}
+              <p className="absolute right-8.5 bottom-1.5 hidden text-xs text-suave lg:block">
+                Agua Panalvia · Hecho para nuestra comunidad
+              </p>
+            </main>
+          </ViewTransition>
+          <div aria-hidden className="argollas absolute inset-x-14 top-0 hidden justify-between lg:flex">
             {Array.from({ length: 26 }, (_, ring) => (
               <span key={ring} className="h-5.5 w-1.5 rounded-full bg-argolla" />
             ))}
@@ -56,7 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
-      <h1 className="font-title text-4xl font-bold text-titulo">Agua Panalvia</h1>
+      <h1 className="text-4xl font-bold text-titulo">Agua Panalvia</h1>
       {isFetching || status === 401 ? (
         <p role="status">Cargando...</p>
       ) : status === 403 ? (

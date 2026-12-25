@@ -95,6 +95,30 @@ test("muestra el estado guardado aunque el historial no se pueda actualizar", as
   await expect(page.getByText("No se pudo cargar.")).toBeHidden();
 });
 
+test("el tema elegido se conserva al recargar", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const html = page.locator("html");
+  await expect(html).toHaveCSS("color-scheme", "light dark");
+  await page.getByRole("button", { name: "Tema oscuro" }).click();
+  await expect(html).toHaveCSS("color-scheme", "dark");
+  const response = await page.reload();
+  expect(await response!.text()).toContain('data-tema="oscuro"');
+  await page.getByRole("button", { name: "Tema claro" }).click();
+  await expect(html).toHaveCSS("color-scheme", "light");
+});
+
+test("en una computadora pequena las pantallas caben sin desplazarse", async ({ page }) => {
+  await create(page, `Casa ${randomUUID()}`);
+  await page.setViewportSize({ width: 1366, height: 650 });
+  const number = new URL(page.url()).pathname;
+  for (const path of ["/", "/viviendas", "/viviendas/nueva", number]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Cargando...")).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+  }
+});
+
 test("una vivienda que no existe lo dice", async ({ page }) => {
   for (const number of ["2147483647", "abc"]) {
     await page.goto(`/viviendas/${number}`);

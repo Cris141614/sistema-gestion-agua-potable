@@ -42,7 +42,7 @@ export function HouseholdForm({ household, failedMessage, save }: HouseholdFormP
 
   return (
     // post evita que los datos terminen en la direccion si la pagina aun no carga su codigo
-    <form method="post" noValidate onSubmit={submit} className="tarjeta flex flex-col gap-5 p-5 lg:p-7">
+    <form method="post" noValidate onSubmit={submit} className="tarjeta grid content-start gap-4 p-4 lg:grid-cols-2 lg:gap-x-6">
       <Field
         label="Titular"
         hint="Ejemplo: Ana López. Solo letras, sin números."
@@ -51,15 +51,24 @@ export function HouseholdForm({ household, failedMessage, save }: HouseholdFormP
         {...register("holderName")}
       />
       <Field
-        label="Nombre o referencia de la casa (opcional)"
-        hint="Ejemplo: Casa del Olivo, o casa azul frente a la escuela"
+        label="Teléfono (opcional)"
+        hint="8 números, sin espacios ni guiones"
+        type="tel"
+        inputMode="numeric"
+        autoComplete="off"
+        error={errors.phone?.message}
+        {...register("phone")}
+      />
+      <Field
+        label="Nombre o referencia (opcional)"
+        hint="Ejemplo: Casa del Olivo, o casa azul"
         autoComplete="off"
         error={errors.reference?.message}
         {...register("reference")}
       />
       <Field
         label="Sector (opcional)"
-        hint="Ejemplo: Sector Norte. Escríbelo siempre igual para poder filtrar."
+        hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
         autoComplete="off"
         list={sectorsId}
         error={errors.sector?.message}
@@ -71,32 +80,23 @@ export function HouseholdForm({ household, failedMessage, save }: HouseholdFormP
         ))}
       </datalist>
       <Field
-        label="Teléfono (opcional)"
-        hint="8 números, sin espacios ni guiones"
-        type="tel"
-        inputMode="numeric"
-        autoComplete="off"
-        error={errors.phone?.message}
-        {...register("phone")}
-      />
-      <Field
         label="Notas (opcional)"
         hint="Algo que convenga recordar de esta casa"
         autoComplete="off"
         error={errors.notes?.message}
         {...register("notes")}
       />
-      <p role="alert" className="text-error empty:hidden">
-        {message}
-      </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap content-start gap-3 lg:pt-7">
         <button disabled={isSubmitting} className="boton-hoja boton-principal">
           {isSubmitting ? "Guardando..." : household ? "Guardar cambios" : "Guardar vivienda"}
         </button>
-        <Link href="/viviendas" className="boton-hoja">
+        <Link href="/viviendas" transitionTypes={["volver"]} className="boton-hoja">
           Cancelar
         </Link>
       </div>
+      <p role="alert" className="text-error empty:hidden lg:col-span-2">
+        {message}
+      </p>
     </form>
   );
 }
