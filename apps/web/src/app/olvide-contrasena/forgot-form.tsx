@@ -20,9 +20,9 @@ export function ForgotForm() {
   const submit = handleSubmit(async ({ email }) => {
     setMessage("");
     const { error } = await createClient().auth.resetPasswordForEmail(email);
-    // Este error solo ocurre si la cuenta existe; mostrarlo la revelaria
-    if (!error || error.code === "over_email_send_rate_limit") return setSent(true);
-    setMessage(messageFor(error));
+    // Los demas errores solo ocurren si la cuenta existe; mostrarlos la revelaria
+    if (error?.status === 0 || error?.code === "over_request_rate_limit") return setMessage(messageFor(error));
+    setSent(true);
   });
 
   if (sent) {
@@ -32,7 +32,7 @@ export function ForgotForm() {
           Si ese correo tiene una cuenta, te llegará un enlace en unos minutos. Vale por 1 hora y se usa una sola
           vez.
         </p>
-        <p className="text-suave">Si no llega, revisa la carpeta de correo no deseado.</p>
+        <p className="text-suave">Si no llega, revisa la carpeta de correo no deseado o pide otro más tarde.</p>
         <Link href="/iniciar-sesion" className="text-center font-medium text-accion underline">
           Volver a iniciar sesión
         </Link>

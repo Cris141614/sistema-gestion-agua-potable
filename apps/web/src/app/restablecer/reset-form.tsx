@@ -19,7 +19,7 @@ const passwords = z
   });
 
 export function ResetForm() {
-  const [linkUsed, setLinkUsed] = useState(false);
+  const [usedToken, setUsedToken] = useState<string>();
   const [message, setMessage] = useState("");
   const { register, handleSubmit, formState, control } = useForm({ resolver: zodResolver(passwords) });
   const { errors, isSubmitting } = formState;
@@ -29,11 +29,11 @@ export function ResetForm() {
     setMessage("");
     const { auth } = createClient();
     // El enlace se gasta al guardar, no al abrirlo, para que un antivirus de correo no lo inutilice
-    if (!linkUsed) {
-      const token_hash = window.location.hash.slice(1);
+    const token_hash = window.location.hash.slice(1);
+    if (token_hash !== usedToken) {
       const { error } = await auth.verifyOtp({ type: "recovery", token_hash });
       if (error) return setMessage(messageFor(error));
-      setLinkUsed(true);
+      setUsedToken(token_hash);
     }
     const { error } = await auth.updateUser({ password });
     if (error) return setMessage(messageFor(error));

@@ -635,7 +635,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 - Como el token es legible desde JavaScript, la defensa contra XSS es obligatoria: Content Security Policy estricta, sin `dangerouslySetInnerHTML` con datos de usuario y dependencias revisadas.
 - Si la cola offline sincroniza con un token vencido, espera a que la sesión se renueve con conexión; no se descartan eventos.
 - CORS solo acepta el dominio del frontend; nunca `*`.
-- Recuperación de cuenta: Supabase Auth envía un enlace de un solo uso al correo del encargado. El enlace vence en una hora y se gasta al guardar la contraseña nueva, no al abrirlo. La pantalla no revela si un correo tiene cuenta. El correo integrado de Supabase es solo para pruebas, así que producción necesita un servicio SMTP propio. El restablecimiento manual lo hace el responsable técnico desde el panel de Supabase.
+- Recuperación de cuenta: Supabase Auth envía un enlace de un solo uso al correo del encargado. El enlace vence en una hora y se gasta al presionar Guardar, no al abrirlo. La pantalla no revela si un correo tiene cuenta. El correo integrado de Supabase es solo para pruebas, así que producción necesita un servicio SMTP propio. El restablecimiento manual lo hace el responsable técnico desde el panel de Supabase.
 - Al cambiar la contraseña se cierran las demás sesiones. El backend comprueba en cada petición que la sesión siga abierta, así que un token de una sesión cerrada deja de servir de inmediato.
 - Con la sesión abierta, Supabase exige la contraseña actual para cambiarla; solo el enlace del correo permite hacerlo sin ella.
 - Inicio de sesión: como va directo a Supabase Auth, su límite se configura en los rate limits de Auth del proyecto de Supabase, con CAPTCHA si hay abuso.

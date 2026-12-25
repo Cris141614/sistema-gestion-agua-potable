@@ -80,3 +80,17 @@ test("un correo sin cuenta ve el mismo mensaje y no recibe nada", async ({ page 
   await requestLink(page, email);
   expect(await findMessages(email)).toHaveLength(0);
 });
+
+test("si falla el envio no revela que la cuenta existe, y sin conexion avisa", async ({ page }) => {
+  await page.route("**/auth/v1/recover*", (route) =>
+    route.fulfill({ status: 500, json: { error_code: "unexpected_failure", msg: "Error sending recovery email" } }),
+  );
+  await requestLink(page, "encargado@example.com");
+
+  await page.unroute("**/auth/v1/recover*");
+  await page.route("**/auth/v1/recover*", (route) => route.abort());
+  await page.goto("/olvide-contrasena");
+  await page.getByLabel("Correo").fill("encargado@example.com");
+  await page.getByRole("button", { name: "Enviar enlace" }).click();
+  await expect(page.getByText("No hay conexión. Revisa tu Internet y prueba de nuevo.")).toBeVisible();
+});
