@@ -19,6 +19,14 @@ insert into public.user_roles (user_id, role)
 select id, 'encargado' from nuevo;
 ```
 
+## Crear o restablecer la contraseña
+
+El encargado entra en **Olvidé mi contraseña** desde el inicio de sesión, recibe un enlace en su correo y escribe la contraseña nueva. Así también reemplaza la contraseña con la que se creó su cuenta.
+
+En local no se envían correos reales; se leen en Mailpit, en `http://127.0.0.1:54324`.
+
+Si el encargado pierde acceso a su correo, el responsable técnico cambia el correo de la cuenta en el panel, después de confirmar su identidad en persona o por teléfono.
+
 ## Desactivar una cuenta
 
 Pierde el acceso en la siguiente petición:
@@ -31,3 +39,10 @@ where id = (select id from auth.users where email = 'correo@example.com');
 ## En el proyecto alojado
 
 `supabase/config.jsonc` solo configura Supabase local. En el panel del proyecto alojado hay que desactivar el registro público, exigir las mismas reglas de contraseña y usar llaves de firma ES256.
+
+Para restablecer la contraseña también hay que:
+
+- Poner la dirección del frontend en **Site URL**.
+- Pegar `supabase/templates/recovery.html` en la plantilla de correo de recuperación.
+- Exigir la contraseña actual para cambiarla con la sesión abierta.
+- Configurar el servicio SMTP.

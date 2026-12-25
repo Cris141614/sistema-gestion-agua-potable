@@ -26,7 +26,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles, autenticación de la API y pantalla de login. Falta restablecer la contraseña.
+- Etapa: **base técnica (Fase 4).** Esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
