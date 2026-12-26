@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { Database } from "../db/database.js";
 import { auditLog, type Changes, households, profiles } from "../db/schema.js";
@@ -39,8 +39,17 @@ export class HouseholdsService {
 
   create(actorId: string, input: CreateHousehold) {
     return this.database.orm.transaction(async (tx) => {
-      // El bloqueo evita que dos altas simultaneas reciban el mismo numero
+      // El bloqueo evita que dos altas simultaneas reciban el mismo numero o repitan el id
       await tx.execute(sql`lock table ${households} in share row exclusive mode`);
+      const [saved] = await tx.select().from(households).where(eq(households.id, input.id));
+      if (saved) {
+        const same = (["holderName", "reference", "sector", "phone", "notes"] as const).every(
+          (key) => (input[key] ?? null) === saved[key],
+        );
+        if (!same) throw new ConflictException({ number: saved.number });
+        return saved;
+      }
+
       const [household] = await tx
         .insert(households)
         .values({ ...input, number: sql`(select coalesce(max(${households.number}), 0) + 1 from ${households})` })

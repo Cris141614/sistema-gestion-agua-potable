@@ -27,12 +27,10 @@ const householdFields = z.strictObject({
   notes: optionalText(500),
 });
 
-export const createHouseholdSchema = householdFields.partial({
-  reference: true,
-  sector: true,
-  phone: true,
-  notes: true,
-});
+// El id lo crea el formulario; repetirlo no vuelve a guardar la vivienda
+export const createHouseholdSchema = householdFields
+  .partial({ reference: true, sector: true, phone: true, notes: true })
+  .extend({ id: z.uuid() });
 export const updateHouseholdSchema = householdFields.extend({ isActive: z.boolean() }).partial();
 export const numberSchema = z.coerce.number().int().positive().max(2147483647);
 
