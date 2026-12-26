@@ -29,7 +29,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **padrón y lecturas online (Fase 5).** Padrón de viviendas listo; siguen contadores y lecturas. La Fase 4 dejó esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
+- Etapa: **padrón y lecturas online (Fase 5).** Padrón de viviendas y contadores listos; siguen las lecturas. La Fase 4 dejó esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
@@ -52,7 +52,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - **Dinero en `numeric` exacto**, nunca `float`.
 - **Facturas, pagos y recibos son inmutables:** se corrigen con eventos compensatorios auditables, nunca editando o borrando.
 - **Nada de "última escritura gana"** para lecturas, facturas o pagos. Los reintentos usan el mismo `event_id` idempotente.
-- **Recargar con F5 nunca duplica:** todo formulario que crea registros envía un UUID propio y el backend lo guarda una sola vez (ejemplo: `new-household.tsx` y `HouseholdsService.create`).
+- **Recargar con F5 nunca duplica:** todo formulario que crea registros envía un UUID propio y el backend lo guarda una sola vez (ejemplo: `use-draft.ts` y `HouseholdsService.create`).
 - **No agregues** RabbitMQ, Redis, multi-tenant, microservicios ni dependencias fuera del stack sin un ADR aprobado.
 - **No cambies de proveedor** de hosting (Vercel, Render, Supabase) sin un ADR. Dominio, región y planes de pago siguen pendientes.
 
@@ -124,7 +124,7 @@ Requiere Node.js 24. Los comandos `db:*` requieren Docker abierto y, en Windows,
 |---|---|
 | `npm install` | Instalar dependencias |
 | `npm run dev:web` | Frontend en `http://localhost:3000` |
-| `npm run dev:api` | Backend en `http://localhost:4000` |
+| `npm run dev:api` | Aplica las migraciones que falten y enciende el backend en `http://localhost:4000`; requiere `db:start` |
 | `npm run db:start` y `npm run db:stop` | Supabase local |
 | `npm run lint` | Revisar estilo |
 | `npm run typecheck` | Revisar tipos |

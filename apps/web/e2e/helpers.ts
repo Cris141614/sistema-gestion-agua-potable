@@ -22,6 +22,14 @@ export function check<T extends { error: unknown }>(result: T) {
   return result;
 }
 
+// Borra lo que registro la persona de la prueba
+export async function cleanUp(userId: string) {
+  const { data } = await admin.from("audit_log").delete().eq("actor_id", userId).select("entity_id").then(check);
+  const ids = data!.map(({ entity_id }) => entity_id);
+  await admin.from("meters").delete().in("household_id", ids).then(check);
+  await admin.from("households").delete().in("id", ids).then(check);
+}
+
 export async function login(page: Page, { email, password }: { email: string; password: string }) {
   await page.goto("/iniciar-sesion");
   await page.getByLabel("Correo").fill(email);

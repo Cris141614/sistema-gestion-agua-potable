@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.14 — guardar una sola vez aunque se recargue |
+| Versión | 1.15 — contadores de las viviendas |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -91,7 +91,9 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 - **Confirmado:** cada vivienda puede llevar su sector, escrito por el encargado, para filtrar la lista.
 - Cada cambio queda en el historial con autor, fecha y valores anterior y nuevo.
 - Desactivar una vivienda no registra un corte de servicio.
-- Asignar uno o más contadores a lo largo del tiempo.
+- Asignar uno o más contadores a lo largo del tiempo. Una vivienda tiene un solo contador en uso; al cambiarlo, el anterior queda en el historial.
+- **Confirmado:** la serie del contador es opcional. Si se escribe, el sistema rechaza una que ya use otro contador en uso y dice en qué vivienda está.
+- La fecha de instalación es opcional en el primer contador. Al cambiarlo es obligatoria: es el día en que termina el anterior y empieza el nuevo.
 - Guardar marca/modelo, serie, fecha de instalación, estado y notas si se requieren.
 - Mantener identificadores históricos; desactivar registros en vez de borrar datos con actividad financiera.
 - Detectar números de serie duplicados y relaciones solapadas.
@@ -459,8 +461,7 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 | `profiles` | `id` enlazado a Supabase Auth; nombre visible; estado. No guardar credenciales. |
 | `user_roles` | usuario, rol, alcance/estado; cambios auditados. |
 | `households` | número único asignado por el sistema, responsable, nombre o referencia, sector y teléfono opcionales, estado, notas. |
-| `meters` | serie única cuando activa, tipo/unidad, estado y metadatos. |
-| `household_meters` | vivienda, contador, vigencia desde/hasta; evita perder historia de sustituciones. |
+| `meters` | vivienda, serie única entre los activos, marca o modelo, fecha de instalación, notas y estado. Cada fila es un contador instalado en una vivienda; su vigencia termina el día en que se instala el siguiente. |
 | `billing_periods` | nombre/código, fechas, estado y marcas de apertura/cierre. |
 | `reading_assignments` | período, vivienda/contador, responsable asignado y estado de ronda. |
 | `meter_readings` | contador, período, valor decimal, lectura anterior de referencia, captura/origen, actor, marcas de cliente/servidor, estado y motivo de corrección. |
@@ -965,3 +966,4 @@ Antes de empezar a programar:
 | 1.12 | Padrón de viviendas con número fijo asignado por el sistema e historial de cambios. |
 | 1.13 | Estilo de libreta aprobado y tema claro u oscuro. |
 | 1.14 | Recargar la página o repetir un guardado no duplica registros. |
+| 1.15 | Contadores de cada vivienda, con serie opcional e historial de cambios. |

@@ -76,7 +76,7 @@ test("guarda los datos limpios y los opcionales vacios como nulos", async () => 
     isActive: true,
   });
   const list = await (await api("GET", "")).json();
-  expect(list).toContainEqual(created);
+  expect(list).toContainEqual({ ...created, meter: null });
 });
 
 test("al cambiar el responsable conserva el numero y lo anota en el historial", async () => {

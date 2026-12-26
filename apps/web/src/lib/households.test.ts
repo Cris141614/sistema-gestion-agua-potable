@@ -19,6 +19,22 @@ test.each([
   expect(messages(values)).toEqual(expected);
 });
 
+test("encuentra un numero dentro de la referencia y no confunde una serie con un numero", () => {
+  const household = { number: 100, holderName: "Ana", reference: "Casa 10", sector: null, phone: null, notes: null, isActive: true, meter: null };
+  expect(matches(household, "10")).toBe(true);
+  expect(matches(household, "1E2")).toBe(false);
+});
+
+test.each([
+  ["102", true],
+  ["10", false],
+  ["2045", true],
+])("la busqueda '%s' en series de solo numeros da %s", (search, expected) => {
+  const household = { number: 5, holderName: "Ana", reference: null, sector: null, phone: null, notes: null, isActive: true };
+  const rows = ["102", "20458731"].map((serial) => ({ ...household, meter: { serial } }));
+  expect(rows.some((row) => matches(row, search))).toBe(expected);
+});
+
 test.each([
   ["", true],
   ["12", true],
@@ -27,7 +43,10 @@ test.each([
   ["lopez", true],
   ["CASA AZUL", true],
   ["rivera", false],
+  ["ac-0012", true],
+  ["0012", true],
+  ["00", false],
 ])("la busqueda '%s' da %s", (search, expected) => {
-  const household = { number: 12, holderName: "Ana López", reference: "Casa azul", sector: null, phone: null, notes: null, isActive: true };
+  const household = { number: 12, holderName: "Ana López", reference: "Casa azul", sector: null, phone: null, notes: null, isActive: true, meter: { serial: "AC-0012" } };
   expect(matches(household, search)).toBe(expected);
 });

@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev:web": "npm run dev -w web",
-    "dev:api": "npm run dev -w api",
+    "dev:api": "node scripts/supabase.mjs migration up && npm run dev -w api",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",

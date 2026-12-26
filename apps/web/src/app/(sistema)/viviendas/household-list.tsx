@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
-import { formatNumber, type Household, matches } from "@/lib/households";
+import { formatNumber, type HouseholdRow, matches } from "@/lib/households";
+import { meterName } from "@/lib/meters";
 import { Icon } from "../nav-icon";
 import { PageHeader } from "../page-header";
 import { LoadState } from "./load-state";
@@ -33,7 +34,7 @@ export function HouseholdList() {
   const pageSize = useSyncExternalStore(onResize, fittingRows, () => 4);
   const { data, isFetching, refetch } = useQuery({
     queryKey: ["households"],
-    queryFn: () => api<Household[]>("/households"),
+    queryFn: () => api<HouseholdRow[]>("/households"),
   });
 
   function change(filter: Partial<typeof emptyFilters>) {
@@ -78,7 +79,7 @@ export function HouseholdList() {
                 <input
                   type="search"
                   aria-label="Buscar vivienda"
-                  placeholder="Buscar por vivienda o titular"
+                  placeholder="Buscar por vivienda, titular o contador"
                   autoComplete="off"
                   value={filters.search}
                   onChange={(event) => change({ search: event.target.value })}
@@ -123,7 +124,7 @@ export function HouseholdList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ number, holderName, reference, sector, isActive }) => (
+                  {rows.map(({ number, holderName, reference, sector, isActive, meter }) => (
                     <tr key={number} className="relative h-16 border-t border-linea first:border-t-0 hover:bg-caja/50 lg:first:border-t">
                       <td className="pl-4.5">
                         <span className="flex items-center gap-3">
@@ -142,7 +143,9 @@ export function HouseholdList() {
                         </span>
                       </td>
                       <td className="hidden px-5 lg:table-cell">{sector ?? "Sin sector"}</td>
-                      <td className="hidden px-5 text-suave lg:table-cell">Sin contador</td>
+                      <td className={`hidden px-5 wrap-anywhere lg:table-cell ${meter?.serial ? "" : "text-suave"}`}>
+                        {meter ? meterName(meter) : "Sin contador"}
+                      </td>
                       <td className="px-3 lg:px-4.5">
                         <StatusBadge isActive={isActive} />
                       </td>

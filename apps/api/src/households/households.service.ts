@@ -1,7 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
 import { Database } from "../db/database.js";
-import { auditLog, type Changes, households, profiles } from "../db/schema.js";
+import { changesBetween } from "../db/changes.js";
+import { auditLog, households, meters, profiles } from "../db/schema.js";
 import type { CreateHousehold, UpdateHousehold } from "./households.schemas.js";
 
 @Injectable()
@@ -9,7 +10,11 @@ export class HouseholdsService {
   constructor(private readonly database: Database) {}
 
   list() {
-    return this.database.orm.select().from(households).orderBy(households.number);
+    return this.database.orm
+      .select({ ...getTableColumns(households), meter: { id: meters.id, serial: meters.serial } })
+      .from(households)
+      .leftJoin(meters, and(eq(meters.householdId, households.id), eq(meters.isActive, true)))
+      .orderBy(households.number);
   }
 
   find(number: number) {
@@ -19,19 +24,33 @@ export class HouseholdsService {
         const [household] = await tx.select().from(households).where(eq(households.number, number));
         if (!household) throw new NotFoundException();
 
+        const installed = await tx
+          .select()
+          .from(meters)
+          .where(eq(meters.householdId, household.id))
+          .orderBy(desc(meters.isActive), desc(meters.createdAt));
+        const ids = installed.map(({ id }) => id);
         const history = await tx
           .select({
             id: auditLog.id,
             action: auditLog.action,
+            entity: auditLog.entity,
+            serial: meters.serial,
             changes: auditLog.changes,
             createdAt: auditLog.createdAt,
             actor: profiles.displayName,
           })
           .from(auditLog)
           .innerJoin(profiles, eq(profiles.id, auditLog.actorId))
-          .where(and(eq(auditLog.entity, "household"), eq(auditLog.entityId, household.id)))
+          .leftJoin(meters, eq(meters.id, auditLog.entityId))
+          .where(
+            or(
+              and(eq(auditLog.entity, "household"), eq(auditLog.entityId, household.id)),
+              and(eq(auditLog.entity, "meter"), inArray(auditLog.entityId, ids)),
+            ),
+          )
           .orderBy(desc(auditLog.id));
-        return { ...household, history };
+        return { ...household, meters: installed, history };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );
@@ -66,10 +85,7 @@ export class HouseholdsService {
       const [current] = await tx.select().from(households).where(eq(households.number, number)).for("update");
       if (!current) throw new NotFoundException();
 
-      const changes: Changes = {};
-      for (const key of Object.keys(input) as (keyof UpdateHousehold)[]) {
-        if (input[key] !== current[key]) changes[key] = { from: current[key], to: input[key] };
-      }
+      const changes = changesBetween(current, input);
       if (!Object.keys(changes).length) return current;
 
       const [updated] = await tx
