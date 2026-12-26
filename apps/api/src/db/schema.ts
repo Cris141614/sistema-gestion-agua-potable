@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  date,
   integer,
   jsonb,
   pgSchema,
@@ -46,6 +47,20 @@ export const households = pgTable("households", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const meters = pgTable("meters", {
+  id: uuid().primaryKey(),
+  householdId: uuid("household_id")
+    .notNull()
+    .references(() => households.id),
+  serial: text(),
+  model: text(),
+  installedOn: date("installed_on"),
+  notes: text(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Changes = Record<string, { from: unknown; to: unknown }>;
 
 export const auditLog = pgTable("audit_log", {
@@ -54,7 +69,7 @@ export const auditLog = pgTable("audit_log", {
     .notNull()
     .references(() => profiles.id),
   action: text({ enum: ["create", "update"] }).notNull(),
-  entity: text({ enum: ["household"] }).notNull(),
+  entity: text({ enum: ["household", "meter"] }).notNull(),
   entityId: uuid("entity_id").notNull(),
   changes: jsonb().$type<Changes>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

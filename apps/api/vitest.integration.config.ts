@@ -9,6 +9,8 @@ const status = JSON.parse(
 export default defineConfig({
   test: {
     include: ["test/**/*.spec.ts"],
+    // Los archivos comparten la base y el siguiente numero de vivienda
+    fileParallelism: false,
     env: {
       DATABASE_URL: status.DB_URL,
       SUPABASE_URL: status.API_URL,

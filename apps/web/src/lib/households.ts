@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Meter } from "./meters";
 
 export interface Household {
   number: number;
@@ -10,13 +11,21 @@ export interface Household {
   isActive: boolean;
 }
 
+export interface HouseholdRow extends Household {
+  meter: { serial: string | null } | null;
+}
+
 export interface HouseholdDetail extends Household {
+  // El primero es el contador en uso; los demas son los anteriores, del mas nuevo al mas viejo
+  meters: Meter[];
   history: {
     id: number;
     action: "create" | "update";
+    entity: "household" | "meter";
+    serial: string | null;
     actor: string;
     createdAt: string;
-    changes: Partial<Record<keyof Household, { from: string | boolean | null; to: string | boolean | null }>>;
+    changes: Partial<Record<keyof Household | keyof Meter, { from: string | boolean | null; to: string | boolean | null }>>;
   }[];
 }
 
@@ -50,8 +59,9 @@ export const formatNumber = (number: number) => String(number).padStart(3, "0");
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-// Un numero busca la vivienda exacta; un texto busca sin importar tildes ni mayusculas
-export function matches({ number, holderName, reference }: Household, search: string) {
+// Un numero corto busca la vivienda o la serie exacta; lo demas busca sin importar tildes ni mayusculas
+export function matches({ number, holderName, reference, meter }: HouseholdRow, search: string) {
   const text = plain(search.trim());
-  return !text || (/^\d+$/.test(text) && Number(text) === number) || plain(`${holderName} ${reference ?? ""}`).includes(text);
+  if (/^\d{1,3}$/.test(text)) return Number(text) === number || meter?.serial === text;
+  return Number(text) === number || plain(`${holderName} ${reference ?? ""} ${meter?.serial ?? ""}`).includes(text);
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
-import { admin, check, createUser, login, welcome } from "./helpers";
+import { admin, check, cleanUp, createUser, login, welcome } from "./helpers";
 
 let userId: string;
 
@@ -11,10 +11,7 @@ test.beforeEach(async ({ page }) => {
   await expect(welcome(page)).toBeVisible();
 });
 
-test.afterEach(async () => {
-  const { data } = await admin.from("audit_log").delete().eq("actor_id", userId).select("entity_id").then(check);
-  await admin.from("households").delete().in("id", data!.map(({ entity_id }) => entity_id)).then(check);
-});
+test.afterEach(() => cleanUp(userId));
 
 async function create(page: Page, reference: string) {
   await page.goto("/viviendas/nueva");
@@ -153,7 +150,7 @@ test("en una computadora pequena las pantallas caben sin desplazarse", async ({ 
   await create(page, `Casa ${randomUUID()}`);
   await page.setViewportSize({ width: 1366, height: 650 });
   const number = new URL(page.url()).pathname;
-  for (const path of ["/", "/viviendas", "/viviendas/nueva", number]) {
+  for (const path of ["/", "/viviendas", "/viviendas/nueva", number, `${number}/contador/nuevo`]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Cargando...")).toBeHidden();

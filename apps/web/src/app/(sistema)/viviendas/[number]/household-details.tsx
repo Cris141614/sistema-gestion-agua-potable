@@ -1,15 +1,16 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { formatNumber, type Household, type HouseholdDetail, type HouseholdValues } from "@/lib/households";
 import { PageHeader } from "../../page-header";
 import { HouseholdForm } from "../household-form";
 import { LoadState } from "../load-state";
 import { StatusBadge } from "../status-badge";
 import { History } from "./history";
+import { useHousehold } from "./use-household";
 
 export function HouseholdDetails({ number, isNew }: { number: string; isNew: boolean }) {
   const path = `/households/${number}`;
@@ -17,10 +18,7 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
-  const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["households", number],
-    queryFn: () => api<HouseholdDetail>(path),
-  });
+  const { data, error, isFetching, refetch, missing } = useHousehold(number);
 
   // Al recargar la pagina, el aviso de vivienda guardada ya no se repite
   useEffect(() => {
@@ -45,7 +43,6 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
     }
   }
 
-  const missing = error instanceof ApiError && [400, 404].includes(error.status);
   const action = data?.isActive ? "Desactivar" : "Activar";
 
   return (
@@ -59,6 +56,12 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
             {data && (
               <>
                 <StatusBadge isActive={data.isActive} />
+                <Link
+                  href={`/viviendas/${number}/contador${data.meters.length ? "" : "/nuevo"}`}
+                  className="boton-hoja wrap-anywhere"
+                >
+                  {data.meters[0] ? `Contador ${data.meters[0].serial ?? "sin serie"}` : "Registrar contador"}
+                </Link>
                 <button onClick={() => dialog.current?.showModal()} className="boton-hoja">
                   {action} vivienda
                 </button>

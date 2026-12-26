@@ -1,0 +1,28 @@
+meta {
+  name: Registrar contador
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{apiUrl}}/households/1/meters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "id": "{{$guid}}",
+    "replacesId": null,
+    "serial": "AC-001",
+    "model": "Modelo de prueba"
+  }
+}
+
+assert {
+  res.status: eq 201
+}

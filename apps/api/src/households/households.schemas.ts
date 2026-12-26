@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

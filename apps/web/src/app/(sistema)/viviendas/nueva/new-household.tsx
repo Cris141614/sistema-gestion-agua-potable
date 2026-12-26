@@ -2,19 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { ApiError, api } from "@/lib/api";
 import { formatNumber, type Household, type HouseholdValues } from "@/lib/households";
+import { useDraft } from "@/lib/use-draft";
 import { PageHeader } from "../../page-header";
 import { HouseholdForm } from "../household-form";
-
-interface Draft {
-  id: string;
-  values?: HouseholdValues;
-}
-
-const key = "vivienda-nueva";
-const store = (draft: Draft) => sessionStorage.setItem(key, JSON.stringify(draft));
 
 function failedMessage(error: unknown) {
   if (!(error instanceof ApiError && error.status === 409)) {
@@ -34,16 +27,7 @@ function failedMessage(error: unknown) {
 
 function DraftForm() {
   const router = useRouter();
-  const [draft] = useState<Draft>(() => {
-    const stored = sessionStorage.getItem(key);
-    return stored ? JSON.parse(stored) : { id: crypto.randomUUID() };
-  });
-
-  // Recargar conserva el borrador y su id; salir de la pagina lo borra
-  useEffect(() => {
-    store(draft);
-    return () => sessionStorage.removeItem(key);
-  }, [draft]);
+  const draft = useDraft<HouseholdValues>("vivienda-nueva");
 
   async function save(values: HouseholdValues) {
     const { number } = await api<Household>("/households", "POST", { ...values, id: draft.id });
@@ -53,7 +37,7 @@ function DraftForm() {
   return (
     <HouseholdForm
       draft={draft.values}
-      onDraft={(values) => store({ id: draft.id, values })}
+      onDraft={draft.keep}
       failedMessage={failedMessage}
       save={save}
     />
