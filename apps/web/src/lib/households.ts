@@ -20,6 +20,8 @@ export interface HouseholdDetail extends Household {
   meters: Meter[];
 }
 
+export const householdLimits = { holderName: 100, phone: 8, reference: 200, sector: 60, notes: 250 };
+
 // Las mismas reglas de apps/api/src/households/households.schemas.ts, con mensajes para el encargado
 export const householdSchema = z.object({
   holderName: z
@@ -33,15 +35,15 @@ export const householdSchema = z.object({
       abort: true,
     })
     .min(3, "El nombre es muy corto. Escribe al menos 3 letras.")
-    .max(100, "El nombre es muy largo. Usa 100 letras como máximo."),
+    .max(householdLimits.holderName, "El nombre es muy largo. Usa 100 letras como máximo."),
   phone: z
     .string()
     .trim()
     .regex(/^\d*$/, { error: "El teléfono solo lleva números, sin espacios ni guiones.", abort: true })
     .regex(/^(\d{8})?$/, "El teléfono debe tener 8 números."),
-  reference: z.string().trim().max(200, "La referencia es muy larga. Usa 200 letras como máximo."),
-  sector: z.string().trim().max(60, "El sector es muy largo. Usa 60 letras como máximo."),
-  notes: z.string().trim().max(250, "Las notas son muy largas. Usa 250 letras como máximo."),
+  reference: z.string().trim().max(householdLimits.reference, "La referencia es muy larga. Usa 200 letras como máximo."),
+  sector: z.string().trim().max(householdLimits.sector, "El sector es muy largo. Usa 60 letras como máximo."),
+  notes: z.string().trim().max(householdLimits.notes, "Las notas son muy largas. Usa 250 letras como máximo."),
 });
 
 export type HouseholdValues = z.infer<typeof householdSchema>;

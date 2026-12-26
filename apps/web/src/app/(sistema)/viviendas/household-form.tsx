@@ -3,9 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Field } from "@/app/field";
-import { type Household, householdSchema, type HouseholdValues } from "@/lib/households";
+import { type Household, householdLimits, householdSchema, type HouseholdValues } from "@/lib/households";
 import { useSectors } from "./use-sectors";
 
 interface HouseholdFormProps {
@@ -22,7 +22,7 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
   const sectors = useSectors();
   const [message, setMessage] = useState<ReactNode>("");
   const initial = household ?? draft;
-  const { register, handleSubmit, getValues, setValue, setFocus, formState } = useForm({
+  const { register, handleSubmit, getValues, setValue, setFocus, formState, control } = useForm({
     resolver: zodResolver(householdSchema),
     mode: "onTouched",
     values: {
@@ -35,6 +35,7 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
     },
   });
   const { errors, isSubmitting } = formState;
+  const notes = useWatch({ control, name: "notes" });
 
   useEffect(() => {
     if (!noteToEdit) return;
@@ -67,6 +68,8 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
           label="Titular"
           hint="Ejemplo: Ana López. Solo letras, sin números."
           autoComplete="off"
+          maxLength={householdLimits.holderName}
+          reject={{ pattern: /[^\p{L}\p{M}\s.'-]/gu, message: "El nombre solo lleva letras, espacios, puntos, guiones y apóstrofos." }}
           error={errors.holderName?.message}
           {...register("holderName")}
         />
@@ -76,6 +79,8 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
           type="tel"
           inputMode="numeric"
           autoComplete="off"
+          maxLength={householdLimits.phone}
+          reject={{ pattern: /\D/g, message: "El teléfono solo lleva números." }}
           error={errors.phone?.message}
           {...register("phone")}
         />
@@ -83,6 +88,7 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
           label="Nombre o referencia (opcional)"
           hint="Ejemplo: Casa del Olivo, o casa azul"
           autoComplete="off"
+          maxLength={householdLimits.reference}
           error={errors.reference?.message}
           {...register("reference")}
         />
@@ -91,6 +97,7 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
           hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
           autoComplete="off"
           list={sectorsId}
+          maxLength={householdLimits.sector}
           error={errors.sector?.message}
           {...register("sector")}
         />
@@ -101,8 +108,10 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
         </datalist>
         <Field
           label={household ? "Nota nueva (opcional)" : "Notas (opcional)"}
-          hint={`${household?.notes ? "Reemplaza la nota pegada" : "Algo para recordar"}. Máximo 250 letras.`}
+          hint={household?.notes ? "Reemplaza la nota pegada." : "Algo para recordar."}
           autoComplete="off"
+          maxLength={householdLimits.notes}
+          count={notes.length}
           error={errors.notes?.message}
           {...register("notes")}
         />
