@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 export const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
@@ -35,6 +35,12 @@ export async function login(page: Page, { email, password }: { email: string; pa
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+// Abre la pestaña Historial de la ficha
+export async function openHistory(page: Page) {
+  await page.getByRole("navigation", { name: "Vivienda", exact: true }).getByRole("link", { name: "Historial" }).click();
+  await expect(page.getByRole("columnheader", { name: "Qué cambió" })).toBeVisible();
 }
 
 export const welcome = (page: Page) => page.getByRole("button", { name: "Opciones de la cuenta" });

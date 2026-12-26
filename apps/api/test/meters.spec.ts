@@ -19,6 +19,13 @@ async function api(method: string, path: string, body?: unknown, token = encarga
   return { status: response.status, body: await response.json() };
 }
 
+async function historyOf(number: number) {
+  const response = await fetch(`${await app.getUrl()}/history?household=${number}`, {
+    headers: { Authorization: `Bearer ${encargado.token}` },
+  });
+  return (await response.json()).entries;
+}
+
 async function createHousehold(): Promise<number> {
   const { status, body } = await api("POST", "", { id: randomUUID(), holderName: "Familia Rivera" });
   expect(status).toBe(201);
@@ -63,7 +70,7 @@ test("registra un contador con o sin serie y lo muestra en la lista y en la fich
 
   const detail = (await api("GET", `/${withSerial}`)).body;
   expect(detail.meters).toEqual([body]);
-  expect(detail.history[0]).toMatchObject({ action: "create", entity: "meter", serial });
+  expect((await historyOf(withSerial))[0]).toMatchObject({ action: "create", entity: "meter", serial });
 });
 
 test("al cambiar el contador, el anterior queda en el historial", async () => {
@@ -75,7 +82,8 @@ test("al cambiar el contador, el anterior queda en el historial", async () => {
   const second = await install(number, { replacesId: first.id, installedOn: "2026-03-05" });
   expect(second.status).toBe(201);
 
-  const { meters: installed, history } = (await api("GET", `/${number}`)).body;
+  const { meters: installed } = (await api("GET", `/${number}`)).body;
+  const history = await historyOf(number);
   expect(installed).toEqual([second.body, { ...first, isActive: false, updatedAt: expect.any(String) }]);
   expect(history.slice(0, 2)).toMatchObject([
     { action: "create", entity: "meter" },
@@ -127,7 +135,7 @@ test("corregir el contador lo anota, y los anteriores no se editan", async () =>
   const serial = newSerial();
   const update = await api("PATCH", `/${number}/meters/${first.id}`, { serial, installedOn: "2025-02-10" });
   expect(update.body).toMatchObject({ serial, installedOn: "2025-02-10" });
-  expect((await api("GET", `/${number}`)).body.history[0].changes).toEqual({
+  expect((await historyOf(number))[0].changes).toEqual({
     serial: { from: null, to: serial },
     installedOn: { from: "2025-01-10", to: "2025-02-10" },
   });

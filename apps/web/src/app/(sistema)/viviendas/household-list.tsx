@@ -2,36 +2,26 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { api } from "@/lib/api";
 import { formatNumber, type HouseholdRow, matches } from "@/lib/households";
 import { meterName } from "@/lib/meters";
 import { Icon } from "../nav-icon";
 import { PageHeader } from "../page-header";
+import { Filter } from "./filter";
 import { LoadState } from "./load-state";
 import { Pagination } from "./pagination";
 import { StatusBadge } from "./status-badge";
+import { Tabs } from "./tabs";
+import { useFittingRows } from "./use-fitting-rows";
 import { useSectors } from "./use-sectors";
-
-const rowHeight = 64;
-
-// Filas que caben sin desplazar la pagina; 388 y 590 es lo que ocupa el resto de la pantalla
-function fittingRows() {
-  const rest = window.matchMedia("(min-width: 64rem)").matches ? 388 : 590;
-  return Math.max(4, Math.floor((window.innerHeight - rest) / rowHeight));
-}
-
-function onResize(change: () => void) {
-  window.addEventListener("resize", change);
-  return () => window.removeEventListener("resize", change);
-}
 
 const emptyFilters = { search: "", sector: "", status: "" };
 
 export function HouseholdList() {
   const [filters, setFilters] = useState(emptyFilters);
   const [selectedPage, setPage] = useState(1);
-  const pageSize = useSyncExternalStore(onResize, fittingRows, () => 4);
+  const pageSize = useFittingRows();
   const { data, isFetching, refetch } = useQuery({
     queryKey: ["households"],
     queryFn: () => api<HouseholdRow[]>("/households"),
@@ -98,10 +88,10 @@ export function HouseholdList() {
                 <option value="inactive">Estado: inactivas</option>
               </Filter>
             </div>
-            <div className="flex h-8 items-end justify-between text-sm">
-              <div className="hidden gap-2 self-stretch leading-8 lg:flex">
-                <span className="rounded-t-lg bg-campo px-5 font-bold text-titulo">Todas las viviendas</span>
-                <span className="rounded-t-lg bg-caja px-5 text-suave">Sectores y rutas · Pronto</span>
+            <div className="flex flex-col justify-between text-sm lg:h-8 lg:flex-row lg:items-end">
+              <div className="order-last flex gap-2 lg:order-none">
+                <Tabs label="Viviendas" tabs={[{ label: "Todas las viviendas" }, { label: "Historial", href: "/viviendas/historial" }]} />
+                <span className="hidden rounded-t-lg bg-caja px-5 leading-8 text-suave lg:block">Sectores y rutas · Pronto</span>
               </div>
               <p className="en-renglon flex gap-x-4 whitespace-nowrap text-suave lg:gap-x-6">
                 <span className="font-bold text-titulo">
@@ -111,7 +101,7 @@ export function HouseholdList() {
                 <span className="text-en-aviso">{inactive} inactivas</span>
               </p>
             </div>
-            <div className="tarjeta overflow-hidden lg:rounded-tl-none">
+            <div className="tarjeta overflow-hidden rounded-tl-none">
               <table className="w-full text-left text-sm leading-6">
                 <thead className="rotulo hidden bg-caja text-suave lg:table-header-group">
                   <tr>
@@ -174,34 +164,5 @@ export function HouseholdList() {
         )}
       </div>
     </>
-  );
-}
-
-interface FilterProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}
-
-function Filter({ label, value, onChange, children }: FilterProps) {
-  return (
-    <span className="relative max-w-full text-sm font-semibold text-titulo lg:max-w-60">
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full cursor-pointer appearance-none rounded-lg border border-linea bg-campo pr-7 pl-3 lg:pr-9 lg:pl-3.5"
-      >
-        {children}
-      </select>
-      <svg
-        viewBox="0 0 10 6"
-        aria-hidden
-        className="pointer-events-none absolute top-5.5 right-3 w-2.5 lg:right-3.5 fill-none stroke-current stroke-[1.5]"
-      >
-        <path d="m1 1 4 4 4-4" />
-      </svg>
-    </span>
   );
 }

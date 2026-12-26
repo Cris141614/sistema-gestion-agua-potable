@@ -24,7 +24,8 @@ const householdFields = z.strictObject({
     .regex(/^(\d{8})?$/)
     .transform((value) => value || null)
     .nullable(),
-  notes: optionalText(500),
+  // Lo que cabe en la pegatina de la ficha
+  notes: optionalText(250),
 });
 
 // El id lo crea el formulario; repetirlo no vuelve a guardar la vivienda

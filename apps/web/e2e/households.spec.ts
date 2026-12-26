@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
-import { admin, check, cleanUp, createUser, login, welcome } from "./helpers";
+import { admin, check, cleanUp, createUser, login, openHistory, welcome } from "./helpers";
 
 let userId: string;
 
@@ -32,14 +32,16 @@ test("el encargado registra, busca, edita y desactiva una vivienda", async ({ pa
   await page.getByLabel("Titular").fill("Luis Solis");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Cambios guardados.")).toBeVisible();
-  await expect(page.getByText("Titular: antes Ana Lopez, ahora Luis Solis")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title!);
 
   await page.getByRole("button", { name: "Desactivar vivienda" }).click();
   await page.getByRole("button", { name: "Cancelar" }).click();
   await page.getByRole("button", { name: "Desactivar vivienda" }).click();
   await page.getByRole("button", { name: "Sí, desactivar" }).click();
-  await expect(page.getByText("Estado: antes activa, ahora inactiva")).toBeVisible();
+  await expect(page.getByText("La vivienda está inactiva.")).toBeVisible();
+  await openHistory(page);
+  await expect(page.getByRole("button", { name: "Vivienda desactivada" })).toBeVisible();
+  await expect(page.getByRole("row", { name: "Titular: antes Ana Lopez, ahora Luis Solis" })).toBeVisible();
 
   await page.getByRole("link", { name: "Volver a la lista" }).click();
   await page.getByLabel("Buscar vivienda").fill(reference);
@@ -121,7 +123,7 @@ test("salir del formulario descarta lo escrito", async ({ page }) => {
   await expect(page.getByLabel("Titular")).toHaveValue("");
 });
 
-test("muestra el estado guardado aunque el historial no se pueda actualizar", async ({ page }) => {
+test("muestra el estado guardado aunque la ficha no se pueda actualizar", async ({ page }) => {
   await create(page, `Casa ${randomUUID()}`);
   await page.route("**/households/*", (route) => (route.request().method() === "GET" ? route.abort() : route.continue()));
   await page.getByRole("button", { name: "Desactivar vivienda" }).click();
@@ -130,7 +132,6 @@ test("muestra el estado guardado aunque el historial no se pueda actualizar", as
   await expect(page.getByText("No se pudo cargar.")).toBeVisible();
   await page.unroute("**/households/*");
   await page.getByRole("button", { name: "Probar de nuevo" }).click();
-  await expect(page.getByText("Estado: antes activa, ahora inactiva")).toBeVisible();
   await expect(page.getByText("No se pudo cargar.")).toBeHidden();
 });
 
@@ -150,7 +151,7 @@ test("en una computadora pequena las pantallas caben sin desplazarse", async ({ 
   await create(page, `Casa ${randomUUID()}`);
   await page.setViewportSize({ width: 1366, height: 650 });
   const number = new URL(page.url()).pathname;
-  for (const path of ["/", "/viviendas", "/viviendas/nueva", number, `${number}/contador/nuevo`]) {
+  for (const path of ["/", "/viviendas", "/viviendas/nueva", "/viviendas/historial", number, `${number}/historial`, `${number}/contador/nuevo`]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Cargando...")).toBeHidden();
@@ -193,13 +194,49 @@ test("los textos largos no descuadran la lista ni la ficha", async ({ page }) =>
       return [scrollWidth - clientWidth, scrollHeight - clientHeight];
     });
   await create(page, reference);
-  await page.getByLabel("Notas").fill("r".repeat(500));
+  await page.getByLabel("Nota nueva").fill("Nota larga de prueba con muchas palabras. ".repeat(6).slice(0, 250));
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("region", { name: "Notas" })).toBeVisible();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
   expect(await overflow()).toEqual([0, 0]);
 
   await page.getByRole("link", { name: "Volver a la lista" }).click();
   await page.getByLabel("Buscar vivienda").fill(reference);
   await expect(page.getByText("Mostrando 1–1 de 1 vivienda")).toBeVisible();
   expect(await overflow()).toEqual([0, 0]);
+});
+
+test("la nota se pega al guardar, y se puede reemplazar, editar y quitar", async ({ page }) => {
+  await create(page, `Casa ${randomUUID()}`);
+  const field = page.getByLabel("Nota nueva");
+  const save = async () => {
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(field).toHaveValue("");
+  };
+  await field.fill("Tiene dos perros");
+  await save();
+  await expect(page.getByText("Tiene dos perros")).toBeVisible();
+
+  // Guardar otro dato con el campo vacio conserva la nota
+  await page.getByLabel("Titular").fill("Luis Solis");
+  await save();
+  await page.reload();
+  await expect(page.getByLabel("Titular")).toHaveValue("Luis Solis");
+  await expect(page.getByText("Tiene dos perros")).toBeVisible();
+
+  await field.fill("Llegar por la tarde");
+  await save();
+  await expect(page.getByText("Tiene dos perros")).toBeHidden();
+
+  await page.getByLabel("Titular").fill("Ana Lopez");
+  await page.getByRole("button", { name: "Editar nota" }).click();
+  await expect(field).toHaveValue("Llegar por la tarde");
+  await expect(page.getByLabel("Titular")).toHaveValue("Ana Lopez");
+  await field.fill("Llegar por la noche");
+  await save();
+
+  await page.getByRole("button", { name: "Quitar nota" }).click();
+  await expect(page.getByText("Nota quitada. Queda en el historial.")).toBeVisible();
+  await expect(page.getByText("Llegar por la noche")).toBeHidden();
+  await openHistory(page);
+  await expect(page.getByText("Notas: antes Llegar por la noche, ahora vacío")).toBeVisible();
 });
