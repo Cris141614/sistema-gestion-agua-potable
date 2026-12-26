@@ -59,9 +59,13 @@ export const formatNumber = (number: number) => String(number).padStart(3, "0");
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-// Un numero corto busca la vivienda o la serie exacta; lo demas busca sin importar tildes ni mayusculas
+// Un numero corto busca la serie exacta; lo demas busca sin importar tildes ni mayusculas
 export function matches({ number, holderName, reference, meter }: HouseholdRow, search: string) {
   const text = plain(search.trim());
-  if (/^\d{1,3}$/.test(text)) return Number(text) === number || meter?.serial === text;
-  return Number(text) === number || plain(`${holderName} ${reference ?? ""} ${meter?.serial ?? ""}`).includes(text);
+  const serial = plain(meter?.serial ?? "");
+  return (
+    (/^\d+$/.test(text) && Number(text) === number) ||
+    plain(`${holderName} ${reference ?? ""}`).includes(text) ||
+    (/^\d{1,3}$/.test(text) ? serial === text : serial.includes(text))
+  );
 }

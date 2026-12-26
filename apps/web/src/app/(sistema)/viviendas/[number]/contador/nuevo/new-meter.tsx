@@ -46,13 +46,15 @@ export function NewMeter({ number }: { number: string }) {
 function DraftForm({ household }: { household: HouseholdDetail }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const draft = useDraft<MeterValues>(`contador-${household.number}`);
-  // Si la pagina se recargo cuando ya estaba guardado, el contador en uso es este mismo
-  const previous = household.meters.find(({ id }) => id !== draft.id);
+  // Al recargar se conserva el contador que la persona vio en uso, aunque ya se haya cambiado
+  const { draft, keep } = useDraft<{ replacesId: string | null; values?: MeterValues }>(`contador-${household.number}`, {
+    replacesId: household.meters[0]?.id ?? null,
+  });
+  const previous = household.meters.find(({ id }) => id === draft.replacesId);
   const path = `/viviendas/${household.number}`;
 
   async function save(values: MeterValues) {
-    const body = { ...values, id: draft.id, replacesId: previous?.id ?? null };
+    const body = { ...values, id: draft.id, replacesId: draft.replacesId };
     await api<Meter>(`/households/${household.number}/meters`, "POST", body);
     await queryClient.invalidateQueries({ queryKey: ["households"] });
     router.replace(`${path}/contador?guardado`);
@@ -69,7 +71,7 @@ function DraftForm({ household }: { household: HouseholdDetail }) {
           previous={previous}
           cancelPath={path}
           submitLabel={previous ? "Guardar cambio" : "Guardar contador"}
-          onDraft={draft.keep}
+          onDraft={(values) => keep({ values })}
           save={save}
         />
       </div>

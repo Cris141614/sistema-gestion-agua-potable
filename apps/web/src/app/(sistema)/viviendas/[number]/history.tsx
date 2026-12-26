@@ -23,10 +23,10 @@ const dateFormat = new Intl.DateTimeFormat("es-GT", {
   timeZone: "America/Guatemala",
 });
 
-function show(value: string | boolean | null) {
+function show(field: string, value: string | boolean | null) {
   if (typeof value === "boolean") return value ? "activa" : "inactiva";
-  if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(value);
-  return value ?? "vacío";
+  if (!value) return "vacío";
+  return field === "installedOn" ? formatDate(value) : value;
 }
 
 function meterEvent(action: "create" | "update", removed: boolean) {
@@ -61,7 +61,7 @@ export function History({ entries }: { entries: HouseholdDetail["history"] }) {
                 (entity === "household" || field in meterLabels) && (
                   <p key={field}>
                     <span className="font-semibold">{(entity === "meter" ? meterLabels : labels)[field]}:</span> antes{" "}
-                    {show(from)}, ahora {show(to)}
+                    {show(field, from)}, ahora {show(field, to)}
                   </p>
                 ),
             )}

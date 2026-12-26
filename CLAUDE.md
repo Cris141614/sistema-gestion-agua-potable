@@ -124,7 +124,7 @@ Requiere Node.js 24. Los comandos `db:*` requieren Docker abierto y, en Windows,
 |---|---|
 | `npm install` | Instalar dependencias |
 | `npm run dev:web` | Frontend en `http://localhost:3000` |
-| `npm run dev:api` | Backend en `http://localhost:4000` |
+| `npm run dev:api` | Aplica las migraciones que falten y enciende el backend en `http://localhost:4000`; requiere `db:start` |
 | `npm run db:start` y `npm run db:stop` | Supabase local |
 | `npm run lint` | Revisar estilo |
 | `npm run typecheck` | Revisar tipos |

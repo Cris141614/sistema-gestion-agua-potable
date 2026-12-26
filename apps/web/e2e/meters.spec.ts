@@ -102,3 +102,28 @@ test("recargar con F5 mientras guarda no duplica el contador", async ({ page }) 
   await expect(page.getByText("Todavía no se ha cambiado.")).toBeVisible();
   expect(await count()).toBe(1);
 });
+
+test("recargar no cambia el contador que se iba a reemplazar", async ({ page }) => {
+  await register(page, newSerial());
+  await expect(page.getByText("Contador guardado.")).toBeVisible();
+  await page.getByRole("link", { name: "Cambiar por otro" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cambiar contador");
+  await page.getByLabel("Fecha del cambio").fill("2026-03-05");
+
+  // Otra persona cambia el contador mientras el formulario sigue abierto
+  const { data } = await admin.from("households").select("id").eq("reference", reference).single().then(check);
+  await admin.from("meters").update({ is_active: false }).eq("household_id", data!.id).then(check);
+  await admin
+    .from("meters")
+    .insert({ id: randomUUID(), household_id: data!.id, installed_on: "2026-03-01" })
+    .then(check);
+  await page.reload();
+  await page.getByRole("button", { name: "Guardar cambio", exact: true }).click();
+  await expect(page.getByText("Otra persona cambió el contador de esta vivienda.")).toBeVisible();
+});
+
+test("una nota con forma de fecha se muestra tal cual en el historial", async ({ page }) => {
+  await page.getByLabel("Notas").fill("2026-99-99");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Notas: antes vacío, ahora 2026-99-99")).toBeVisible();
+});

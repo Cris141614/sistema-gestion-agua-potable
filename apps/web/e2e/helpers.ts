@@ -26,7 +26,7 @@ export function check<T extends { error: unknown }>(result: T) {
 export async function cleanUp(userId: string) {
   const { data } = await admin.from("audit_log").delete().eq("actor_id", userId).select("entity_id").then(check);
   const ids = data!.map(({ entity_id }) => entity_id);
-  await admin.from("meters").delete().in("id", ids).then(check);
+  await admin.from("meters").delete().in("household_id", ids).then(check);
   await admin.from("households").delete().in("id", ids).then(check);
 }
 

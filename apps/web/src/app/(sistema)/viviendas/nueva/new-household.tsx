@@ -27,7 +27,7 @@ function failedMessage(error: unknown) {
 
 function DraftForm() {
   const router = useRouter();
-  const draft = useDraft<HouseholdValues>("vivienda-nueva");
+  const { draft, keep } = useDraft<{ values?: HouseholdValues }>("vivienda-nueva", {});
 
   async function save(values: HouseholdValues) {
     const { number } = await api<Household>("/households", "POST", { ...values, id: draft.id });
@@ -37,7 +37,7 @@ function DraftForm() {
   return (
     <HouseholdForm
       draft={draft.values}
-      onDraft={draft.keep}
+      onDraft={(values) => keep({ values })}
       failedMessage={failedMessage}
       save={save}
     />

@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
 
-interface Draft<T> {
-  id: string;
-  values?: T;
-}
-
 // Recargar conserva lo escrito y su id, para que un guardado repetido no duplique; salir de la pagina lo borra
-export function useDraft<T>(key: string) {
-  const [draft] = useState<Draft<T>>(() => {
+export function useDraft<T extends object>(key: string, initial: T) {
+  const [draft] = useState<T & { id: string }>(() => {
     const stored = sessionStorage.getItem(key);
-    return stored ? JSON.parse(stored) : { id: crypto.randomUUID() };
+    return stored ? JSON.parse(stored) : { ...initial, id: crypto.randomUUID() };
   });
 
   useEffect(() => {
@@ -17,5 +12,6 @@ export function useDraft<T>(key: string) {
     return () => sessionStorage.removeItem(key);
   }, [key, draft]);
 
-  return { ...draft, keep: (values: T) => sessionStorage.setItem(key, JSON.stringify({ id: draft.id, values })) };
+  const keep = (changes: Partial<T>) => sessionStorage.setItem(key, JSON.stringify({ ...draft, ...changes }));
+  return { draft, keep };
 }

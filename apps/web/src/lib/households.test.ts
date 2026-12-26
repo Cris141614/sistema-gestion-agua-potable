@@ -19,6 +19,12 @@ test.each([
   expect(messages(values)).toEqual(expected);
 });
 
+test("encuentra un numero dentro de la referencia y no confunde una serie con un numero", () => {
+  const household = { number: 100, holderName: "Ana", reference: "Casa 10", sector: null, phone: null, notes: null, isActive: true, meter: null };
+  expect(matches(household, "10")).toBe(true);
+  expect(matches(household, "1E2")).toBe(false);
+});
+
 test.each([
   ["102", true],
   ["10", false],
