@@ -90,7 +90,7 @@ export function HouseholdForm({ household, draft, onDraft, failedMessage, save }
       </datalist>
       <Field
         label="Notas (opcional)"
-        hint="Algo que convenga recordar de esta casa"
+        hint="Algo para recordar. Máximo 500 letras."
         autoComplete="off"
         error={errors.notes?.message}
         {...register("notes")}

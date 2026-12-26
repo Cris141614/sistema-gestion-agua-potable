@@ -183,3 +183,23 @@ test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page })
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");
 });
+
+test("los textos largos no descuadran la lista ni la ficha", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  const reference = `Casa ${randomUUID()} ${"r".repeat(150)}`;
+  const overflow = () =>
+    page.evaluate(() => {
+      const { scrollWidth, clientWidth, scrollHeight, clientHeight } = document.documentElement;
+      return [scrollWidth - clientWidth, scrollHeight - clientHeight];
+    });
+  await create(page, reference);
+  await page.getByLabel("Notas").fill("r".repeat(500));
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("region", { name: "Notas" })).toBeVisible();
+  expect(await overflow()).toEqual([0, 0]);
+
+  await page.getByRole("link", { name: "Volver a la lista" }).click();
+  await page.getByLabel("Buscar vivienda").fill(reference);
+  await expect(page.getByText("Mostrando 1–1 de 1 vivienda")).toBeVisible();
+  expect(await overflow()).toEqual([0, 0]);
+});

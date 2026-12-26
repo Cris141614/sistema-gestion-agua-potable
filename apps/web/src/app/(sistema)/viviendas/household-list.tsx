@@ -116,7 +116,7 @@ export function HouseholdList() {
                 <thead className="rotulo hidden bg-caja text-suave lg:table-header-group">
                   <tr>
                     {["Vivienda / Titular", "Sector", "Contador", "Estado", "Última lectura"].map((title) => (
-                      <th key={title} scope="col" className="h-8 px-5 font-semibold">
+                      <th key={title} scope="col" className="h-8 px-5 font-semibold whitespace-nowrap">
                         {title}
                       </th>
                     ))}
@@ -134,22 +134,24 @@ export function HouseholdList() {
                           <span className="wrap-anywhere">
                             <Link
                               href={`/viviendas/${number}`}
-                              className="block text-base font-bold after:absolute after:inset-0"
+                              className="line-clamp-1 text-base font-bold after:absolute after:inset-0"
                             >
                               {reference ?? holderName}
                             </Link>
-                            {reference && <span className="block text-xs leading-5 text-suave">{holderName}</span>}
+                            {reference && <span className="line-clamp-1 text-xs leading-5 text-suave">{holderName}</span>}
                           </span>
                         </span>
                       </td>
-                      <td className="hidden px-5 lg:table-cell">{sector ?? "Sin sector"}</td>
-                      <td className={`hidden px-5 wrap-anywhere lg:table-cell ${meter?.serial ? "" : "text-suave"}`}>
-                        {meter ? meterName(meter) : "Sin contador"}
+                      <td className="hidden px-5 lg:table-cell">
+                        <span className="line-clamp-2 wrap-anywhere">{sector ?? "Sin sector"}</span>
+                      </td>
+                      <td className={`hidden px-5 lg:table-cell ${meter?.serial ? "" : "text-suave"}`}>
+                        <span className="line-clamp-2 wrap-anywhere">{meter ? meterName(meter) : "Sin contador"}</span>
                       </td>
                       <td className="px-3 lg:px-4.5">
                         <StatusBadge isActive={isActive} />
                       </td>
-                      <td className="hidden px-5 text-suave lg:table-cell">Sin lecturas</td>
+                      <td className="hidden px-5 whitespace-nowrap text-suave lg:table-cell">Sin lecturas</td>
                       <td aria-hidden className="w-10 pr-4 text-lg font-semibold text-titulo lg:w-20">
                         ›
                       </td>
@@ -184,7 +186,7 @@ interface FilterProps {
 
 function Filter({ label, value, onChange, children }: FilterProps) {
   return (
-    <span className="relative max-w-full text-sm font-semibold text-titulo">
+    <span className="relative max-w-full text-sm font-semibold text-titulo lg:max-w-60">
       <select
         aria-label={label}
         value={value}
