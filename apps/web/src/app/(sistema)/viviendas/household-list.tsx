@@ -134,19 +134,19 @@ export function HouseholdList() {
                           <span className="wrap-anywhere">
                             <Link
                               href={`/viviendas/${number}`}
-                              className="line-clamp-1 text-base font-bold after:absolute after:inset-0"
+                              className="line-clamp-1 pr-1 text-base font-bold after:absolute after:inset-0"
                             >
                               {reference ?? holderName}
                             </Link>
-                            {reference && <span className="line-clamp-1 text-xs leading-5 text-suave">{holderName}</span>}
+                            {reference && <span className="line-clamp-1 pr-1 text-xs leading-5 text-suave">{holderName}</span>}
                           </span>
                         </span>
                       </td>
                       <td className="hidden px-5 lg:table-cell">
-                        <span className="line-clamp-2 wrap-anywhere">{sector ?? "Sin sector"}</span>
+                        <span className="line-clamp-2 pr-1 wrap-anywhere">{sector ?? "Sin sector"}</span>
                       </td>
                       <td className={`hidden px-5 lg:table-cell ${meter?.serial ? "" : "text-suave"}`}>
-                        <span className="line-clamp-2 wrap-anywhere">{meter ? meterName(meter) : "Sin contador"}</span>
+                        <span className="line-clamp-2 pr-1 wrap-anywhere">{meter ? meterName(meter) : "Sin contador"}</span>
                       </td>
                       <td className="px-3 lg:px-4.5">
                         <StatusBadge isActive={isActive} />

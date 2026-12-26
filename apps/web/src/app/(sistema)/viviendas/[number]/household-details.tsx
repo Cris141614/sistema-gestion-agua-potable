@@ -60,7 +60,7 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
                   href={`/viviendas/${number}/contador${data.meters.length ? "" : "/nuevo"}`}
                   className="boton-hoja"
                 >
-                  <span className="max-w-60 truncate">
+                  <span className="max-w-60 truncate pr-1">
                     {data.meters[0] ? `Contador ${data.meters[0].serial ?? "sin serie"}` : "Registrar contador"}
                   </span>
                 </Link>
