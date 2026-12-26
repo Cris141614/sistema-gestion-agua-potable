@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.15 — contadores de las viviendas |
+| Versión | 1.16 — historial de cambios con filtros |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -90,6 +90,8 @@ Las operaciones conservan autoría e historial. Si se pierde o roban el teléfon
 - Solo el responsable es obligatorio; la interfaz lo llama titular, como el prototipo. El nombre o referencia de la casa, el sector, el teléfono y las notas son opcionales.
 - **Confirmado:** cada vivienda puede llevar su sector, escrito por el encargado, para filtrar la lista.
 - Cada cambio queda en el historial con autor, fecha y valores anterior y nuevo.
+- **Confirmado:** el historial se ve de todas las viviendas o de una sola, con lo más reciente arriba. Se filtra por fechas, tipo de cambio y persona; el de todas las viviendas también se busca por vivienda, titular o contador, y el backend lo entrega por páginas.
+- Las notas de la vivienda llevan 250 letras como máximo, que es lo que cabe en la pegatina; una más larga guardada antes de este límite se conserva y solo se acorta si se edita. Al guardar, el campo queda vacío; una nota nueva reemplaza a la anterior, que se puede editar o quitar y queda en el historial.
 - Desactivar una vivienda no registra un corte de servicio.
 - Asignar uno o más contadores a lo largo del tiempo. Una vivienda tiene un solo contador en uso; al cambiarlo, el anterior queda en el historial.
 - **Confirmado:** la serie del contador es opcional. Si se escribe, el sistema rechaza una que ya use otro contador en uso y dice en qué vivienda está.
@@ -967,3 +969,4 @@ Antes de empezar a programar:
 | 1.13 | Estilo de libreta aprobado y tema claro u oscuro. |
 | 1.14 | Recargar la página o repetir un guardado no duplica registros. |
 | 1.15 | Contadores de cada vivienda, con serie opcional e historial de cambios. |
+| 1.16 | Historial de todas las viviendas y de cada una, con filtros y por páginas; notas de la vivienda de 250 letras como máximo. |

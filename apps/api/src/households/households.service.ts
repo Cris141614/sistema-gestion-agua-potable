@@ -1,8 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { and, desc, eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { Database } from "../db/database.js";
 import { changesBetween } from "../db/changes.js";
-import { auditLog, households, meters, profiles } from "../db/schema.js";
+import { auditLog, households, meters } from "../db/schema.js";
 import type { CreateHousehold, UpdateHousehold } from "./households.schemas.js";
 
 @Injectable()
@@ -17,43 +17,15 @@ export class HouseholdsService {
       .orderBy(households.number);
   }
 
-  find(number: number) {
-    // Una sola foto de la base evita mezclar datos viejos con un historial mas nuevo
-    return this.database.orm.transaction(
-      async (tx) => {
-        const [household] = await tx.select().from(households).where(eq(households.number, number));
-        if (!household) throw new NotFoundException();
-
-        const installed = await tx
-          .select()
-          .from(meters)
-          .where(eq(meters.householdId, household.id))
-          .orderBy(desc(meters.isActive), desc(meters.createdAt));
-        const ids = installed.map(({ id }) => id);
-        const history = await tx
-          .select({
-            id: auditLog.id,
-            action: auditLog.action,
-            entity: auditLog.entity,
-            serial: meters.serial,
-            changes: auditLog.changes,
-            createdAt: auditLog.createdAt,
-            actor: profiles.displayName,
-          })
-          .from(auditLog)
-          .innerJoin(profiles, eq(profiles.id, auditLog.actorId))
-          .leftJoin(meters, eq(meters.id, auditLog.entityId))
-          .where(
-            or(
-              and(eq(auditLog.entity, "household"), eq(auditLog.entityId, household.id)),
-              and(eq(auditLog.entity, "meter"), inArray(auditLog.entityId, ids)),
-            ),
-          )
-          .orderBy(desc(auditLog.id));
-        return { ...household, meters: installed, history };
-      },
-      { isolationLevel: "repeatable read", accessMode: "read only" },
-    );
+  async find(number: number) {
+    const [household] = await this.database.orm.select().from(households).where(eq(households.number, number));
+    if (!household) throw new NotFoundException();
+    const installed = await this.database.orm
+      .select()
+      .from(meters)
+      .where(eq(meters.householdId, household.id))
+      .orderBy(desc(meters.isActive), desc(meters.createdAt));
+    return { ...household, meters: installed };
   }
 
   create(actorId: string, input: CreateHousehold) {

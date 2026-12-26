@@ -6,6 +6,7 @@ import { type ReactNode, useId, ViewTransition } from "react";
 import { ApiError, api, signOut } from "@/lib/api";
 import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
+import { initials } from "./initials";
 import { Sidebar } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -20,14 +21,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // Un corte de Internet no debe borrar lo que el encargado esta escribiendo
   if (data && status !== 401 && status !== 403) {
-    const initials = data.displayName
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0]?.toUpperCase())
-      .join("");
     return (
       <div className="min-h-dvh lg:flex lg:gap-3 lg:p-3">
-        <Sidebar name={data.displayName} initials={initials} menuId={menuId} />
+        <Sidebar name={data.displayName} initials={initials(data.displayName)} menuId={menuId} />
         <header className="flex items-center gap-2.5 bg-campo px-5 py-3 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image agrega estilos que la CSP bloquea */}
           <img src="/icon.png" alt="" width={36} height={36} />

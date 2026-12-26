@@ -19,6 +19,13 @@ async function api(method: string, path: string, body?: unknown, token: string |
   });
 }
 
+async function historyOf(number: number) {
+  const response = await fetch(`${await app.getUrl()}/history?household=${number}`, {
+    headers: { Authorization: `Bearer ${encargado.token}` },
+  });
+  return (await response.json()).entries;
+}
+
 async function create(body: object = { holderName }) {
   const response = await api("POST", "", { id: randomUUID(), ...body });
   expect(response.status).toBe(201);
@@ -56,7 +63,7 @@ test("repetir el mismo guardado deja una sola vivienda", async () => {
   const body = { id: randomUUID(), holderName, reference: "Casa azul", phone: "" };
   const [first, ...others] = await Promise.all([create(body), create(body), create(body)]);
   expect(others).toEqual([first, first]);
-  const { history } = await (await api("GET", `/${first.number}`)).json();
+  const history = await historyOf(first.number);
   expect(history).toHaveLength(1);
 
   const different = await api("POST", "", { ...body, holderName: "Familia Solis" });
@@ -85,7 +92,7 @@ test("al cambiar el responsable conserva el numero y lo anota en el historial", 
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ id, number, holderName: "Familia Solis" });
 
-  const { history } = await (await api("GET", `/${number}`)).json();
+  const history = await historyOf(number);
   expect(history).toMatchObject([
     {
       action: "update",
@@ -102,7 +109,7 @@ test("al cambiar el responsable conserva el numero y lo anota en el historial", 
 test("guardar sin cambios no agrega nada al historial", async () => {
   const { number } = await create();
   expect((await api("PATCH", `/${number}`, { holderName })).status).toBe(200);
-  const { history } = await (await api("GET", `/${number}`)).json();
+  const history = await historyOf(number);
   expect(history).toHaveLength(1);
 });
 
@@ -123,6 +130,7 @@ test.each([
   ["telefono con letras", { holderName, phone: "5555abcd" }],
   ["telefono incompleto", { holderName, phone: "5555" }],
   ["referencia muy larga", { holderName, reference: "a".repeat(201) }],
+  ["nota que no cabe en la pegatina", { holderName, notes: "a".repeat(251) }],
   ["numero elegido a mano", { holderName, number: 7 }],
   ["id que no es un UUID", { holderName, id: "1" }],
   ["sin id", { holderName, id: undefined }],

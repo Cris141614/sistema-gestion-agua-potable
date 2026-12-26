@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
-import { admin, check, cleanUp, createUser, login, welcome } from "./helpers";
+import { admin, check, cleanUp, createUser, login, openHistory, welcome } from "./helpers";
 
 let userId: string;
 let reference: string;
@@ -59,6 +59,7 @@ test("el encargado registra, corrige y cambia el contador de una vivienda", asyn
   await expect(page.getByText("Del 10 de enero de 2025 al 5 de marzo de 2026")).toBeVisible();
 
   await page.getByRole("link", { name: "Volver a la vivienda" }).click();
+  await openHistory(page);
   await expect(page.getByText(`Contador ${first} retirado`)).toBeVisible();
   await expect(page.getByText(`Contador ${second} registrado`)).toBeVisible();
   await page.getByRole("link", { name: "Volver a la lista" }).click();
@@ -123,7 +124,9 @@ test("recargar no cambia el contador que se iba a reemplazar", async ({ page }) 
 });
 
 test("una nota con forma de fecha se muestra tal cual en el historial", async ({ page }) => {
-  await page.getByLabel("Notas").fill("2026-99-99");
+  await page.getByLabel("Nota nueva").fill("2026-99-99");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+  await openHistory(page);
   await expect(page.getByText("Notas: antes vacío, ahora 2026-99-99")).toBeVisible();
 });

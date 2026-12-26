@@ -9,7 +9,7 @@ import { PageHeader } from "../../page-header";
 import { HouseholdForm } from "../household-form";
 import { LoadState } from "../load-state";
 import { StatusBadge } from "../status-badge";
-import { History } from "./history";
+import { Tabs } from "../tabs";
 import { useHousehold } from "./use-household";
 
 export function HouseholdDetails({ number, isNew }: { number: string; isNew: boolean }) {
@@ -17,7 +17,8 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
   const queryClient = useQueryClient();
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
+  const [noteToEdit, setNoteToEdit] = useState<{ text: string }>();
   const { data, error, isFetching, refetch, missing } = useHousehold(number);
 
   // Al recargar la pagina, el aviso de vivienda guardada ya no se repite
@@ -25,13 +26,14 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
     if (isNew) window.history.replaceState(null, "", window.location.pathname);
   }, [isNew]);
 
-  async function update(changes: HouseholdValues | { isActive: boolean }, done: string) {
+  async function update(changes: Partial<HouseholdValues> | { isActive: boolean }, done: string) {
     setMessage("");
-    setFailed(false);
+    setFailed("");
     const saved = await api<Household>(path, "PATCH", changes);
     queryClient.setQueryData<HouseholdDetail>(["households", number], (old) => old && { ...old, ...saved });
     setMessage(done);
-    await queryClient.invalidateQueries({ queryKey: ["households"] });
+    // Vuelve a pedir todo, porque el cambio tambien aparece en el historial
+    await queryClient.invalidateQueries();
   }
 
   async function toggle(isActive: boolean) {
@@ -39,7 +41,15 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
     try {
       await update({ isActive }, isActive ? "La vivienda está activa." : "La vivienda está inactiva.");
     } catch {
-      setFailed(true);
+      setFailed("No se pudo cambiar el estado. Revisa tu Internet y prueba de nuevo.");
+    }
+  }
+
+  async function removeNote() {
+    try {
+      await update({ notes: "" }, "Nota quitada. Queda en el historial.");
+    } catch {
+      setFailed("No se pudo quitar la nota. Revisa tu Internet y prueba de nuevo.");
     }
   }
 
@@ -76,21 +86,28 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
         }
       />
       <div className="renglones flex flex-1 flex-col pb-8">
-        <div className="en-renglon min-h-8 font-semibold">
-          {isNew && data && !message && !failed && (
-            <p className="text-exito">
-              Vivienda guardada con el número {formatNumber(data.number)}.{" "}
-              <Link href="/viviendas/nueva" className="underline">
-                Registrar otra
-              </Link>
-            </p>
+        <div className="flex flex-col justify-between lg:h-8 lg:flex-row lg:gap-6">
+          {data && (
+            <div className="order-last lg:order-none">
+              <Tabs label="Vivienda" tabs={[{ label: "Datos" }, { label: "Historial", href: `/viviendas/${number}/historial` }]} />
+            </div>
           )}
-          <p role="status" className="text-exito">
-            {message}
-          </p>
-          <p role="alert" className="text-error">
-            {failed && "No se pudo cambiar el estado. Revisa tu Internet y prueba de nuevo."}
-          </p>
+          <div className="en-renglon min-h-8 font-semibold">
+            {isNew && data && !message && !failed && (
+              <p className="text-exito">
+                Vivienda guardada con el número {formatNumber(data.number)}.{" "}
+                <Link href="/viviendas/nueva" className="underline">
+                  Registrar otra
+                </Link>
+              </p>
+            )}
+            <p role="status" className="text-exito">
+              {message}
+            </p>
+            <p role="alert" className="text-error">
+              {failed}
+            </p>
+          </div>
         </div>
         {missing ? (
           <p role="alert" className="en-renglon">
@@ -100,30 +117,28 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
           <LoadState failed={!isFetching} retry={refetch} />
         ) : (
           <div className="grid flex-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div>
+            <div className="*:rounded-tl-none">
               <HouseholdForm
                 household={data}
+                noteToEdit={noteToEdit}
                 failedMessage={() => "No se pudo guardar. Revisa tu Internet y prueba de nuevo."}
-                save={(values) => update(values, "Cambios guardados.")}
+                save={(values) => update({ ...values, notes: values.notes || undefined }, "Cambios guardados.")}
               />
             </div>
             <div className="flex flex-col gap-6">
-              {data.notes && (
-                <div className="pegatina">
-                  <h2 id="notas" className="text-xl leading-8 font-bold">Notas</h2>
-                  {/* Una nota larga se desplaza dentro de la pegatina y no empuja el historial */}
-                  <p
-                    role="region"
-                    tabIndex={0}
-                    aria-labelledby="notas"
-                    className="leading-7 wrap-anywhere lg:max-h-28 lg:overflow-y-auto"
-                  >
-                    {data.notes}
-                  </p>
-                </div>
-              )}
+              <div className="pegatina flex flex-col lg:min-h-80">
+                <h2 className="text-xl leading-8 font-bold">Notas</h2>
+                <p className="leading-7 wrap-anywhere">
+                  {data.notes ?? "Sin notas. Lo que escribas en el campo Nota nueva se verá aquí."}
+                </p>
+                {data.notes && (
+                  <div className="mt-auto flex gap-5 pt-1 font-semibold underline *:min-h-8 *:cursor-pointer">
+                    <button onClick={() => setNoteToEdit({ text: data.notes! })}>Editar nota</button>
+                    <button onClick={removeNote}>Quitar nota</button>
+                  </div>
+                )}
+              </div>
               {error && <LoadState failed retry={refetch} />}
-              <History entries={data.history} />
             </div>
             <dialog
               ref={dialog}

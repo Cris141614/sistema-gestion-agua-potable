@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Field } from "@/app/field";
 import { type Household, householdSchema, type HouseholdValues } from "@/lib/households";
@@ -11,17 +11,18 @@ import { useSectors } from "./use-sectors";
 interface HouseholdFormProps {
   household?: Household;
   draft?: HouseholdValues;
+  noteToEdit?: { text: string };
   onDraft?: (values: HouseholdValues) => void;
   failedMessage: (error: unknown) => ReactNode;
   save: (values: HouseholdValues) => Promise<unknown>;
 }
 
-export function HouseholdForm({ household, draft, onDraft, failedMessage, save }: HouseholdFormProps) {
+export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMessage, save }: HouseholdFormProps) {
   const sectorsId = useId();
   const sectors = useSectors();
   const [message, setMessage] = useState<ReactNode>("");
   const initial = household ?? draft;
-  const { register, handleSubmit, getValues, formState } = useForm({
+  const { register, handleSubmit, getValues, setValue, setFocus, formState } = useForm({
     resolver: zodResolver(householdSchema),
     mode: "onTouched",
     values: {
@@ -29,15 +30,23 @@ export function HouseholdForm({ household, draft, onDraft, failedMessage, save }
       reference: initial?.reference ?? "",
       sector: initial?.sector ?? "",
       phone: initial?.phone ?? "",
-      notes: initial?.notes ?? "",
+      // La nota guardada esta en la pegatina; aqui solo se escribe una nueva
+      notes: draft?.notes ?? "",
     },
   });
   const { errors, isSubmitting } = formState;
+
+  useEffect(() => {
+    if (!noteToEdit) return;
+    setValue("notes", noteToEdit.text);
+    setFocus("notes");
+  }, [noteToEdit, setValue, setFocus]);
 
   const submit = handleSubmit(async (values) => {
     setMessage("");
     try {
       await save(values);
+      if (household) setValue("notes", "");
     } catch (error) {
       setMessage(failedMessage(error));
     }
@@ -52,49 +61,52 @@ export function HouseholdForm({ household, draft, onDraft, failedMessage, save }
       onChange={() => onDraft?.(getValues())}
       className="tarjeta grid content-start gap-4 p-4 lg:grid-cols-2 lg:gap-x-6"
     >
-      <Field
-        label="Titular"
-        hint="Ejemplo: Ana López. Solo letras, sin números."
-        autoComplete="off"
-        error={errors.holderName?.message}
-        {...register("holderName")}
-      />
-      <Field
-        label="Teléfono (opcional)"
-        hint="8 números, sin espacios ni guiones"
-        type="tel"
-        inputMode="numeric"
-        autoComplete="off"
-        error={errors.phone?.message}
-        {...register("phone")}
-      />
-      <Field
-        label="Nombre o referencia (opcional)"
-        hint="Ejemplo: Casa del Olivo, o casa azul"
-        autoComplete="off"
-        error={errors.reference?.message}
-        {...register("reference")}
-      />
-      <Field
-        label="Sector (opcional)"
-        hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
-        autoComplete="off"
-        list={sectorsId}
-        error={errors.sector?.message}
-        {...register("sector")}
-      />
-      <datalist id={sectorsId}>
-        {sectors.map((sector) => (
-          <option key={sector} value={sector} />
-        ))}
-      </datalist>
-      <Field
-        label="Notas (opcional)"
-        hint="Algo para recordar. Máximo 500 letras."
-        autoComplete="off"
-        error={errors.notes?.message}
-        {...register("notes")}
-      />
+      {/* Los campos se bloquean al guardar para no perder lo que se escriba mientras tanto */}
+      <fieldset disabled={isSubmitting} className="contents">
+        <Field
+          label="Titular"
+          hint="Ejemplo: Ana López. Solo letras, sin números."
+          autoComplete="off"
+          error={errors.holderName?.message}
+          {...register("holderName")}
+        />
+        <Field
+          label="Teléfono (opcional)"
+          hint="8 números, sin espacios ni guiones"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          error={errors.phone?.message}
+          {...register("phone")}
+        />
+        <Field
+          label="Nombre o referencia (opcional)"
+          hint="Ejemplo: Casa del Olivo, o casa azul"
+          autoComplete="off"
+          error={errors.reference?.message}
+          {...register("reference")}
+        />
+        <Field
+          label="Sector (opcional)"
+          hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
+          autoComplete="off"
+          list={sectorsId}
+          error={errors.sector?.message}
+          {...register("sector")}
+        />
+        <datalist id={sectorsId}>
+          {sectors.map((sector) => (
+            <option key={sector} value={sector} />
+          ))}
+        </datalist>
+        <Field
+          label={household ? "Nota nueva (opcional)" : "Notas (opcional)"}
+          hint={`${household?.notes ? "Reemplaza la nota pegada" : "Algo para recordar"}. Máximo 250 letras.`}
+          autoComplete="off"
+          error={errors.notes?.message}
+          {...register("notes")}
+        />
+      </fieldset>
       <div className="flex flex-wrap content-start gap-3 lg:pt-7">
         <button disabled={isSubmitting} className="boton-hoja boton-principal">
           {isSubmitting ? "Guardando..." : household ? "Guardar cambios" : "Guardar vivienda"}

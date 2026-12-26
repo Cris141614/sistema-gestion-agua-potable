@@ -18,15 +18,6 @@ export interface HouseholdRow extends Household {
 export interface HouseholdDetail extends Household {
   // El primero es el contador en uso; los demas son los anteriores, del mas nuevo al mas viejo
   meters: Meter[];
-  history: {
-    id: number;
-    action: "create" | "update";
-    entity: "household" | "meter";
-    serial: string | null;
-    actor: string;
-    createdAt: string;
-    changes: Partial<Record<keyof Household | keyof Meter, { from: string | boolean | null; to: string | boolean | null }>>;
-  }[];
 }
 
 // Las mismas reglas de apps/api/src/households/households.schemas.ts, con mensajes para el encargado
@@ -50,7 +41,7 @@ export const householdSchema = z.object({
     .regex(/^(\d{8})?$/, "El teléfono debe tener 8 números."),
   reference: z.string().trim().max(200, "La referencia es muy larga. Usa 200 letras como máximo."),
   sector: z.string().trim().max(60, "El sector es muy largo. Usa 60 letras como máximo."),
-  notes: z.string().trim().max(500, "Las notas son muy largas. Usa 500 letras como máximo."),
+  notes: z.string().trim().max(250, "Las notas son muy largas. Usa 250 letras como máximo."),
 });
 
 export type HouseholdValues = z.infer<typeof householdSchema>;
