@@ -50,45 +50,60 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
         title={data ? `Vivienda ${formatNumber(data.number)}` : "Vivienda"}
         subtitle={data?.reference ?? data?.holderName ?? ""}
         action={
-          <Link href="/viviendas" className="boton-hoja">
-            ← Volver a la lista
-          </Link>
-        }
-      />
-      {isNew && data && !message && (
-        <p className="mt-4 font-medium text-exito">
-          Vivienda guardada con el número {formatNumber(data.number)}.{" "}
-          <Link href="/viviendas/nueva" className="underline">
-            Registrar otra
-          </Link>
-        </p>
-      )}
-      <p role="status" className="mt-4 font-medium text-exito empty:hidden">
-        {message}
-      </p>
-      <div className="mt-6">
-        {missing ? (
-          <p role="alert">Esa vivienda no existe.</p>
-        ) : !data ? (
-          <LoadState failed={!isFetching} retry={refetch} />
-        ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,704fr)_minmax(0,376fr)]">
-            <HouseholdForm
-              household={data}
-              failedMessage="No se pudo guardar. Revisa tu Internet y prueba de nuevo."
-              save={(values) => update(values, "Cambios guardados.")}
-            />
-            <div className="flex flex-col gap-6">
-              <div className="tarjeta flex flex-col items-start gap-4 p-5 lg:p-7">
-                <h2 className="font-title text-[22px] font-semibold text-titulo">Estado de la vivienda</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            {data && (
+              <>
                 <StatusBadge isActive={data.isActive} />
                 <button onClick={() => dialog.current?.showModal()} className="boton-hoja">
                   {action} vivienda
                 </button>
-                <p role="alert" className="text-error empty:hidden">
-                  {failed && "No se pudo cambiar el estado. Revisa tu Internet y prueba de nuevo."}
-                </p>
-              </div>
+              </>
+            )}
+            <Link href="/viviendas" transitionTypes={["volver"]} className="boton-hoja">
+              ← Volver a la lista
+            </Link>
+          </div>
+        }
+      />
+      <div className="renglones flex flex-1 flex-col pb-8">
+        <div className="en-renglon min-h-8 font-semibold">
+          {isNew && data && !message && !failed && (
+            <p className="text-exito">
+              Vivienda guardada con el número {formatNumber(data.number)}.{" "}
+              <Link href="/viviendas/nueva" className="underline">
+                Registrar otra
+              </Link>
+            </p>
+          )}
+          <p role="status" className="text-exito">
+            {message}
+          </p>
+          <p role="alert" className="text-error">
+            {failed && "No se pudo cambiar el estado. Revisa tu Internet y prueba de nuevo."}
+          </p>
+        </div>
+        {missing ? (
+          <p role="alert" className="en-renglon">
+            Esa vivienda no existe.
+          </p>
+        ) : !data ? (
+          <LoadState failed={!isFetching} retry={refetch} />
+        ) : (
+          <div className="grid flex-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div>
+              <HouseholdForm
+                household={data}
+                failedMessage="No se pudo guardar. Revisa tu Internet y prueba de nuevo."
+                save={(values) => update(values, "Cambios guardados.")}
+              />
+            </div>
+            <div className="flex flex-col gap-6">
+              {data.notes && (
+                <div className="pegatina">
+                  <h2 className="text-xl leading-8 font-bold">Notas</h2>
+                  <p className="leading-7 wrap-anywhere">{data.notes}</p>
+                </div>
+              )}
               {error && <LoadState failed retry={refetch} />}
               <History entries={data.history} />
             </div>
@@ -97,7 +112,7 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
               aria-labelledby="confirmar"
               className="m-auto max-w-md rounded-2xl bg-campo p-6 text-tinta backdrop:bg-black/60"
             >
-              <h2 id="confirmar" className="font-title text-[22px] font-semibold text-titulo">
+              <h2 id="confirmar" className="titulo-hoja">
                 ¿{action} la vivienda {formatNumber(data.number)}?
               </h2>
               <p className="mt-2 text-sm">

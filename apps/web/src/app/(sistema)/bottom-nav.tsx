@@ -16,13 +16,14 @@ export function BottomNav({ menuId }: { menuId: string }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-10 flex gap-1 border-t border-linea bg-campo px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
+      className="menu-inferior fixed inset-x-0 bottom-0 z-10 flex gap-1 border-t border-linea bg-campo px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden"
     >
       {items.map(({ icon, label, href }) =>
         href ? (
           <Link
             key={label}
             href={href}
+            transitionTypes={href === "/" ? ["volver"] : undefined}
             aria-current={pathname === href ? "page" : undefined}
             className={`${layout} aria-[current=page]:bg-bien aria-[current=page]:font-semibold aria-[current=page]:text-titulo`}
           >

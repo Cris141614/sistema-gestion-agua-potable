@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.12 — padrón de viviendas |
+| Versión | 1.13 — estilo de libreta y tema |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -310,6 +310,8 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 - Errores explicados con acción siguiente; no usar solo colores para expresar estados.
 - Contraste, foco, navegación por teclado y objetivos táctiles adecuados.
 - Confirmar antes de emitir, revertir, cerrar período o efectuar una acción irreversible.
+- **Confirmado:** la interfaz parece una libreta de papel: la misma letra cursiva en toda la aplicación, textos sobre los renglones de una hoja crema, anotaciones como pegatinas con cinta y una hoja que gira de lado al cambiar de página. En computadora, las pantallas caben sin desplazarse siempre que se pueda. Sin animación si el dispositivo pide menos movimiento.
+- **Confirmado:** un botón cambia entre tema claro y oscuro. La elección se conserva en ese dispositivo; sin elección, se usa el tema del dispositivo.
 
 ### Inventario de pantallas y prototipos Figma
 

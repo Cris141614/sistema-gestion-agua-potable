@@ -22,16 +22,18 @@ export function NewHousehold() {
         title="Nueva vivienda"
         subtitle="El sistema le pone el número al guardarla."
         action={
-          <Link href="/viviendas" className="boton-hoja">
+          <Link href="/viviendas" transitionTypes={["volver"]} className="boton-hoja">
             ← Volver a la lista
           </Link>
         }
       />
-      <div className="mt-6 max-w-176">
-      <HouseholdForm
-        failedMessage="No se pudo confirmar. Antes de guardar otra vez, revisa la lista por si la vivienda ya quedó registrada."
-        save={save}
-      />
+      <div className="renglones flex-1 pt-8 pb-8">
+        <div className="max-w-240">
+          <HouseholdForm
+            failedMessage="No se pudo confirmar. Antes de guardar otra vez, revisa la lista por si la vivienda ya quedó registrada."
+            save={save}
+          />
+        </div>
       </div>
     </>
   );

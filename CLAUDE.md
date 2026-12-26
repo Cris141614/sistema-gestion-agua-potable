@@ -12,7 +12,9 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - Organización: **COCODE de Panalvia** (Consejo Comunitario de Desarrollo) · Panalvia, Agua Blanca, Jutiapa.
 - Prototipo: [Figma · Agua Panalvia — Prototipo de gestión](https://www.figma.com/design/EyVxdssuZI0e6BRxBmqJgb). Escritorio con barra lateral fija y hojas tipo libreta, móvil para trabajo de campo, tema claro y oscuro.
 - Cada pantalla debe quedar igual al prototipo, en claro y oscuro. Si una pantalla no existe en Figma, sigue el mismo estilo; si un dato contradice `SPEC.md`, se copia el diseño con el dato correcto. Las secciones que aún no existen aparecen en el menú como "Pronto".
-- Tipografía: Roboto Condensed para marca y títulos; Inter para texto y números.
+- Mejoras sobre el prototipo, aprobadas por Cristofer: letra cursiva en toda la aplicación, hoja crema con rayas, notas como pegatinas de papel con cinta (utilidad `pegatina`), hoja que gira de lado al cambiar de página y botón de tema claro u oscuro. Los enlaces para volver llevan `transitionTypes={["volver"]}`.
+- Tipografía: Caveat en toda la aplicación, con los tamaños `--text-*` de `globals.css`. No uses otra letra.
+- Renglones cada 32 px: el contenido va dentro de `renglones`, los textos sueltos usan `en-renglon` y las filas miden múltiplos de 32. En computadora, cada pantalla cabe sin desplazarse desde 1366 x 650.
 - Paleta del logo: Azul Panalvia `#044C6D`, Río `#065F78`, Turquesa `#2EB9C2`, Valle `#41847D`, Verde claro `#A2CBA8`, Sol `#F9B42C`, Crema `#FCF9EF`. Los colores de interfaz salen de las variables `claro/*` y `oscuro/*` del archivo de Figma.
 
 ## Fuentes de verdad
