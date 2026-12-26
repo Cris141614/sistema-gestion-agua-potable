@@ -177,6 +177,11 @@ test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page })
   await page.setViewportSize({ width: 844, height: 390 });
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("link", { name: "Viviendas", exact: true }).click();
+  await page.evaluate(() => {
+    Storage.prototype.clear = () => {
+      throw new Error("almacenamiento bloqueado");
+    };
+  });
   await page.getByRole("button", { name: "Más" }).click();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");

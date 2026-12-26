@@ -13,7 +13,11 @@ export class ApiError extends Error {
 
 export async function signOut(path = "/iniciar-sesion") {
   // Borra los datos a medio escribir para que no los vea la siguiente persona
-  sessionStorage.clear();
+  try {
+    sessionStorage.clear();
+  } catch {
+    // Un fallo del almacenamiento no debe impedir la salida
+  }
   // La sesion local se borra primero; el aviso a Supabase no puede detener la salida mas de 3 segundos
   await Promise.race([
     createClient().auth.signOut({ scope: "local" }),
