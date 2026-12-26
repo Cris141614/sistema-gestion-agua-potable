@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.16 — historial de cambios con filtros |
+| Versión | 1.17 — calendario, tipo de letra y límites en los campos |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -160,7 +160,7 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 
 ### Períodos, lecturas y excepciones
 
-- El encargado lee y cobra el día 30, el 31 o el 1. Siempre corresponde al agua del mes que termina. Ejemplo: el 30 o 31 de diciembre, o el 1 de enero, se cobra diciembre. El período cierra el día 3 y no se reabre.
+- El encargado lee y cobra el día 30, el 31 o el 1. Siempre corresponde al agua del mes que termina. Ejemplo: el 30 o 31 de diciembre, o el 1 de enero, se cobra diciembre. En febrero son sus dos últimos días o el 1 de marzo. El período cierra el día 3 y no se reabre.
 - Si no se puede leer un contador, la lectura queda pendiente. En la siguiente lectura se cobran todos los meses pendientes, sean dos o más, y los metros se reparten por igual entre ellos; cada mes se cobra con su tarifa. Ejemplos: 8 m³ en dos meses son 4 y 4, Q50 cada mes, Q100 en total; 9 m³ en tres meses son 3, 3 y 3, Q150 en total. Un mes en que no se pudo leer no genera multa.
 - Si los metros no se reparten exacto, los sobrantes van a los meses más recientes, uno por mes. Ejemplo: 11 m³ en enero y febrero son 5 y 6, Q50 y Q53.50, Q103.50 en total.
 - Si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
@@ -307,6 +307,9 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 - Una acción principal visible por pantalla; controles grandes y formularios breves.
 - En todo formulario, cada campo muestra un ejemplo o sus reglas, y el error aparece debajo del campo y dice qué corregir. Todo campo de contraseña tiene un botón para mostrarla u ocultarla.
 - Cada campo acepta solo el tipo de dato que espera: un nombre no admite números ni una lectura admite letras. El formulario avisa del error y el backend rechaza el dato aunque el formulario falle.
+- **Confirmado:** un campo no deja escribir más de su límite ni caracteres que no espera, y avisa si recortó lo pegado. La contraseña no se recorta; si es muy larga, lo dice el error.
+- **Confirmado:** la fecha del encabezado abre un calendario con los días de lectura y cobro (30, 31 y 1; en febrero, sus dos últimos días y el 1 de marzo), el último día para pagar (2) y el cierre (3). Cada día se puede pasar a Google Calendar con un enlace que solo lleva título y fecha; el sistema no se conecta a la cuenta de Google.
+- **Confirmado:** cada persona elige el tipo de letra de toda la aplicación entre Cursiva (predeterminada), Clara, Apuntes, Arial y Times New Roman. La elección se guarda en el equipo.
 - **Confirmado:** recargar la página o repetir un guardado nunca duplica un registro. Cada formulario que crea registros genera un UUID, lo repite en cada intento y conserva lo escrito si la página se recarga; el backend guarda cada UUID una sola vez y, si llega con datos distintos, responde conflicto sin cambiar nada.
 - Lectura numérica legible, teclado numérico y confirmación visual de los dígitos introducidos.
 - Evitar exigir memoria: mostrar nombre, vivienda, serie y lectura previa durante captura.
@@ -910,6 +913,16 @@ Orden recomendado para reducir retrabajo:
 6. Acordar política de privacidad, soporte, capacitación e incidentes con la comunidad.
 7. Elegir el servicio SMTP y el remitente de los correos de acceso. No documentar en el repositorio la dirección del encargado.
 8. Convertir pendientes prioritarios en Issues del board con criterios de aceptación.
+
+### Mejoras pedidas para después
+
+Pedidas por Cristofer el 2026-12-25. Cada una necesita su Issue antes de programarse.
+
+9. Agregar fechas propias al calendario, como el límite para cambiar un contador dañado, con su enlace a Google Calendar.
+10. Entrar con Google o con Apple, solo para cuentas que ya existen en el sistema.
+11. Verificación en dos pasos con una aplicación como Google Authenticator.
+12. Correo de restablecer la contraseña con el diseño de Agua Panalvia, enviado desde un servicio gratuito y oficial que no llegue a spam (punto 7).
+13. Caché con Redis, solo si hay un problema de velocidad medido y con un ADR aprobado.
 ## 22. Glosario
 
 | Término | Significado |
@@ -970,3 +983,4 @@ Antes de empezar a programar:
 | 1.14 | Recargar la página o repetir un guardado no duplica registros. |
 | 1.15 | Contadores de cada vivienda, con serie opcional e historial de cambios. |
 | 1.16 | Historial de todas las viviendas y de cada una, con filtros y por páginas; notas de la vivienda de 250 letras como máximo. |
+| 1.17 | Calendario con los días de lectura, pago y cierre, tipo de letra a elección y campos que no admiten más de su límite. |

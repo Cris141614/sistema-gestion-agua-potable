@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ThemeToggle } from "./theme-toggle";
+import { HeaderTools } from "./header-tools";
 
 interface PageHeaderProps {
   section: string;
@@ -8,22 +8,12 @@ interface PageHeaderProps {
   action?: ReactNode;
 }
 
-const dateFormat = new Intl.DateTimeFormat("es-GT", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "America/Guatemala",
-});
-
 export function PageHeader({ section, title, subtitle, action }: PageHeaderProps) {
   return (
     <header className="pb-4">
       <div className="hidden h-11 items-center justify-between text-suave lg:flex">
         <p className="rotulo">Libreta comunitaria&nbsp; / &nbsp;{section}</p>
-        <div className="flex items-center gap-4">
-          <p className="text-xs">{dateFormat.format(new Date())}</p>
-          <ThemeToggle />
-        </div>
+        <HeaderTools />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:flex-nowrap">
         <div className="min-w-0">
