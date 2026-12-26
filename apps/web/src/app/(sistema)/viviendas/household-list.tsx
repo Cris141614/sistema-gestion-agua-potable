@@ -71,6 +71,7 @@ export function HouseholdList() {
                   aria-label="Buscar vivienda"
                   placeholder="Buscar por vivienda, titular o contador"
                   autoComplete="off"
+                  maxLength={200}
                   value={filters.search}
                   onChange={(event) => change({ search: event.target.value })}
                   className="w-full bg-transparent text-base text-tinta outline-none placeholder:text-suave"

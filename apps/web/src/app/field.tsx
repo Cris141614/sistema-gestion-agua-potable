@@ -1,11 +1,52 @@
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ChangeEvent, type ClipboardEvent, type ComponentProps, type ReactNode, useId, useState } from "react";
 
-type FieldProps = ComponentProps<"input"> & { label: string; hint: ReactNode; error?: string };
+type FieldProps = ComponentProps<"input"> & {
+  label: string;
+  hint: ReactNode;
+  error?: string;
+  // Lo que el campo no admite y el aviso que se muestra al quitarlo
+  reject?: { pattern: RegExp; message: string };
+  // Letras escritas, para mostrar cuantas van
+  count?: number;
+};
 
-export function Field({ label, hint, error, type, ...input }: FieldProps) {
+export function Field({ label, hint, error, type, reject, count, maxLength, onChange, onBlur, ...input }: FieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
+  const [notice, setNotice] = useState("");
   const isPassword = type === "password";
+
+  function change(event: ChangeEvent<HTMLInputElement>) {
+    const { currentTarget: element } = event;
+    const { value, selectionStart } = element;
+    let message = "";
+    // Una tilde a medio escribir aun no es una letra; se revisa al completarla
+    if (reject && !(event.nativeEvent as InputEvent).isComposing) {
+      const allowed = value.replace(reject.pattern, "");
+      const clean = allowed.slice(0, maxLength);
+      if (clean !== value) {
+        element.value = clean;
+        // El cursor se queda donde la persona escribia
+        if (selectionStart !== null) {
+          const position = value.slice(0, selectionStart).replace(reject.pattern, "").length;
+          element.setSelectionRange(position, position);
+        }
+        message = allowed === value ? `El máximo es ${maxLength}. Lo demás no se agregó.` : reject.message;
+      }
+    } else if (!reject && maxLength && count === undefined && value.length >= maxLength) {
+      message = `Llegaste al máximo de ${maxLength} letras.`;
+    }
+    setNotice(message);
+    onChange?.(event);
+  }
+
+  function paste({ currentTarget: element, clipboardData }: ClipboardEvent<HTMLInputElement>) {
+    if (!maxLength || reject) return;
+    const kept = element.value.length - ((element.selectionEnd ?? 0) - (element.selectionStart ?? 0));
+    if (kept + clipboardData.getData("text").length <= maxLength) return;
+    // Espera a que el navegador pegue lo que cabe
+    setTimeout(() => setNotice(`Lo que pegaste se recortó: el máximo es ${maxLength} letras.`));
+  }
 
   return (
     <div>
@@ -17,6 +58,15 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
           {...input}
           id={id}
           type={visible ? "text" : type}
+          // El navegador impide escribir de mas; con reject el corte se hace despues de limpiar
+          maxLength={reject ? undefined : maxLength}
+          onChange={change}
+          onCompositionEnd={(event) => change(event as unknown as ChangeEvent<HTMLInputElement>)}
+          onPaste={paste}
+          onBlur={(event) => {
+            setNotice("");
+            onBlur?.(event);
+          }}
           aria-invalid={Boolean(error)}
           aria-describedby={`${id}-error ${id}-hint`}
           className={`block h-11 w-full rounded-lg border border-raya bg-campo pl-3 text-lg aria-invalid:border-error ${isPassword ? "pr-14" : "pr-3"}`}
@@ -40,7 +90,13 @@ export function Field({ label, hint, error, type, ...input }: FieldProps) {
         {error}
       </p>
       <div id={`${id}-hint`} className="text-sm leading-6 text-pretty text-suave">
-        {hint}
+        <span aria-live="polite">{notice}</span>
+        {!notice && (
+          <>
+            {hint}
+            {count !== undefined && ` ${count} de ${maxLength} letras.`}
+          </>
+        )}
       </div>
     </div>
   );

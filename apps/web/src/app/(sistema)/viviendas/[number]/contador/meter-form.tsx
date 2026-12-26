@@ -3,11 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Field } from "@/app/field";
 import { ApiError } from "@/lib/api";
 import { formatNumber } from "@/lib/households";
-import { type Meter, meterSchema, type MeterValues, today } from "@/lib/meters";
+import { type Meter, meterLimits, meterSchema, type MeterValues, today } from "@/lib/meters";
 
 interface MeterFormProps {
   initial?: Meter | MeterValues;
@@ -20,7 +20,7 @@ interface MeterFormProps {
 
 export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft, save }: MeterFormProps) {
   const [message, setMessage] = useState<ReactNode>("");
-  const { register, handleSubmit, getValues, setError, formState } = useForm({
+  const { register, handleSubmit, getValues, setError, formState, control } = useForm({
     resolver: zodResolver(meterSchema(previous)),
     mode: "onTouched",
     values: {
@@ -31,6 +31,7 @@ export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft,
     },
   });
   const { errors, isSubmitting } = formState;
+  const notes = useWatch({ control, name: "notes" });
 
   const submit = handleSubmit(async (values) => {
     setMessage("");
@@ -73,6 +74,8 @@ export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft,
         hint="Ejemplo: 20458731 o AC-069. Déjalo vacío si no se lee."
         autoComplete="off"
         autoCapitalize="characters"
+        maxLength={meterLimits.serial}
+        reject={{ pattern: /[^A-Za-z0-9 ./-]/g, message: "Solo letras sin tilde, números, espacios, puntos, guiones y barras." }}
         error={errors.serial?.message}
         {...register("serial")}
       />
@@ -80,6 +83,7 @@ export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft,
         label="Marca o modelo (opcional)"
         hint="Como aparece escrito en el contador"
         autoComplete="off"
+        maxLength={meterLimits.model}
         error={errors.model?.message}
         {...register("model")}
       />
@@ -93,8 +97,10 @@ export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft,
       />
       <Field
         label="Notas (opcional)"
-        hint="Ejemplo: está detrás del portón. Máximo 500 letras."
+        hint="Ejemplo: está detrás del portón."
         autoComplete="off"
+        maxLength={meterLimits.notes}
+        count={notes.length}
         error={errors.notes?.message}
         {...register("notes")}
       />
