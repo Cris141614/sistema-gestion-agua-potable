@@ -31,7 +31,8 @@ export function MeterDetails({ number, isNew }: { number: string; isNew: boolean
       (old) => old && { ...old, meters: old.meters.map((item) => (item.id === saved.id ? saved : item)) },
     );
     setMessage("Cambios guardados.");
-    await queryClient.invalidateQueries({ queryKey: ["households"] });
+    // Vuelve a pedir todo, porque el cambio tambien aparece en el historial
+    await queryClient.invalidateQueries();
   }
 
   return (

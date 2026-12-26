@@ -27,6 +27,7 @@ export function History({ household, tabs }: { household?: string; tabs: ReactNo
   const params = useSearchParams();
   const value = (name: Name) => params.get(name) ?? "";
   const filtered = (Object.keys(names) as Name[]).some((name) => name !== "pagina" && value(name));
+  const [searchKey, setSearchKey] = useState(0);
   const [selected, setSelected] = useState<HistoryEntry>();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -49,7 +50,7 @@ export function History({ household, tabs }: { household?: string; tabs: ReactNo
 
   const filters = (
     <div className={`grid grid-cols-2 items-center gap-x-2 *:my-2 lg:flex lg:gap-x-3 ${household ? "px-2 lg:px-4" : ""}`}>
-      {!household && <Search value={value("buscar")} onChange={(buscar) => change({ buscar })} />}
+      {!household && <Search key={searchKey} value={value("buscar")} onChange={(buscar) => change({ buscar })} />}
       <DateFilter label="Desde" value={value("desde")} onChange={(desde) => change({ desde })} />
       <DateFilter label="Hasta" value={value("hasta")} onChange={(hasta) => change({ hasta })} />
       <Filter label="Tipo de cambio" value={value("tipo")} onChange={(tipo) => change({ tipo })}>
@@ -79,7 +80,11 @@ export function History({ household, tabs }: { household?: string; tabs: ReactNo
         <p className="en-renglon flex min-h-8 gap-x-6 text-suave">
           {filtered && (
             <button
-              onClick={() => change({ buscar: "", desde: "", hasta: "", tipo: "", quien: "" })}
+              onClick={() => {
+                change({ buscar: "", desde: "", hasta: "", tipo: "", quien: "" });
+                // Un buscador nuevo descarta lo escrito que aun no se aplicaba
+                setSearchKey(searchKey + 1);
+              }}
               className="cursor-pointer font-semibold text-titulo underline"
             >
               Quitar filtros

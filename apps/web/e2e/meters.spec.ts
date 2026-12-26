@@ -126,6 +126,7 @@ test("recargar no cambia el contador que se iba a reemplazar", async ({ page }) 
 test("una nota con forma de fecha se muestra tal cual en el historial", async ({ page }) => {
   await page.getByLabel("Nota nueva").fill("2026-99-99");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
   await openHistory(page);
   await expect(page.getByText("Notas: antes vacío, ahora 2026-99-99")).toBeVisible();
 });

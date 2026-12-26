@@ -32,7 +32,8 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
     const saved = await api<Household>(path, "PATCH", changes);
     queryClient.setQueryData<HouseholdDetail>(["households", number], (old) => old && { ...old, ...saved });
     setMessage(done);
-    await queryClient.invalidateQueries({ queryKey: ["households"] });
+    // Vuelve a pedir todo, porque el cambio tambien aparece en el historial
+    await queryClient.invalidateQueries();
   }
 
   async function toggle(isActive: boolean) {

@@ -209,12 +209,27 @@ test("la nota se pega al guardar, y se puede reemplazar, editar y quitar", async
   await create(page, `Casa ${randomUUID()}`);
   const field = page.getByLabel("Nota nueva");
   const save = async () => {
+    const saved = page.waitForResponse((response) => response.request().method() === "PATCH" && response.ok());
     await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await saved;
     await expect(field).toHaveValue("");
   };
   await field.fill("Tiene dos perros");
   await save();
   await expect(page.getByText("Tiene dos perros")).toBeVisible();
+
+  // Mientras guarda no se puede escribir, para no perder nada
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/households/*", async (route) => {
+    if (route.request().method() === "PATCH") await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(field).toBeDisabled();
+  release();
+  await expect(field).toBeEnabled();
+  await page.unroute("**/households/*");
 
   // Guardar otro dato con el campo vacio conserva la nota
   await page.getByLabel("Titular").fill("Luis Solis");

@@ -57,6 +57,13 @@ test("el historial se busca y se filtra, y recargar conserva los filtros", async
   await expect(page.getByLabel("Buscar en el historial")).toHaveValue("");
   await expect(page.getByLabel("Hecho por")).toHaveValue("");
   await expect(page).toHaveURL("/viviendas/historial");
+
+  // Lo escrito que aun no se buscaba tambien se quita
+  await page.getByLabel("Tipo de cambio").selectOption("meter");
+  await page.getByLabel("Buscar en el historial").fill("texto sin aplicar");
+  await page.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(page.getByLabel("Buscar en el historial")).toHaveValue("");
+  await expect(page).toHaveURL("/viviendas/historial");
 });
 
 test("sin conexion el historial avisa y deja probar de nuevo", async ({ page }) => {

@@ -61,49 +61,52 @@ export function HouseholdForm({ household, draft, noteToEdit, onDraft, failedMes
       onChange={() => onDraft?.(getValues())}
       className="tarjeta grid content-start gap-4 p-4 lg:grid-cols-2 lg:gap-x-6"
     >
-      <Field
-        label="Titular"
-        hint="Ejemplo: Ana López. Solo letras, sin números."
-        autoComplete="off"
-        error={errors.holderName?.message}
-        {...register("holderName")}
-      />
-      <Field
-        label="Teléfono (opcional)"
-        hint="8 números, sin espacios ni guiones"
-        type="tel"
-        inputMode="numeric"
-        autoComplete="off"
-        error={errors.phone?.message}
-        {...register("phone")}
-      />
-      <Field
-        label="Nombre o referencia (opcional)"
-        hint="Ejemplo: Casa del Olivo, o casa azul"
-        autoComplete="off"
-        error={errors.reference?.message}
-        {...register("reference")}
-      />
-      <Field
-        label="Sector (opcional)"
-        hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
-        autoComplete="off"
-        list={sectorsId}
-        error={errors.sector?.message}
-        {...register("sector")}
-      />
-      <datalist id={sectorsId}>
-        {sectors.map((sector) => (
-          <option key={sector} value={sector} />
-        ))}
-      </datalist>
-      <Field
-        label={household ? "Nota nueva (opcional)" : "Notas (opcional)"}
-        hint={`${household?.notes ? "Reemplaza la nota pegada" : "Algo para recordar"}. Máximo 250 letras.`}
-        autoComplete="off"
-        error={errors.notes?.message}
-        {...register("notes")}
-      />
+      {/* Los campos se bloquean al guardar para no perder lo que se escriba mientras tanto */}
+      <fieldset disabled={isSubmitting} className="contents">
+        <Field
+          label="Titular"
+          hint="Ejemplo: Ana López. Solo letras, sin números."
+          autoComplete="off"
+          error={errors.holderName?.message}
+          {...register("holderName")}
+        />
+        <Field
+          label="Teléfono (opcional)"
+          hint="8 números, sin espacios ni guiones"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          error={errors.phone?.message}
+          {...register("phone")}
+        />
+        <Field
+          label="Nombre o referencia (opcional)"
+          hint="Ejemplo: Casa del Olivo, o casa azul"
+          autoComplete="off"
+          error={errors.reference?.message}
+          {...register("reference")}
+        />
+        <Field
+          label="Sector (opcional)"
+          hint="Ejemplo: Sector Norte. Escríbelo siempre igual."
+          autoComplete="off"
+          list={sectorsId}
+          error={errors.sector?.message}
+          {...register("sector")}
+        />
+        <datalist id={sectorsId}>
+          {sectors.map((sector) => (
+            <option key={sector} value={sector} />
+          ))}
+        </datalist>
+        <Field
+          label={household ? "Nota nueva (opcional)" : "Notas (opcional)"}
+          hint={`${household?.notes ? "Reemplaza la nota pegada" : "Algo para recordar"}. Máximo 250 letras.`}
+          autoComplete="off"
+          error={errors.notes?.message}
+          {...register("notes")}
+        />
+      </fieldset>
       <div className="flex flex-wrap content-start gap-3 lg:pt-7">
         <button disabled={isSubmitting} className="boton-hoja boton-principal">
           {isSubmitting ? "Guardando..." : household ? "Guardar cambios" : "Guardar vivienda"}

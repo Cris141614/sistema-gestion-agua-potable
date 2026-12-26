@@ -56,7 +56,8 @@ function DraftForm({ household }: { household: HouseholdDetail }) {
   async function save(values: MeterValues) {
     const body = { ...values, id: draft.id, replacesId: draft.replacesId };
     await api<Meter>(`/households/${household.number}/meters`, "POST", body);
-    await queryClient.invalidateQueries({ queryKey: ["households"] });
+    // Vuelve a pedir todo, porque el cambio tambien aparece en el historial
+    await queryClient.invalidateQueries();
     router.replace(`${path}/contador?guardado`);
   }
 
