@@ -40,7 +40,7 @@ export function History({ entries }: { entries: HouseholdDetail["history"] }) {
     <section
       tabIndex={0}
       aria-labelledby="historial"
-      className="tarjeta px-5 py-4 lg:h-0 lg:min-h-48 lg:grow lg:overflow-y-auto"
+      className="tarjeta px-5 py-4 lg:h-0 lg:min-h-40 lg:grow lg:overflow-y-auto"
     >
       <h2 id="historial" className="titulo-hoja">Historial de cambios</h2>
       <ol className="mt-2 flex flex-col gap-3 text-sm leading-6">

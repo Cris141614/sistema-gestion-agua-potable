@@ -105,3 +105,14 @@ test("puede salir aunque Supabase no responda", async ({ page }) => {
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");
 });
+
+test("escribir la contrasena no mueve el formulario ni obliga a desplazarse", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto("/iniciar-sesion");
+  const size = () =>
+    page.evaluate(() => [document.querySelector("form")!.offsetHeight, document.documentElement.scrollHeight]);
+  const [height] = await size();
+  await page.getByLabel("Contraseña", { exact: true }).pressSequentially("A");
+  await expect(page.getByText("Falta").first()).toBeVisible();
+  expect(await size()).toEqual([height, 650]);
+});

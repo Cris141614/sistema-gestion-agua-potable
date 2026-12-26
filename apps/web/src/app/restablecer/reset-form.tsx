@@ -41,7 +41,7 @@ export function ResetForm() {
   });
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-5 rounded-2xl bg-hoja p-6">
+    <form method="post" noValidate onSubmit={submit} className="flex flex-col gap-4 rounded-2xl bg-hoja px-6 py-5">
       <Field
         label="Contraseña nueva"
         hint={<PasswordRules password={password} />}

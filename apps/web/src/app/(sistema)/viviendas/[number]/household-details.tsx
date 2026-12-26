@@ -52,15 +52,17 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
         title={data ? `Vivienda ${formatNumber(data.number)}` : "Vivienda"}
         subtitle={data?.reference ?? data?.holderName ?? ""}
         action={
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 lg:shrink-0 lg:flex-nowrap">
             {data && (
               <>
                 <StatusBadge isActive={data.isActive} />
                 <Link
                   href={`/viviendas/${number}/contador${data.meters.length ? "" : "/nuevo"}`}
-                  className="boton-hoja wrap-anywhere"
+                  className="boton-hoja"
                 >
-                  {data.meters[0] ? `Contador ${data.meters[0].serial ?? "sin serie"}` : "Registrar contador"}
+                  <span className="max-w-60 truncate pr-1">
+                    {data.meters[0] ? `Contador ${data.meters[0].serial ?? "sin serie"}` : "Registrar contador"}
+                  </span>
                 </Link>
                 <button onClick={() => dialog.current?.showModal()} className="boton-hoja">
                   {action} vivienda
@@ -108,8 +110,16 @@ export function HouseholdDetails({ number, isNew }: { number: string; isNew: boo
             <div className="flex flex-col gap-6">
               {data.notes && (
                 <div className="pegatina">
-                  <h2 className="text-xl leading-8 font-bold">Notas</h2>
-                  <p className="leading-7 wrap-anywhere">{data.notes}</p>
+                  <h2 id="notas" className="text-xl leading-8 font-bold">Notas</h2>
+                  {/* Una nota larga se desplaza dentro de la pegatina y no empuja el historial */}
+                  <p
+                    role="region"
+                    tabIndex={0}
+                    aria-labelledby="notas"
+                    className="leading-7 wrap-anywhere lg:max-h-28 lg:overflow-y-auto"
+                  >
+                    {data.notes}
+                  </p>
                 </div>
               )}
               {error && <LoadState failed retry={refetch} />}

@@ -41,7 +41,7 @@ export function MeterDetails({ number, isNew }: { number: string; isNew: boolean
         title={meter?.serial ? `Contador ${meter.serial}` : "Contador"}
         subtitle={data ? `Vivienda ${formatNumber(data.number)} · ${data.reference ?? data.holderName}` : ""}
         action={
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
             {meter && (
               <Link href={`${path}/contador/nuevo`} className="boton-hoja">
                 Cambiar por otro

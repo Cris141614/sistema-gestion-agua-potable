@@ -93,7 +93,7 @@ export function MeterForm({ initial, previous, cancelPath, submitLabel, onDraft,
       />
       <Field
         label="Notas (opcional)"
-        hint="Ejemplo: está detrás del portón"
+        hint="Ejemplo: está detrás del portón. Máximo 500 letras."
         autoComplete="off"
         error={errors.notes?.message}
         {...register("notes")}
