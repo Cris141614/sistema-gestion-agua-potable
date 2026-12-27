@@ -61,7 +61,10 @@ export function ReadingCapture({ number, correcting }: { number: string; correct
       else setMessage(done(saved));
       queryClient.setQueryData(["readings", number], saved);
     } catch (error) {
-      const text = conflicts[conflictOf(error)?.reason ?? ""];
+      const conflict = conflictOf(error);
+      const text = conflicts[conflict?.reason ?? ""];
+      // El formulario explica el problema con la lectura anterior ya actualizada
+      if (conflict && !text) await queryClient.invalidateQueries({ queryKey: ["readings", number] });
       if (!text) throw error;
       setWarning(text);
     }
@@ -190,7 +193,7 @@ export function ReadingCapture({ number, correcting }: { number: string; correct
                 </p>
               ) : (
                 <ReadingForm
-                  key={data.meter.id}
+                  key={`${data.meter.id}-${data.period}`}
                   draftKey={`lectura-${data.meter.id}-${data.period}`}
                   before={data}
                   path={path}

@@ -87,7 +87,7 @@ test("la primera lectura es la inicial y las demas calculan el consumo", async (
   const house = await createHouse(1200, 1250);
   expect(await house.row()).toMatchObject({ status: "pending", previous: 1250 });
   expect((await house.read(1268)).body.reading).toMatchObject({ consumption: 18, previous: { value: 1250 } });
-  expect(await house.row()).toMatchObject({ status: "read", value: 1268, consumption: 18 });
+  expect(await house.row()).toMatchObject({ status: "read", previous: 1250, value: 1268, consumption: 18 });
   const list = (await api("GET", "/households")).body;
   expect(list.find((home: { number: number }) => home.number === house.number).lastReading.value).toBe(1268);
 });
@@ -97,6 +97,8 @@ test("un mes sin leer sigue pendiente y sus metros pasan al siguiente", async ()
   expect(await house.row()).toMatchObject({ status: "pending", previous: 100 });
   expect((await house.read(null)).status).toBe(400);
   expect((await house.read(null, { reason: "Porton cerrado" })).status).toBe(201);
+  expect((await house.read(null, { reason: "Porton cerrado" })).status).toBe(201);
+  expect((await api("GET", `/history?household=${house.number}`)).body.entries).toHaveLength(1);
   expect(await house.row()).toMatchObject({ status: "missed", reason: "Porton cerrado", previous: 100 });
 
   expect((await house.read(108)).body.reading).toMatchObject({ value: 108, consumption: 8 });
@@ -150,6 +152,32 @@ test("dos lecturas distintas se conservan hasta decidir cual vale", async () => 
   expect(await api("POST", `${house.path}/${other.id}/choice`, { reason: "Era la otra" })).toEqual(conflict({ reason: "changed" }));
   const kept = await database.orm.select().from(meterReadings).where(eq(meterReadings.id, other.id));
   expect(kept[0]).toMatchObject({ status: "discarded", value: 110 });
+});
+
+test("un reintento tardio no abre otra revision despues de corregir", async () => {
+  const house = await createHouse(100);
+  const { reading } = (await house.read(110)).body;
+  const second = { id: randomUUID() };
+  expect((await house.read(110, second)).status).toBe(201);
+  const correction = { id: randomUUID(), value: 120, reason: "Se anoto mal" };
+  expect((await api("POST", `${house.path}/${reading.id}/correction`, correction)).status).toBe(201);
+  expect((await house.read(110, second)).body).toMatchObject({ reading: { value: 120 }, candidates: [] });
+});
+
+test("una lectura menor tampoco pasa a revision sin decir que el contador esta danado", async () => {
+  const house = await createHouse(100);
+  await house.read(110);
+  expect(await house.read(90)).toEqual(conflict({ reason: "lower", value: 100 }));
+  expect(await house.row()).toMatchObject({ status: "read", value: 110 });
+});
+
+test("si el contador se cambia despues de leerlo, los metros que faltan pasan al mes siguiente", async () => {
+  const house = await createHouse(100);
+  await house.read(110);
+  const change = { id: randomUUID(), replacesId: house.meterId, installedOn: "2026-01-01", finalReading: 112, initialReading: 0 };
+  const meter = (await api("POST", `/households/${house.number}/meters`, change)).body;
+  expect(await house.read(110, { meterId: meter.id })).toEqual(conflict({ reason: "read" }));
+  expect((await api("GET", house.path)).body).toMatchObject({ reading: { value: 110, consumption: 10 }, carried: { consumption: 2 } });
 });
 
 test("corregir pide un motivo, conserva la original y respeta la anterior y la siguiente", async () => {

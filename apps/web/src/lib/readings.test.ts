@@ -21,6 +21,8 @@ test("la siguiente vivienda sigue el orden y vuelve al inicio", () => {
   expect(nextPending(households, 1)?.number).toBe(3);
   expect(nextPending(households, 3)?.number).toBe(1);
   expect(nextPending([row(1, "pending")], 1)).toBeUndefined();
+  expect(nextPending([row(1, "missed"), row(2, "pending")])?.number).toBe(2);
+  expect(nextPending([row(1, "missed"), row(2, "read")], 2)?.number).toBe(1);
 });
 
 test("el avance no cuenta las viviendas sin contador ni redondea a 100 si falta una", () => {

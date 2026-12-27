@@ -55,7 +55,7 @@ export class ReadingsService {
         return {
           ...home,
           status: status as "review" | "missed" | "read" | "pending" | "no-meter",
-          previous: previous?.value ?? null,
+          previous: (reading ? reading.previous : previous)?.value ?? null,
           value: reading?.value ?? null,
           consumption: reading?.consumption ?? null,
           isInitial: reading?.isInitial ?? false,
@@ -107,15 +107,22 @@ export class ReadingsService {
       const taken = current && current.value !== null ? [current] : candidates;
       // Quien no pudo leer no contradice a quien si leyo, y dos personas pueden anotar el mismo numero
       if (taken.length && input.value === null) throw new ConflictException({ reason: "read" });
-      if (taken.some(({ value }) => value === input.value)) return;
+      // Si el contador se cambio despues de leerlo, los metros del nuevo se cuentan el mes siguiente
+      if (taken.some(({ meterId }) => meterId !== input.meterId)) throw new ConflictException({ reason: "read" });
+      if (taken.some(({ value }) => value === input.value)) {
+        // Guarda su id para que un reintento tardio no abra otra revision
+        await tx.insert(meterReadings).values({ ...input, kind: "monthly", actorId, status: "discarded" });
+        return;
+      }
       if (taken.length) {
-        const [other] = taken;
+        await this.check(tx, { ...input, kind: "monthly", createdAt: new Date() });
         // Se conservan las dos lecturas hasta que alguien decida cual vale
-        if (other!.meterId !== input.meterId) throw new ConflictException({ reason: "read" });
         if (current) await tx.update(meterReadings).set({ status: "review" }).where(eq(meterReadings.id, current.id));
         await this.insert(tx, actorId, { ...input, kind: "monthly" }, "create", "review");
         return;
       }
+      // Repetir el mismo motivo no agrega nada
+      if (current && input.value === null && input.reason === current.reason) return;
       if (current) await tx.update(meterReadings).set({ status: "replaced" }).where(eq(meterReadings.id, current.id));
       await this.add(tx, actorId, { ...input, kind: "monthly", replacesId: current?.id });
     });

@@ -21,9 +21,11 @@ export class MetersService {
         const same = (["serial", "model", "installedOn", "notes"] as const).every(
           (key) => (input[key] ?? null) === saved[key],
         );
+        const initial = await this.firstReading(tx, saved.id, "install");
         const sameReadings =
-          (await this.firstReading(tx, saved.id, "install")) === initialReading &&
-          (!replacesId || (await this.firstReading(tx, replacesId, "removal")) === finalReading);
+          initial === initialReading &&
+          Boolean(replacesId) === (initial !== undefined) &&
+          (replacesId ? await this.firstReading(tx, replacesId, "removal") : undefined) === finalReading;
         if (!same || !sameReadings || saved.householdId !== householdId) throw new ConflictException({ reason: "saved" });
         return saved;
       }

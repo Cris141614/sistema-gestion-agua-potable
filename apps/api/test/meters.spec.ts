@@ -133,6 +133,7 @@ test("repetir el mismo guardado deja un solo contador", async () => {
   const saved = { status: 409, body: { reason: "saved" } };
   expect(await install(number, { ...body, model: "Modelo B" })).toEqual(saved);
   expect(await install(number, { ...body, finalReading: 21 })).toEqual(saved);
+  expect(await install(number, { ...body, replacesId: null, finalReading: 21 })).toEqual(saved);
   expect(await install(await createHousehold(), body)).toEqual(saved);
 });
 

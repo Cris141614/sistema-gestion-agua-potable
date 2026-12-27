@@ -101,9 +101,11 @@ export const useRound = () => useQuery({ queryKey: ["readings"], queryFn: () => 
 
 export const isPending = ({ status }: RoundRow) => status !== "read" && status !== "no-meter";
 
-// La siguiente vivienda sin leer; al llegar al final vuelve a empezar
+// La siguiente vivienda sin visitar; si ya no hay, la que no se pudo leer o esta por revisar. Al final vuelve a empezar
 export function nextPending(households: RoundRow[], number = 0) {
-  const pending = households.filter((row) => row.status === "pending" && row.number !== number);
+  const waiting = households.filter((row) => isPending(row) && row.number !== number);
+  const unvisited = waiting.filter(({ status }) => status === "pending");
+  const pending = unvisited.length ? unvisited : waiting;
   return pending.find((row) => row.number > number) ?? pending[0];
 }
 

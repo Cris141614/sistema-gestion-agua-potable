@@ -165,7 +165,7 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 - Si los metros no se reparten exacto, los sobrantes van a los meses más recientes, uno por mes. Ejemplo: 11 m³ en enero y febrero son 5 y 6, Q50 y Q53.50, Q103.50 en total.
 - Si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
 - **Confirmado:** una lectura se corrige con un motivo; la original queda en el historial.
-- Al cambiar un contador se anotan la lectura final del anterior y la inicial del nuevo, y los metros de ambos se suman en el mes. Si el anterior ya no se puede leer, el consumo de ese mes queda sin calcular.
+- Al cambiar un contador se anotan la lectura final del anterior y la inicial del nuevo, y los metros de ambos se suman en el mes. Si la lectura de ese mes ya estaba anotada, los metros que falten pasan al siguiente. Si el anterior ya no se puede leer, el consumo de ese mes queda sin calcular.
 - **Propuesto:** del día 4 al 3 del mes siguiente el sistema acepta la lectura de un solo mes, aunque los días de lectura sean el 30, el 31 y el 1. Una lectura de un mes cerrado se puede corregir, sin reabrir el mes, si no contradice a la anterior ni a la siguiente.
 - **Pendiente:** cómo se cobra el mes de un cambio de contador cuando el anterior ya no se puede leer.
 - El encargado determina si un contador está dañado y avisa al responsable, que tiene dos meses para cambiarlo. En esos dos meses se cobra lo mismo que el mes anterior y el recibo dice "Contador dañado".

@@ -94,7 +94,10 @@ export function ReadingForm({ draftKey, original, before: { previous, carried },
     } catch (error) {
       const conflict = conflictOf(error);
       if (conflict?.reason === "lower") {
-        const message = `La lectura anterior es ${cubic(conflict.value)}. Recarga la página para verla.`;
+        const message = `La lectura anterior es ${cubic(conflict.value)}. Revisa el número.`;
+        setError("value", { message }, { shouldFocus: true });
+      } else if (conflict?.reason === "not-lower") {
+        const message = "La lectura anterior cambió y este número ya no es menor. Revísalo y guarda otra vez.";
         setError("value", { message }, { shouldFocus: true });
       } else if (conflict?.reason === "higher") {
         const message = `La lectura siguiente es ${cubic(conflict.value)}. Esta no puede ser mayor.`;
