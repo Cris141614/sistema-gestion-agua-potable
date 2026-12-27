@@ -3,7 +3,7 @@ import type { INestApplication } from "@nestjs/common";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { Database } from "../src/db/database.js";
-import { auditLog, households, meters } from "../src/db/schema.js";
+import { auditLog, households, meterReadings, meters } from "../src/db/schema.js";
 import { createEncargado, createUser, startApp, type TestUser } from "./helpers.js";
 
 let app: INestApplication;
@@ -35,6 +35,9 @@ async function createHousehold(): Promise<number> {
 const install = (number: number, body: object = {}) =>
   api("POST", `/${number}/meters`, { id: randomUUID(), replacesId: null, ...body });
 
+// Un cambio siempre lleva la lectura final del anterior y la inicial del nuevo
+const replace = (number: number, body: object) => install(number, { finalReading: 20, initialReading: 0, ...body });
+
 const newSerial = () => `AC-${randomUUID().slice(0, 8)}`.toUpperCase();
 
 beforeAll(async () => {
@@ -49,6 +52,7 @@ afterAll(async () => {
     .where(eq(auditLog.actorId, encargado.id))
     .returning({ id: auditLog.entityId });
   const ids = created.map(({ id }) => id);
+  await database.orm.delete(meterReadings).where(eq(meterReadings.actorId, encargado.id));
   await database.orm.delete(meters).where(inArray(meters.id, ids));
   await database.orm.delete(households).where(inArray(households.id, ids));
   await app.close();
@@ -77,17 +81,19 @@ test("al cambiar el contador, el anterior queda en el historial", async () => {
   const number = await createHousehold();
   const first = (await install(number, { serial: newSerial(), installedOn: "2025-01-10" })).body;
   for (const installedOn of [undefined, "2025-01-09"]) {
-    expect((await install(number, { replacesId: first.id, installedOn })).status).toBe(400);
+    expect((await replace(number, { replacesId: first.id, installedOn })).status).toBe(400);
   }
-  const second = await install(number, { replacesId: first.id, installedOn: "2026-03-05" });
+  const second = await replace(number, { replacesId: first.id, installedOn: "2026-03-05" });
   expect(second.status).toBe(201);
 
   const { meters: installed } = (await api("GET", `/${number}`)).body;
   const history = await historyOf(number);
   expect(installed).toEqual([second.body, { ...first, isActive: false, updatedAt: expect.any(String) }]);
-  expect(history.slice(0, 2)).toMatchObject([
+  expect(history.slice(0, 4)).toMatchObject([
+    { action: "create", entity: "reading", reading: { kind: "install" }, changes: { value: { to: 0 } } },
     { action: "create", entity: "meter" },
     { action: "update", serial: first.serial, changes: { isActive: { from: true, to: false } } },
+    { action: "create", entity: "reading", reading: { kind: "removal" }, changes: { value: { to: 20 } } },
   ]);
 
   // La serie de un contador retirado se puede volver a usar
@@ -118,7 +124,7 @@ test("dos cambios a la vez dejan un solo contador en uso", async () => {
 test("repetir el mismo guardado deja un solo contador", async () => {
   const number = await createHousehold();
   const { id: replacesId } = (await install(number)).body;
-  const body = { id: randomUUID(), replacesId, serial: newSerial(), installedOn: "2026-03-05" };
+  const body = { id: randomUUID(), replacesId, finalReading: 20, initialReading: 0, serial: newSerial(), installedOn: "2026-03-05" };
   const [first, ...others] = await Promise.all([install(number, body), install(number, body), install(number, body)]);
   expect(first!.status).toBe(201);
   expect(others).toEqual([first, first]);
@@ -126,6 +132,7 @@ test("repetir el mismo guardado deja un solo contador", async () => {
 
   const saved = { status: 409, body: { reason: "saved" } };
   expect(await install(number, { ...body, model: "Modelo B" })).toEqual(saved);
+  expect(await install(number, { ...body, finalReading: 21 })).toEqual(saved);
   expect(await install(await createHousehold(), body)).toEqual(saved);
 });
 
@@ -140,7 +147,7 @@ test("corregir el contador lo anota, y los anteriores no se editan", async () =>
     installedOn: { from: "2025-01-10", to: "2025-02-10" },
   });
 
-  const second = (await install(number, { replacesId: first.id, installedOn: "2026-03-05" })).body;
+  const second = (await replace(number, { replacesId: first.id, installedOn: "2026-03-05" })).body;
   expect((await api("PATCH", `/${number}/meters/${first.id}`, { model: "Modelo A" })).status).toBe(404);
   for (const installedOn of ["", "2025-02-09"]) {
     expect((await api("PATCH", `/${number}/meters/${second.id}`, { installedOn })).status).toBe(400);

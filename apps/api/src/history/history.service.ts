@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { and, count, desc, eq, exists, gte, lt, or, type SQL, sql } from "drizzle-orm";
+import { and, count, desc, eq, exists, gte, inArray, lt, or, type SQL, sql } from "drizzle-orm";
 import { Database } from "../db/database.js";
-import { auditLog, households, meters, profiles } from "../db/schema.js";
+import { auditLog, households, meterReadings, meters, profiles } from "../db/schema.js";
 import type { HistoryFilters } from "./history.schemas.js";
 
 // Sin tildes ni mayusculas, igual que el buscador de viviendas
@@ -14,6 +14,7 @@ const kinds: Record<NonNullable<HistoryFilters["kind"]>, SQL | undefined> = {
   data: and(eq(auditLog.entity, "household"), sql`${auditLog.changes} - 'isActive' <> '{}'::jsonb`),
   status: and(eq(auditLog.entity, "household"), sql`${auditLog.changes} -> 'isActive' is not null`),
   meter: eq(auditLog.entity, "meter"),
+  reading: eq(auditLog.entity, "reading"),
 };
 
 function matches(text: string) {
@@ -31,7 +32,11 @@ export class HistoryService {
 
   async list({ household, search, from, to, kind, actor, page, size }: HistoryFilters) {
     const { orm } = this.database;
-    const ofMeter = and(eq(auditLog.entity, "meter"), eq(meters.id, auditLog.entityId));
+    const ofReading = and(eq(auditLog.entity, "reading"), eq(meterReadings.id, auditLog.entityId));
+    const ofMeter = and(
+      inArray(auditLog.entity, ["meter", "reading"]),
+      eq(meters.id, sql`coalesce(${meterReadings.meterId}, ${auditLog.entityId})`),
+    );
     const ofHousehold = eq(households.id, sql`coalesce(${meters.householdId}, ${auditLog.entityId})`);
     const where = and(
       household ? eq(households.number, household) : undefined,
@@ -46,6 +51,7 @@ export class HistoryService {
       orm
         .select({ total: count() })
         .from(auditLog)
+        .leftJoin(meterReadings, ofReading)
         .leftJoin(meters, ofMeter)
         .innerJoin(households, ofHousehold)
         .where(where),
@@ -66,10 +72,12 @@ export class HistoryService {
         createdAt: auditLog.createdAt,
         actor: profiles.displayName,
         serial: meters.serial,
+        reading: { kind: meterReadings.kind, period: meterReadings.period },
         household: { number: households.number, holderName: households.holderName, reference: households.reference },
       })
       .from(auditLog)
       .innerJoin(profiles, eq(profiles.id, auditLog.actorId))
+      .leftJoin(meterReadings, ofReading)
       .leftJoin(meters, ofMeter)
       .innerJoin(households, ofHousehold)
       .where(where)

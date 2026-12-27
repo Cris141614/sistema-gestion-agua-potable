@@ -8,9 +8,11 @@ type FieldProps = ComponentProps<"input"> & {
   reject?: { pattern: RegExp; message: string };
   // Letras escritas, para mostrar cuantas van
   count?: number;
+  // Unidad de una cantidad; el numero se ve grande
+  unit?: string;
 };
 
-export function Field({ label, hint, error, type, reject, count, maxLength, onChange, onBlur, ...input }: FieldProps) {
+export function Field({ label, hint, error, type, reject, count, unit, maxLength, onChange, onBlur, ...input }: FieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const [notice, setNotice] = useState("");
@@ -80,8 +82,13 @@ export function Field({ label, hint, error, type, reject, count, maxLength, onCh
           }}
           aria-invalid={Boolean(error)}
           aria-describedby={`${id}-error ${id}-hint`}
-          className={`block h-11 w-full rounded-lg border border-raya bg-campo pl-3 text-lg aria-invalid:border-error ${isPassword ? "pr-14" : "pr-3"}`}
+          className={`block w-full rounded-lg border border-raya bg-campo pl-3 aria-invalid:border-error ${unit ? "h-16 text-4xl font-bold text-titulo" : "h-11 text-lg"} ${isPassword || unit ? "pr-14" : "pr-3"}`}
         />
+        {unit && (
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg text-suave">
+            {unit}
+          </span>
+        )}
         {isPassword && (
           <button
             type="button"

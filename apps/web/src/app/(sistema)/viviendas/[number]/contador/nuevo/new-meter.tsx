@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { formatNumber, type HouseholdDetail } from "@/lib/households";
-import type { Meter, MeterValues } from "@/lib/meters";
+import { type Meter, meterData, type MeterValues } from "@/lib/meters";
 import { useDraft } from "@/lib/use-draft";
 import { PageHeader } from "../../../../page-header";
 import { LoadState } from "../../../load-state";
@@ -54,7 +54,15 @@ function DraftForm({ household }: { household: HouseholdDetail }) {
   const path = `/viviendas/${household.number}`;
 
   async function save(values: MeterValues) {
-    const body = { ...values, id: draft.id, replacesId: draft.replacesId };
+    const body = {
+      ...meterData(values),
+      id: draft.id,
+      replacesId: draft.replacesId,
+      ...(previous && {
+        finalReading: values.unreadable ? null : Number(values.finalReading),
+        initialReading: Number(values.initialReading),
+      }),
+    };
     await api<Meter>(`/households/${household.number}/meters`, "POST", body);
     // Vuelve a pedir todo, porque el cambio tambien aparece en el historial
     await queryClient.invalidateQueries();
@@ -70,6 +78,7 @@ function DraftForm({ household }: { household: HouseholdDetail }) {
         <MeterForm
           initial={draft.values}
           previous={previous}
+          isChange={Boolean(previous)}
           cancelPath={path}
           submitLabel={previous ? "Guardar cambio" : "Guardar contador"}
           onDraft={(values) => keep({ values })}

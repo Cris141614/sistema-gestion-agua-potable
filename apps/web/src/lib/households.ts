@@ -13,6 +13,7 @@ export interface Household {
 
 export interface HouseholdRow extends Household {
   meter: { serial: string | null } | null;
+  lastReading: { value: number; createdAt: string } | null;
 }
 
 export interface HouseholdDetail extends Household {
@@ -53,7 +54,7 @@ export const formatNumber = (number: number) => String(number).padStart(3, "0");
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 // Un numero corto busca la serie exacta; lo demas busca sin importar tildes ni mayusculas
-export function matches({ number, holderName, reference, meter }: HouseholdRow, search: string) {
+export function matches({ number, holderName, reference, meter }: Pick<HouseholdRow, "number" | "holderName" | "reference" | "meter">, search: string) {
   const text = plain(search.trim());
   const serial = plain(meter?.serial ?? "");
   return (

@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.17 — calendario, tipo de letra y límites en los campos |
+| Versión | 1.18 — lecturas del mes, correcciones y lectura final e inicial |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -164,6 +164,10 @@ Las reglas confirmadas en conversación con Cristofer el 2026-12-17 y el 2026-12
 - Si no se puede leer un contador, la lectura queda pendiente. En la siguiente lectura se cobran todos los meses pendientes, sean dos o más, y los metros se reparten por igual entre ellos; cada mes se cobra con su tarifa. Ejemplos: 8 m³ en dos meses son 4 y 4, Q50 cada mes, Q100 en total; 9 m³ en tres meses son 3, 3 y 3, Q150 en total. Un mes en que no se pudo leer no genera multa.
 - Si los metros no se reparten exacto, los sobrantes van a los meses más recientes, uno por mes. Ejemplo: 11 m³ en enero y febrero son 5 y 6, Q50 y Q53.50, Q103.50 en total.
 - Si la lectura actual es menor que la anterior, el sistema avisa y el encargado decide si el contador está dañado o si se anotó mal.
+- **Confirmado:** una lectura se corrige con un motivo; la original queda en el historial.
+- Al cambiar un contador se anotan la lectura final del anterior y la inicial del nuevo, y los metros de ambos se suman en el mes. Si el anterior ya no se puede leer, el consumo de ese mes queda sin calcular.
+- **Propuesto:** del día 4 al 3 del mes siguiente el sistema acepta la lectura de un solo mes, aunque los días de lectura sean el 30, el 31 y el 1. Una lectura de un mes cerrado se puede corregir, sin reabrir el mes, si no contradice a la anterior ni a la siguiente.
+- **Pendiente:** cómo se cobra el mes de un cambio de contador cuando el anterior ya no se puede leer.
 - El encargado determina si un contador está dañado y avisa al responsable, que tiene dos meses para cambiarlo. En esos dos meses se cobra lo mismo que el mes anterior y el recibo dice "Contador dañado".
 - Si no lo cambia, desde el tercer mes se cobran Q150 fijos al mes en lugar del cobro por consumo, sin importar cuánto consuma, hasta que lo cambie. En el mes del cambio ya no se cobran los Q150.
 - Una vivienda vacía paga Q25 mientras el servicio siga activo. Al registrar un corte, deja de generar el cargo mensual desde ese mismo período.
@@ -469,7 +473,7 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 | `meters` | vivienda, serie única entre los activos, marca o modelo, fecha de instalación, notas y estado. Cada fila es un contador instalado en una vivienda; su vigencia termina el día en que se instala el siguiente. |
 | `billing_periods` | nombre/código, fechas, estado y marcas de apertura/cierre. |
 | `reading_assignments` | período, vivienda/contador, responsable asignado y estado de ronda. |
-| `meter_readings` | contador, período, valor decimal, lectura anterior de referencia, captura/origen, actor, marcas de cliente/servidor, estado y motivo de corrección. |
+| `meter_readings` | contador, tipo (mensual, inicial o final de un cambio), mes, valor entero en m³, contador dañado, estado (válida, por revisar, reemplazada o descartada), lectura que reemplaza, motivo, observación, actor y fecha. El consumo se calcula de las lecturas válidas y no se guarda. |
 | `tariff_versions` | versión, vigencia, moneda, estado y aprobación. Solo valores aprobados; no poblar con precios inventados. |
 | `tariff_rules` | versión, tipo de cargo o tramo, límites y fórmula/importe; restricciones que eviten solapes. |
 | `invoices` | vivienda, período, número único, estado, totales, versión tarifaria, fecha de emisión y snapshot. |
@@ -490,7 +494,7 @@ Convenciones: PK UUID; timestamps UTC; importes `numeric` exactos; claves forán
 - Unicidad de mes y número de recibo entre los recibos vigentes.
 - Unicidad de vivienda y mes entre los pagos por adelantado vigentes; los revertidos se conservan en el historial.
 - Unicidad de serie activa de contador y vigencias no solapadas.
-- Un evento de lectura idempotente por `event_id`; política de varias lecturas candidatas por período a confirmar.
+- Un evento de lectura idempotente por su `id` y una sola lectura válida por contador y mes. Si dos personas anotan números distintos, se conservan los dos hasta que una elija cuál vale, con motivo.
 - `CHECK` para importes no negativos cuando aplique, importes positivos y estados válidos.
 - Restricciones para que la asignación de pagos no exceda el monto disponible salvo política explícita.
 - Índices por número de vivienda, serie, responsable, período, estado y fecha de movimientos.
@@ -988,3 +992,4 @@ Antes de empezar a programar:
 | 1.15 | Contadores de cada vivienda, con serie opcional e historial de cambios. |
 | 1.16 | Historial de todas las viviendas y de cada una, con filtros y por páginas; notas de la vivienda de 250 letras como máximo. |
 | 1.17 | Calendario con los días de lectura, pago y cierre, tipo de letra a elección y campos que no admiten más de su límite. |
+| 1.18 | Lecturas del mes sin decimales, con consumo, correcciones, dos lecturas por revisar y lectura final e inicial al cambiar un contador. |

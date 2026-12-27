@@ -1,8 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNotNull, sql } from "drizzle-orm";
 import { Database } from "../db/database.js";
 import { changesBetween } from "../db/changes.js";
-import { auditLog, households, meters } from "../db/schema.js";
+import { auditLog, households, meterReadings, meters } from "../db/schema.js";
 import type { CreateHousehold, UpdateHousehold } from "./households.schemas.js";
 
 @Injectable()
@@ -10,10 +10,25 @@ export class HouseholdsService {
   constructor(private readonly database: Database) {}
 
   list() {
+    const last = this.database.orm
+      .selectDistinctOn([meterReadings.meterId], {
+        meterId: meterReadings.meterId,
+        value: meterReadings.value,
+        createdAt: meterReadings.createdAt,
+      })
+      .from(meterReadings)
+      .where(and(eq(meterReadings.status, "valid"), isNotNull(meterReadings.value)))
+      .orderBy(meterReadings.meterId, sql`${meterReadings.period} desc nulls last`)
+      .as("last_reading");
     return this.database.orm
-      .select({ ...getTableColumns(households), meter: { id: meters.id, serial: meters.serial } })
+      .select({
+        ...getTableColumns(households),
+        meter: { id: meters.id, serial: meters.serial },
+        lastReading: { value: last.value, createdAt: last.createdAt },
+      })
       .from(households)
       .leftJoin(meters, and(eq(meters.householdId, households.id), eq(meters.isActive, true)))
+      .leftJoin(last, eq(last.meterId, meters.id))
       .orderBy(households.number);
   }
 

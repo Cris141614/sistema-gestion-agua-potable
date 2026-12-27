@@ -61,6 +61,25 @@ export const meters = pgTable("meters", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const meterReadings = pgTable("meter_readings", {
+  id: uuid().primaryKey(),
+  meterId: uuid("meter_id")
+    .notNull()
+    .references(() => meters.id),
+  kind: text({ enum: ["install", "monthly", "removal"] }).notNull(),
+  period: date(),
+  value: integer(),
+  isDamaged: boolean("is_damaged").notNull().default(false),
+  status: text({ enum: ["valid", "review", "replaced", "discarded"] }).notNull().default("valid"),
+  replacesId: uuid("replaces_id"),
+  reason: text(),
+  note: text(),
+  actorId: uuid("actor_id")
+    .notNull()
+    .references(() => profiles.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Changes = Record<string, { from: unknown; to: unknown }>;
 
 export const auditLog = pgTable("audit_log", {
@@ -69,7 +88,7 @@ export const auditLog = pgTable("audit_log", {
     .notNull()
     .references(() => profiles.id),
   action: text({ enum: ["create", "update"] }).notNull(),
-  entity: text({ enum: ["household", "meter"] }).notNull(),
+  entity: text({ enum: ["household", "meter", "reading"] }).notNull(),
   entityId: uuid("entity_id").notNull(),
   changes: jsonb().$type<Changes>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

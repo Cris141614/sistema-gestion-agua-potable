@@ -1,4 +1,4 @@
-import { HouseholdCount } from "./household-count";
+import { MonthSummary } from "./month-summary";
 import { PageHeader } from "./page-header";
 
 const month = (options: Intl.DateTimeFormatOptions) =>
@@ -14,7 +14,7 @@ export default function Home() {
       />
       <div className="renglones flex-1 pb-8">
         <h2 className="titulo-hoja en-renglon mb-8 first-letter:uppercase">{month({ year: "numeric" })}</h2>
-        <HouseholdCount />
+        <MonthSummary />
       </div>
     </>
   );

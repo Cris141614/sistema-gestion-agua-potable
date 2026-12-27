@@ -25,6 +25,7 @@ export function check<T extends { error: unknown }>(result: T) {
 // Borra lo que registro la persona de la prueba
 export async function cleanUp(userId: string) {
   const { data } = await admin.from("audit_log").delete().eq("actor_id", userId).select("entity_id").then(check);
+  await admin.from("meter_readings").delete().eq("actor_id", userId).then(check);
   const ids = data!.map(({ entity_id }) => entity_id);
   await admin.from("meters").delete().in("household_id", ids).then(check);
   await admin.from("households").delete().in("id", ids).then(check);
@@ -44,3 +45,23 @@ export async function openHistory(page: Page) {
 }
 
 export const welcome = (page: Page) => page.getByRole("button", { name: "Opciones de la cuenta" });
+
+let session: { userId: string; cookies: Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>> } | undefined;
+
+// Reutiliza una sesion entre pruebas: Supabase admite 30 inicios de sesion cada 5 minutos
+export async function enter(page: Page) {
+  if (session) {
+    await page.context().addCookies(session.cookies);
+    await page.goto("/");
+  } else {
+    const user = await createUser({ encargado: true });
+    await login(page, user);
+    await expect(welcome(page)).toBeVisible();
+    session = { userId: user.id, cookies: await page.context().cookies() };
+  }
+  await expect(welcome(page)).toBeVisible();
+  return session.userId;
+}
+
+// Se llama cuando una prueba cierra la sesion compartida
+export const leave = () => (session = undefined);

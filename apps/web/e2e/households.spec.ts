@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { admin, check, cleanUp, createUser, login, openHistory, welcome } from "./helpers";
+import { admin, check, cleanUp, enter, leave, openHistory } from "./helpers";
 
 let userId: string;
 
 test.beforeEach(async ({ page }) => {
-  const user = await createUser({ encargado: true });
-  userId = user.id;
-  await login(page, user);
-  await expect(welcome(page)).toBeVisible();
+  userId = await enter(page);
 });
 
 test.afterEach(() => cleanUp(userId));
@@ -181,6 +178,7 @@ test("en el telefono se llega a Viviendas y se sale desde Mas", async ({ page })
     };
   });
   await page.getByRole("button", { name: "Más" }).click();
+  leave();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL("/iniciar-sesion");
 });

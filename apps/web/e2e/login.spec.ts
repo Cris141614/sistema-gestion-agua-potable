@@ -91,6 +91,8 @@ test("sin conexion con la API, avisa y deja probar de nuevo", async ({ page }) =
 test("una sesion guardada que ya no sirve avisa que termino", async ({ page, context }) => {
   await login(page, await createUser({ encargado: true }));
   await expect(welcome(page)).toBeVisible();
+  // Sin otra pagina abierta que gaste antes la sesion danada
+  await page.goto("about:blank");
   const cookies = (await context.cookies()).filter(({ name }) => name.includes("auth-token"));
   await context.addCookies(cookies.map((cookie) => ({ ...cookie, value: "base64-e30" })));
   await page.goto("/");

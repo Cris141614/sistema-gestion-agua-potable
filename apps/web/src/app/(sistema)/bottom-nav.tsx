@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isCurrent } from "./nav";
 import { Icon, type IconName } from "./nav-icon";
 
 const items: { icon: IconName; label: string; href?: string }[] = [
   { icon: "inicio", label: "Inicio", href: "/" },
-  { icon: "ruta", label: "Ruta" },
+  { icon: "ruta", label: "Ruta", href: "/lecturas" },
   { icon: "cobros", label: "Cobrar" },
 ];
 const layout = "flex h-13 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs text-suave";
@@ -24,7 +25,7 @@ export function BottomNav({ menuId }: { menuId: string }) {
             key={label}
             href={href}
             transitionTypes={href === "/" ? ["volver"] : undefined}
-            aria-current={pathname === href ? "page" : undefined}
+            aria-current={isCurrent(pathname, href) ? "page" : undefined}
             className={`${layout} aria-[current=page]:bg-bien aria-[current=page]:font-semibold aria-[current=page]:text-titulo`}
           >
             <Icon name={icon} className="size-5" />
