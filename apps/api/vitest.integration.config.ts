@@ -12,7 +12,9 @@ export default defineConfig({
     // Los archivos comparten la base y el siguiente numero de vivienda
     fileParallelism: false,
     env: {
-      DATABASE_URL: status.DB_URL,
+      // Mismos permisos que en el servidor publicado
+      DATABASE_URL: `${status.DB_URL}?role=backend`,
+      ADMIN_DATABASE_URL: status.DB_URL,
       SUPABASE_URL: status.API_URL,
       CORS_ORIGIN: "http://localhost:3000",
       SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,

@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.18 — lecturas del mes, correcciones y lectura final e inicial |
+| Versión | 1.19 — versión de prueba con datos inventados |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -627,6 +627,7 @@ Frontend (`apps/web`), solo valores públicos:
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 NEXT_PUBLIC_API_URL=
+NEXT_PUBLIC_TEST_VERSION=        # true muestra el aviso de prueba
 NEXT_PUBLIC_SENTRY_DSN=
 ```
 
@@ -636,6 +637,7 @@ Backend (`apps/api`), nunca llegan al navegador:
 SUPABASE_URL=
 DATABASE_URL=
 CORS_ORIGIN=                     # dominio del frontend
+TRUST_PROXY=                     # proxies de Render
 SENTRY_DSN=
 ```
 
@@ -673,6 +675,7 @@ Agregar únicamente las variables que el diseño de auth/acceso necesite. `.env.
 ### Datos y operación
 
 - RLS habilitada en tablas expuestas por API de Supabase, con pruebas negativas y positivas por rol, como defensa en profundidad.
+- El backend entra a PostgreSQL con el usuario `backend`: no puede borrar ni cambiar tablas, no lee contraseñas y solo agrega registros al historial y a las lecturas, que nada más cambian de estado.
 - `service_role`, `DATABASE_URL` y demás secretos solo en el backend y CI, con alcance mínimo.
 - Cifrado TLS en tránsito y cifrado en reposo provisto por la infraestructura; respaldos según §16.
 - Auditoría de cambios tarifarios, emisión, pagos, reversos, roles y exportaciones.
@@ -764,6 +767,8 @@ No se declara ninguna prueba ejecutada por este documento. Para la implementaci�
 | Auth, PostgreSQL y Storage | Supabase | Free |
 | Respaldos cifrados | Google Drive, con una cuenta solo para el sistema | Gratuito, 15 GB |
 
+**Confirmado:** antes del uso sin Internet se publica una versión de prueba, solo con datos inventados, para que el encargado la instale y opine. Cada versión que llega a `main` se publica sola. Los pasos están en [publicacion.md](docs/operaciones/publicacion.md). **Propuesto:** las tres partes en Virginia, la región más cercana que comparten.
+
 Límites de los planes gratuitos, revisados en diciembre de 2026:
 
 - **Render Free:** el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. La sincronización offline reintenta, así que no se pierden datos, pero la primera carga puede ser lenta.
@@ -778,7 +783,7 @@ Decisión en [ADR 0002](docs/arquitectura/adr/0002-respaldos-google-drive.md).
 - La copia se cifra antes de subirla, porque contiene datos de los vecinos. La cuenta y la carpeta no se comparten con nadie más.
 - Google Drive es solo respaldo; el sistema no lee ni escribe ahí su información diaria.
 
-Pendiente: dominio, región, entornos, responsables y cuándo pasar a planes de pago. De los respaldos falta definir cuánto tiempo se conservan, quién guarda la clave de cifrado, quién restaura, la prueba de restauración y cómo evitar la pausa de Supabase.
+Pendiente para producción: dominio, región, entornos, responsables y cuándo pasar a planes de pago. De los respaldos falta definir cuánto tiempo se conservan, quién guarda la clave de cifrado, quién restaura, la prueba de restauración y cómo evitar la pausa de Supabase.
 
 No usar datos reales en desarrollo/CI. Las credenciales se crean desde el proveedor y se guardan en secretos del entorno correspondiente; jamás se pegan en este documento ni en GitHub Issues.
 
@@ -929,7 +934,7 @@ Pedidas por Cristofer el 2026-12-25. Cada una necesita su Issue antes de program
 13. Caché con Redis, solo si hay un problema de velocidad medido y con un ADR aprobado.
 14. Aceptar los términos y el aviso de privacidad la primera vez que se entra, con la fecha y la versión aceptada. El COCODE aprueba el texto.
 15. Eliminar la cuenta desde Configuración, con la contraseña y sin dejar el sistema sin encargado. **Confirmado:** se borran correo, nombre, foto y acceso, y los movimientos quedan a nombre de "Usuario eliminado".
-16. Al publicar, permitir solo 3 intentos de entrar cada 5 minutos por conexión, en los límites de Supabase Auth.
+16. Permitir solo 3 intentos de entrar cada 5 minutos por conexión. Supabase Auth deja hasta 30 seguidos y no permite bajarlo: falta decidir cómo hacerlo antes de usar datos reales.
 17. Versiones con SemVer, tag y release en `main`: `v0.1.0` al terminar las lecturas y `v1.0.0` cuando el COCODE use el sistema.
 ## 22. Glosario
 
@@ -993,3 +998,4 @@ Antes de empezar a programar:
 | 1.16 | Historial de todas las viviendas y de cada una, con filtros y por páginas; notas de la vivienda de 250 letras como máximo. |
 | 1.17 | Calendario con los días de lectura, pago y cierre, tipo de letra a elección y campos que no admiten más de su límite. |
 | 1.18 | Lecturas del mes sin decimales, con consumo, correcciones, dos lecturas por revisar y lectura final e inicial al cambiar un contador. |
+| 1.19 | Versión de prueba antes del uso sin Internet, usuario de la base con permisos mínimos y aplicación instalable. |

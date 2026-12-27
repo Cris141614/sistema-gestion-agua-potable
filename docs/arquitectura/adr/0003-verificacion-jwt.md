@@ -21,7 +21,7 @@ El ADR 0001 decide que NestJS verifica el JWT de Supabase y es el único que acc
 
 - El proyecto de Supabase alojado debe firmar con una llave ES256; el secreto compartido antiguo (HS256) no funciona.
 - Cada petición privada hace dos consultas pequeñas a la base. Con un solo usuario no es un problema.
-- El backend se conecta con el usuario principal de PostgreSQL. Antes de producción se debe crear uno con permisos mínimos, que incluya leer `auth.sessions`.
+- El backend se conecta con el usuario `backend`, de permisos mínimos (Issue #69). No lee las tablas de Supabase Auth: la función `is_session_open` solo le responde si una sesión sigue abierta.
 
 ## Alternativas consideradas
 

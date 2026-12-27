@@ -5,6 +5,30 @@
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
   "project_id": "sistema-gestion-agua-potable",
+  // Diferencias del proyecto alojado; se aplican al llegar a main
+  "remotes": {
+    "production": {
+      "project_id": "oqfsrtrvziryqnafynxl",
+      "api": {
+        "enabled": false
+      },
+      "db": {
+        "seed": {
+          "enabled": false
+        },
+        "ssl_enforcement": {
+          "enabled": true
+        }
+      },
+      "auth": {
+        "site_url": "https://agua-panalvia.vercel.app",
+        "rate_limit": {
+          // Tambien cuenta los inicios de sesion; el maximo de 30 seguidos es fijo
+          "token_refresh": 30
+        }
+      }
+    }
+  },
 
   "api": {
     "enabled": true,

@@ -14,6 +14,7 @@ Documentación técnica oficial del proyecto. Si se edita en Obsidian, los cambi
 | [arquitectura/adr/0002-respaldos-google-drive.md](arquitectura/adr/0002-respaldos-google-drive.md) | ADR 0002: respaldos cifrados en Google Drive |
 | [arquitectura/adr/0003-verificacion-jwt.md](arquitectura/adr/0003-verificacion-jwt.md) | ADR 0003: verificación del JWT y acceso a la base |
 | [operaciones/usuarios.md](operaciones/usuarios.md) | Crear y desactivar usuarios |
+| [operaciones/publicacion.md](operaciones/publicacion.md) | Publicar la versión de prueba en Supabase, Render y Vercel |
 
 ## Dónde está cada tema en SPEC.md
 
