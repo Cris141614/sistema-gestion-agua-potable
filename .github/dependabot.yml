@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    labels: [maintenance]
+    groups:
+      menores:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint todavia no admite TypeScript 7
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Debe coincidir con la version de Node.js en .nvmrc
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    labels: [maintenance]
+    groups:
+      acciones:
+        patterns: ["*"]

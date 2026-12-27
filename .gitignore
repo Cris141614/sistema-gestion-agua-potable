@@ -76,6 +76,7 @@ web_modules/
 
 # Next.js build output
 .next
+next-env.d.ts
 out
 
 # Nuxt.js build / generate output
@@ -155,3 +156,10 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Obsidian: estado local de la bóveda
+docs/.obsidian/workspace*.json
+
+# Resultados de Playwright
+test-results
+playwright-report

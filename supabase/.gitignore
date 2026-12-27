@@ -1,0 +1,11 @@
+# Supabase
+.branches
+.temp
+
+# Consultas guardadas desde el panel local
+snippets
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local

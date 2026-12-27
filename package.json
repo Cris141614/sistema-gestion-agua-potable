@@ -1,0 +1,30 @@
+{
+  "name": "sistema-gestion-agua-potable",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:api": "node scripts/supabase.mjs migration up && npm run dev -w api",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "test:integration": "npm run test:integration -w api",
+    "test:e2e": "npm run test:e2e -w web",
+    "build": "npm run build --workspaces",
+    "db:start": "node scripts/supabase.mjs start",
+    "db:stop": "node scripts/supabase.mjs stop",
+    "db:status": "node scripts/supabase.mjs status",
+    "db:reset": "node scripts/supabase.mjs db reset"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "supabase": "3.8.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
