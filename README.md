@@ -4,7 +4,7 @@
 
 <br>
 
-[![Estado: base técnica](https://img.shields.io/badge/estado-base%20t%C3%A9cnica-F9B42C?style=flat-square)](SPEC.md)
+[![Estado: en desarrollo](https://img.shields.io/badge/estado-en%20desarrollo-F9B42C?style=flat-square)](SPEC.md)
 [![Fase 5](https://img.shields.io/badge/fase-5%20%C2%B7%20padr%C3%B3n%20y%20lecturas-2EB9C2?style=flat-square)](https://github.com/users/Cris141614/projects/7)
 [![PWA offline](https://img.shields.io/badge/PWA-offline--first-41847D?style=flat-square)](SPEC.md)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-044C6D?style=flat-square)](LICENSE)
@@ -13,7 +13,7 @@
 
 # Agua Panalvia · Sistema de Gestión de Agua Potable
 
-Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiapa) para administrar el servicio comunitario de agua potable: padrón de viviendas y contadores, lecturas, facturación, pagos, saldos y reportes. La captura de lecturas en campo funciona sin Internet y se sincroniza al recuperar la conexión.
+Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiapa) para administrar el servicio comunitario de agua potable: padrón de viviendas y contadores, lecturas, facturación, pagos, saldos y reportes. La captura de lecturas en campo funcionará sin Internet y se sincronizará al recuperar la conexión.
 
 ## Qué incluye
 
@@ -27,7 +27,10 @@ Aplicación web progresiva (PWA) del **COCODE de Panalvia** (Agua Blanca, Jutiap
 
 ## Estado
 
-En base técnica: ya se puede iniciar sesión. Falta restablecer la contraseña.
+En desarrollo, todavía sin publicar en Internet.
+
+- **Listo:** inicio de sesión, restablecer la contraseña, viviendas, contadores, lecturas del mes con conexión, historial de cambios y calendario.
+- **Falta:** uso sin Internet, facturación, pagos y reportes.
 
 ## Correr en local
 
