@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { progressOf, useRound } from "@/lib/readings";
 import { Icon } from "./nav-icon";
 import { isCurrent, sections } from "./nav";
 
 export function Sidebar({ name, initials, menuId }: { name: string; initials: string; menuId: string }) {
   const pathname = usePathname();
+  const { data } = useRound();
+  const pending = data ? progressOf(data.households).pending : 0;
   const [collapsed, setCollapsed] = useState(false);
   // Los textos se desvanecen sin salir de su lugar, asi los iconos no se mueven
   const text = `transition-opacity duration-300 motion-reduce:transition-none ${collapsed ? "opacity-0" : ""}`;
@@ -45,11 +48,19 @@ export function Sidebar({ name, initials, menuId }: { name: string; initials: st
             <ul className="flex flex-col gap-0.5">
               {items.map(({ icon, label, href }) => {
                 const current = isCurrent(pathname, href);
-                const layout = "flex h-10 items-center gap-3 overflow-hidden rounded-xl px-3";
+                const layout = "relative flex h-10 items-center gap-3 overflow-hidden rounded-xl px-3";
                 const content = (
                   <>
                     <Icon name={icon} className="size-5" />
                     <span className={`flex-1 ${text}`}>{label}</span>
+                    {href === "/lecturas" && pending > 0 && (
+                      <span
+                        className={`rounded-full bg-sol text-xs font-bold text-[#04384f] ${collapsed ? "absolute top-0.5 right-0.5 px-1.5 leading-4" : "px-2.5 leading-5"}`}
+                      >
+                        {pending}
+                        <span className="sr-only"> pendientes</span>
+                      </span>
+                    )}
                   </>
                 );
                 return (

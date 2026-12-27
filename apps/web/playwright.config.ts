@@ -31,6 +31,8 @@ export default defineConfig({
         DATABASE_URL: status.DB_URL,
         SUPABASE_URL: status.API_URL,
         CORS_ORIGIN: webUrl,
+        // Las pruebas abren mas paginas por minuto que una persona
+        RATE_LIMIT: "1000",
       },
     },
     {

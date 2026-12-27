@@ -13,7 +13,7 @@ export const sections: { title: string; items: NavItem[] }[] = [
     items: [
       { icon: "inicio", label: "Inicio", href: "/" },
       { icon: "viviendas", label: "Viviendas", href: "/viviendas" },
-      { icon: "lecturas", label: "Lecturas" },
+      { icon: "lecturas", label: "Lecturas", href: "/lecturas" },
     ],
   },
   {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatNumber, type HouseholdDetail } from "@/lib/households";
-import { formatDate, type Meter, type MeterValues } from "@/lib/meters";
+import { formatDate, type Meter, meterData, type MeterValues } from "@/lib/meters";
 import { PageHeader } from "../../../page-header";
 import { LoadState } from "../../load-state";
 import { useHousehold } from "../use-household";
@@ -25,7 +25,7 @@ export function MeterDetails({ number, isNew }: { number: string; isNew: boolean
 
   async function save(values: MeterValues) {
     setMessage("");
-    const saved = await api<Meter>(`/households/${number}/meters/${meter!.id}`, "PATCH", values);
+    const saved = await api<Meter>(`/households/${number}/meters/${meter!.id}`, "PATCH", meterData(values));
     queryClient.setQueryData<HouseholdDetail>(
       ["households", number],
       (old) => old && { ...old, meters: old.meters.map((item) => (item.id === saved.id ? saved : item)) },

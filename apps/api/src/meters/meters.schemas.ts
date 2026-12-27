@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalText } from "../households/households.schemas.js";
+import { valueSchema } from "../readings/readings.schemas.js";
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Guatemala" });
 
@@ -21,7 +22,13 @@ const meterFields = z.strictObject({
 });
 
 // replacesId es el contador que la persona vio en uso; si ya es otro, no se cambia nada
-export const createMeterSchema = meterFields.partial().extend({ id: z.uuid(), replacesId: z.uuid().nullable() });
+// Al cambiarlo se anota donde termina el anterior, o null si no se puede leer, y donde empieza el nuevo
+export const createMeterSchema = meterFields.partial().extend({
+  id: z.uuid(),
+  replacesId: z.uuid().nullable(),
+  finalReading: valueSchema.nullable().optional(),
+  initialReading: valueSchema.optional(),
+});
 export const updateMeterSchema = meterFields.partial();
 
 export type CreateMeter = z.output<typeof createMeterSchema>;

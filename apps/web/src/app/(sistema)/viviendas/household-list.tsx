@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import { formatNumber, type HouseholdRow, matches } from "@/lib/households";
 import { meterName } from "@/lib/meters";
+import { cubic, formatShort } from "@/lib/readings";
 import { Icon } from "../nav-icon";
 import { PageHeader } from "../page-header";
 import { Filter } from "./filter";
@@ -115,7 +116,7 @@ export function HouseholdList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ number, holderName, reference, sector, isActive, meter }) => (
+                  {rows.map(({ number, holderName, reference, sector, isActive, meter, lastReading }) => (
                     <tr key={number} className="relative h-16 border-t border-linea first:border-t-0 hover:bg-caja/50 lg:first:border-t">
                       <td className="pl-4.5">
                         <span className="flex items-center gap-3">
@@ -142,7 +143,9 @@ export function HouseholdList() {
                       <td className="px-3 lg:px-4.5">
                         <StatusBadge isActive={isActive} />
                       </td>
-                      <td className="hidden px-5 whitespace-nowrap text-suave lg:table-cell">Sin lecturas</td>
+                      <td className="hidden px-5 whitespace-nowrap text-suave lg:table-cell">
+                        {lastReading ? `${formatShort(lastReading.createdAt)} · ${cubic(lastReading.value)}` : "Sin lecturas"}
+                      </td>
                       <td aria-hidden className="w-10 pr-4 text-lg font-semibold text-titulo lg:w-20">
                         ›
                       </td>

@@ -59,6 +59,7 @@ export function History({ household, tabs }: { household?: string; tabs: ReactNo
         <option value="data">Datos corregidos</option>
         <option value="status">Activar y desactivar</option>
         <option value="meter">Contadores</option>
+        <option value="reading">Lecturas</option>
       </Filter>
       <Filter label="Hecho por" value={value("quien")} onChange={(quien) => change({ quien })}>
         <option value="">Todas las personas</option>

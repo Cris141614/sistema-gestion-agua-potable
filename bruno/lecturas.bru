@@ -1,0 +1,19 @@
+meta {
+  name: Lecturas del mes
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{apiUrl}}/readings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
