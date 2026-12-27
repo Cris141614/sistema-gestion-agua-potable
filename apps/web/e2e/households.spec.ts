@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { admin, check, cleanUp, createUser, login, openHistory, welcome } from "./helpers";
 
 let userId: string;
@@ -270,6 +270,27 @@ test("los campos se topan en su limite y no admiten lo que no se espera", async 
   await expect(phone).toHaveAccessibleDescription(/El teléfono solo lleva números/);
   await phone.pressSequentially("5550000999");
   await expect(phone).toHaveValue("55550000");
+  // Una cifra de mas no borra las que ya estaban
+  await phone.press("Home");
+  await phone.pressSequentially("9");
+  await expect(phone).toHaveValue("55550000");
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const paste = async (field: Locator, text: string) => {
+    await page.evaluate((value) => navigator.clipboard.writeText(value), text);
+    await field.press("ControlOrMeta+a");
+    await field.press("ControlOrMeta+v");
+  };
+  await paste(phone, "4444-0000");
+  await expect(phone).toHaveValue("44440000");
+  await expect(phone).toHaveAccessibleDescription(/solo lleva números/);
+  await expect(phone).not.toHaveAccessibleDescription(/se recortó/);
+  await paste(phone, "3333-0000-999");
+  await expect(phone).toHaveValue("33330000");
+  await expect(phone).toHaveAccessibleDescription(/solo lleva números.*se recortó/);
+  // Con la tilde aparte son 101 caracteres, pero el nombre tiene 100
+  await paste(holder, `Jose\u0301 ${"a".repeat(95)}`);
+  await expect(holder).toHaveValue(`José ${"a".repeat(95)}`);
 
   const sector = page.getByLabel("Sector");
   await sector.fill("a".repeat(59));
@@ -279,9 +300,7 @@ test("los campos se topan en su limite y no admiten lo que no se espera", async 
 
   const notes = page.getByLabel("Notas");
   await expect(notes).toHaveAccessibleDescription(/0 de 250 letras/);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.evaluate(() => navigator.clipboard.writeText("x".repeat(300)));
-  await notes.press("ControlOrMeta+v");
+  await paste(notes, "x".repeat(300));
   await expect(notes).toHaveValue("x".repeat(250));
   await expect(notes).toHaveAccessibleDescription(/Lo que pegaste se recortó/);
   await notes.press("Backspace");

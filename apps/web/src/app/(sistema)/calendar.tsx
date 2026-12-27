@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { daysIn, googleCalendarUrl, type WaterDay, waterDays } from "@/lib/calendar";
 import { today } from "@/lib/meters";
 
@@ -19,11 +19,17 @@ function currentMonth() {
   return { year, month: month - 1 };
 }
 
+// La fecha cambia sola a medianoche aunque la pagina siga abierta
+function everyMinute(check: () => void) {
+  const timer = setInterval(check, 60_000);
+  return () => clearInterval(timer);
+}
+
 export function Calendar() {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [{ year, month }, setShown] = useState(currentMonth);
-  const date = today();
+  const date = useSyncExternalStore(everyMinute, today, today);
   const marked = waterDays(year, month);
   const cells = [
     ...Array<undefined>(new Date(Date.UTC(year, month, 1)).getUTCDay()).fill(undefined),

@@ -34,6 +34,14 @@ test("la fecha abre un calendario con los dias del agua", async ({ page }) => {
   await expect(calendar).toBeHidden();
 });
 
+test("la fecha cambia sola a medianoche", async ({ page }) => {
+  await page.clock.install({ time: "2027-01-01T05:59:30Z" });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Calendario, hoy es 31 dic 2026" })).toBeVisible();
+  await page.clock.runFor(61_000);
+  await expect(page.getByRole("button", { name: "Calendario, hoy es 1 ene 2027" })).toBeVisible();
+});
+
 test("la letra elegida cambia toda la aplicacion y se conserva al recargar", async ({ page }) => {
   const font = () => page.evaluate(() => getComputedStyle(document.body).fontFamily);
   expect(await font()).toContain("Caveat");
@@ -55,6 +63,7 @@ test("con cualquier letra las pantallas caben sin desplazarse", async ({ page })
   for (const path of ["/", "/viviendas", "/viviendas/historial", "/viviendas/nueva"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/Cargando|Sin datos por ahora/)).toHaveCount(0);
     for (const letra of ["cursiva", "clara", "apuntes", "arial", "times"]) {
       const overflow = await page.evaluate(async (value) => {
         document.documentElement.dataset.letra = value;

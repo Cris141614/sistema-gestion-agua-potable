@@ -318,7 +318,7 @@ No ingresar datos de vecinos ni importes de ejemplo como valores reales en confi
 - Errores explicados con acción siguiente; no usar solo colores para expresar estados.
 - Contraste, foco, navegación por teclado y objetivos táctiles adecuados.
 - Confirmar antes de emitir, revertir, cerrar período o efectuar una acción irreversible.
-- **Confirmado:** la interfaz parece una libreta de papel: la misma letra cursiva en toda la aplicación, textos sobre los renglones de una hoja crema, anotaciones como pegatinas con cinta y una hoja que gira de lado al cambiar de página. En computadora, las pantallas caben sin desplazarse siempre que se pueda. Sin animación si el dispositivo pide menos movimiento.
+- **Confirmado:** la interfaz parece una libreta de papel: la misma letra en toda la aplicación, cursiva si no se elige otra, textos sobre los renglones de una hoja crema, anotaciones como pegatinas con cinta y una hoja que gira de lado al cambiar de página. En computadora, las pantallas caben sin desplazarse siempre que se pueda. Sin animación si el dispositivo pide menos movimiento.
 - **Confirmado:** un botón cambia entre tema claro y oscuro. La elección se conserva en ese dispositivo; sin elección, se usa el tema del dispositivo.
 
 ### Inventario de pantallas y prototipos Figma
@@ -923,6 +923,10 @@ Pedidas por Cristofer el 2026-12-25. Cada una necesita su Issue antes de program
 11. Verificación en dos pasos con una aplicación como Google Authenticator.
 12. Correo de restablecer la contraseña con el diseño de Agua Panalvia, enviado desde un servicio gratuito y oficial que no llegue a spam (punto 7).
 13. Caché con Redis, solo si hay un problema de velocidad medido y con un ADR aprobado.
+14. Aceptar los términos y el aviso de privacidad la primera vez que se entra, con la fecha y la versión aceptada. El COCODE aprueba el texto.
+15. Eliminar la cuenta desde Configuración, con la contraseña y sin dejar el sistema sin encargado. **Confirmado:** se borran correo, nombre, foto y acceso, y los movimientos quedan a nombre de "Usuario eliminado".
+16. Al publicar, permitir solo 3 intentos de entrar cada 5 minutos por conexión, en los límites de Supabase Auth.
+17. Versiones con SemVer, tag y release en `main`: `v0.1.0` al terminar las lecturas y `v1.0.0` cuando el COCODE use el sistema.
 ## 22. Glosario
 
 | Término | Significado |

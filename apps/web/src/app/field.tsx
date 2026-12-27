@@ -22,8 +22,7 @@ export function Field({ label, hint, error, type, reject, count, maxLength, onCh
     let message = "";
     // Una tilde a medio escribir aun no es una letra; se revisa al completarla
     if (reject && !(event.nativeEvent as InputEvent).isComposing) {
-      const allowed = value.replace(reject.pattern, "");
-      const clean = allowed.slice(0, maxLength);
+      const clean = value.replace(reject.pattern, "");
       if (clean !== value) {
         element.value = clean;
         // El cursor se queda donde la persona escribia
@@ -31,7 +30,7 @@ export function Field({ label, hint, error, type, reject, count, maxLength, onCh
           const position = value.slice(0, selectionStart).replace(reject.pattern, "").length;
           element.setSelectionRange(position, position);
         }
-        message = allowed === value ? `El máximo es ${maxLength}. Lo demás no se agregó.` : reject.message;
+        message = reject.message;
       }
     } else if (!reject && maxLength && count === undefined && value.length >= maxLength) {
       message = `Llegaste al máximo de ${maxLength} letras.`;
@@ -40,12 +39,25 @@ export function Field({ label, hint, error, type, reject, count, maxLength, onCh
     onChange?.(event);
   }
 
-  function paste({ currentTarget: element, clipboardData }: ClipboardEvent<HTMLInputElement>) {
-    if (!maxLength || reject) return;
-    const kept = element.value.length - ((element.selectionEnd ?? 0) - (element.selectionStart ?? 0));
-    if (kept + clipboardData.getData("text").length <= maxLength) return;
-    // Espera a que el navegador pegue lo que cabe
-    setTimeout(() => setNotice(`Lo que pegaste se recortó: el máximo es ${maxLength} letras.`));
+  function paste(event: ClipboardEvent<HTMLInputElement>) {
+    const { currentTarget: element, clipboardData } = event;
+    if (!maxLength) return;
+    const text = clipboardData.getData("text").replace(/[\r\n]/g, "").trim();
+    const cut = `Lo que pegaste se recortó: el máximo es ${maxLength} caracteres.`;
+    if (!reject) {
+      // Se revisa cuando el navegador ya pego lo que cabe
+      setTimeout(() => {
+        if (!element.value.includes(text)) setNotice(cut);
+      });
+      return;
+    }
+    // Se limpia antes de pegar, para que lo que no se admite no le quite espacio a lo demas
+    event.preventDefault();
+    const clean = text.normalize().replace(reject.pattern, "");
+    // insertText respeta maxLength, no toca lo ya escrito y se puede deshacer
+    if (clean) document.execCommand("insertText", false, clean);
+    const messages = [clean !== text.normalize() && reject.message, !element.value.includes(clean) && cut];
+    setNotice(messages.filter(Boolean).join(" "));
   }
 
   return (
@@ -58,8 +70,7 @@ export function Field({ label, hint, error, type, reject, count, maxLength, onCh
           {...input}
           id={id}
           type={visible ? "text" : type}
-          // El navegador impide escribir de mas; con reject el corte se hace despues de limpiar
-          maxLength={reject ? undefined : maxLength}
+          maxLength={maxLength}
           onChange={change}
           onCompositionEnd={(event) => change(event as unknown as ChangeEvent<HTMLInputElement>)}
           onPaste={paste}
