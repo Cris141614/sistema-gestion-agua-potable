@@ -22,6 +22,12 @@
       },
       "auth": {
         "site_url": "https://agua-panalvia.vercel.app",
+        "email": {
+          "template": {
+            // El plan gratis no deja cambiar los correos hasta tener un servicio de correo propio
+            "recovery": { "content_path": "" }
+          }
+        },
         "rate_limit": {
           // Tambien cuenta los inicios de sesion; el maximo de 30 seguidos es fijo
           "token_refresh": 30
@@ -308,7 +314,6 @@
 
       "template": {
         "recovery": {
-          "subject": "Crea una contraseña nueva",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

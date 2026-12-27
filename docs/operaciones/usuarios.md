@@ -42,5 +42,5 @@ where id = (select id from auth.users where email = 'correo@example.com');
 
 Para restablecer la contraseña por correo también hay que:
 
-- Pegar `supabase/templates/recovery.html` en la plantilla de correo de recuperación.
-- Configurar el servicio SMTP.
+- Configurar el servicio SMTP. Sin él, el plan gratuito no deja cambiar los correos.
+- Quitar `email.template` de `remotes.production`, para que se publique `supabase/templates/recovery.html`, y ponerle ahí el asunto en español.
