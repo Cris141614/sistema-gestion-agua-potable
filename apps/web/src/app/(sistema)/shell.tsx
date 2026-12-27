@@ -6,9 +6,9 @@ import { type ReactNode, useId, ViewTransition } from "react";
 import { ApiError, api, signOut } from "@/lib/api";
 import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
+import { HeaderTools } from "./header-tools";
 import { initials } from "./initials";
 import { Sidebar } from "./sidebar";
-import { ThemeToggle } from "./theme-toggle";
 
 export function Shell({ children }: { children: ReactNode }) {
   const menuId = useId();
@@ -24,11 +24,11 @@ export function Shell({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-dvh lg:flex lg:gap-3 lg:p-3">
         <Sidebar name={data.displayName} initials={initials(data.displayName)} menuId={menuId} />
-        <header className="flex items-center gap-2.5 bg-campo px-5 py-3 lg:hidden">
+        <header className="flex items-center gap-2 bg-campo px-4 py-2 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image agrega estilos que la CSP bloquea */}
           <img src="/icon.png" alt="" width={36} height={36} />
-          <span className="flex-1 text-xl font-bold text-titulo">Agua Panalvia</span>
-          <ThemeToggle />
+          <span className="flex-1 text-xl leading-6 font-bold text-titulo">Agua Panalvia</span>
+          <HeaderTools />
         </header>
         <div className="relative min-w-0 flex-1 pb-17 lg:pt-2.5 lg:pb-2">
           <ViewTransition

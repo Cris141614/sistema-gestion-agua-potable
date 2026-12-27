@@ -32,7 +32,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-linea bg-campo px-3.5 text-sm font-semibold text-titulo"
+      className="boton-redondo"
     >
       <svg viewBox="0 0 24 24" aria-hidden className="size-4.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round]">
         {dark ? (
@@ -44,7 +44,7 @@ export function ThemeToggle() {
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
         )}
       </svg>
-      {dark ? "Tema claro" : "Tema oscuro"}
+      <span className="max-lg:sr-only">{dark ? "Tema claro" : "Tema oscuro"}</span>
     </button>
   );
 }

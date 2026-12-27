@@ -12,8 +12,8 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 - Organización: **COCODE de Panalvia** (Consejo Comunitario de Desarrollo) · Panalvia, Agua Blanca, Jutiapa.
 - Prototipo: [Figma · Agua Panalvia — Prototipo de gestión](https://www.figma.com/design/EyVxdssuZI0e6BRxBmqJgb). Escritorio con barra lateral fija y hojas tipo libreta, móvil para trabajo de campo, tema claro y oscuro.
 - Cada pantalla debe quedar igual al prototipo, en claro y oscuro. Si una pantalla no existe en Figma, sigue el mismo estilo; si un dato contradice `SPEC.md`, se copia el diseño con el dato correcto. Las secciones que aún no existen aparecen en el menú como "Pronto".
-- Mejoras sobre el prototipo, aprobadas por Cristofer: letra cursiva en toda la aplicación, hoja crema con rayas, notas como pegatinas de papel con cinta (utilidad `pegatina`), hoja que gira de lado al cambiar de página y botón de tema claro u oscuro. Los enlaces para volver llevan `transitionTypes={["volver"]}`.
-- Tipografía: Caveat en toda la aplicación, con los tamaños `--text-*` de `globals.css`. No uses otra letra.
+- Mejoras sobre el prototipo, aprobadas por Cristofer: letra cursiva predeterminada, hoja crema con rayas, notas como pegatinas de papel con cinta (utilidad `pegatina`), hoja que gira de lado al cambiar de página y botón de tema claro u oscuro. Los enlaces para volver llevan `transitionTypes={["volver"]}`.
+- Tipografía: una sola letra en toda la aplicación, con los tamaños `--text-*` de `globals.css`. Caveat es la predeterminada y cada persona puede elegir otra con el botón "Letra" (`letras.ts` y `[data-letra]` en `globals.css`). Nunca pongas una letra fija en una pantalla, y comprueba que cada una quepa con las cinco.
 - Renglones cada 32 px: el contenido va dentro de `renglones`, los textos sueltos usan `en-renglon` y las filas miden múltiplos de 32. En computadora, cada pantalla cabe sin desplazarse desde 1366 x 650.
 - Paleta del logo: Azul Panalvia `#044C6D`, Río `#065F78`, Turquesa `#2EB9C2`, Valle `#41847D`, Verde claro `#A2CBA8`, Sol `#F9B42C`, Crema `#FCF9EF`. Los colores de interfaz salen de las variables `claro/*` y `oscuro/*` del archivo de Figma.
 
@@ -68,7 +68,7 @@ Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend),
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
-Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. La API valida cada entrada con un esquema Zod en `@Body` y `@Param`, y los cambios de datos maestros se anotan en `audit_log` dentro de la misma transacción. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Las páginas con sesión van en `apps/web/src/app/(sistema)/`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod.
+Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. La API valida cada entrada con un esquema Zod en `@Body` y `@Param`, y los cambios de datos maestros se anotan en `audit_log` dentro de la misma transacción. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Las páginas con sesión van en `apps/web/src/app/(sistema)/`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod; `maxLength`, `reject` y `count` topan lo que se escribe.
 
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 

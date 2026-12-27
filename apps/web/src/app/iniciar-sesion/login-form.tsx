@@ -44,6 +44,7 @@ export function LoginForm({ expired }: { expired: boolean }) {
         label="Correo"
         hint="Ejemplo: nombre@gmail.com"
         type="email"
+        maxLength={254}
         autoComplete="username"
         error={errors.email?.message}
         {...register("email")}

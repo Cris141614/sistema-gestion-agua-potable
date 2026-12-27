@@ -12,7 +12,7 @@ import { Field } from "../field";
 import { meetsRules, PasswordRules } from "../password-rules";
 
 const passwords = z
-  .object({ password: z.string(), repeated: z.string().min(1, "Escribe otra vez la contraseña.") })
+  .object({ password: z.string().max(72, "La contraseña es muy larga. Usa 72 caracteres como máximo."), repeated: z.string().min(1, "Escribe otra vez la contraseña.") })
   .refine(({ password, repeated }) => password === repeated, {
     path: ["repeated"],
     error: "Las contraseñas no son iguales.",

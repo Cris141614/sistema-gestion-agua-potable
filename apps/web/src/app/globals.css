@@ -34,6 +34,38 @@
   --sombra: light-dark(#5b4a1c40, #00000099);
 }
 
+/* Cada letra lleva su escala para ocupar el mismo espacio, y la altura con la que se apoya en el renglon */
+:root,
+[data-letra="cursiva"] {
+  --letra: var(--font-caveat);
+  --escala: 1;
+  --apoyo: 0.33em;
+}
+
+[data-letra="clara"] {
+  --letra: var(--font-patrick-hand);
+  --escala: 0.93;
+  --apoyo: 0.365em;
+}
+
+[data-letra="apuntes"] {
+  --letra: var(--font-kalam);
+  --escala: 0.79;
+  --apoyo: 0.266em;
+}
+
+[data-letra="arial"] {
+  --letra: Arial, Helvetica, sans-serif;
+  --escala: 0.74;
+  --apoyo: 0.347em;
+}
+
+[data-letra="times"] {
+  --letra: "Times New Roman", Times, serif;
+  --escala: 0.82;
+  --apoyo: 0.337em;
+}
+
 /* El tema elegido manda sobre el del dispositivo */
 [data-tema="claro"] {
   color-scheme: light;
@@ -79,14 +111,14 @@
   --color-en-aviso: var(--en-aviso);
   --color-en-nota: var(--en-nota);
   --color-sol: #f9b42c;
-  --font-sans: var(--font-caveat);
-  /* La letra cursiva se ve mas pequena que una de imprenta del mismo tamano */
-  --text-xs: 17px;
-  --text-sm: 19px;
-  --text-base: 21px;
-  --text-lg: 23px;
-  --text-xl: 27px;
-  --text-4xl: 46px;
+  --font-sans: var(--letra);
+  /* Tamanos de la cursiva, que se ve mas pequena que una de imprenta */
+  --text-xs: calc(17px * var(--escala));
+  --text-sm: calc(19px * var(--escala));
+  --text-base: calc(21px * var(--escala));
+  --text-lg: calc(23px * var(--escala));
+  --text-xl: calc(27px * var(--escala));
+  --text-4xl: calc(46px * var(--escala));
 }
 
 @layer base {
@@ -110,7 +142,7 @@
 /* Texto de una linea escrito sobre el renglon */
 @utility en-renglon {
   position: relative;
-  top: calc(13px - 0.33em);
+  top: calc(13px - var(--apoyo));
   line-height: 32px;
 }
 
@@ -213,6 +245,11 @@
 
 @utility rotulo {
   @apply text-xs font-semibold;
+}
+
+/* Botones de fecha, letra y tema */
+@utility boton-redondo {
+  @apply flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-linea bg-campo px-3 text-sm font-semibold whitespace-nowrap text-titulo lg:px-3.5;
 }
 
 @utility boton-hoja {

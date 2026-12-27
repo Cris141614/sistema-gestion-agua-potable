@@ -77,7 +77,7 @@ test("una serie en uso se explica debajo del campo", async ({ page }) => {
   await expect(page.getByLabel("Número de serie")).toHaveAccessibleDescription(
     /La vivienda \d+ ya tiene un contador con esa serie/,
   );
-  await page.getByLabel("Número de serie").fill("AC_1");
+  await page.getByLabel("Número de serie").fill("-AC1");
   await page.getByRole("button", { name: "Guardar contador" }).click();
   await expect(page.getByLabel("Número de serie")).toHaveAccessibleDescription(/La serie solo lleva letras/);
 });

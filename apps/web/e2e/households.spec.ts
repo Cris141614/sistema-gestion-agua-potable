@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { admin, check, cleanUp, createUser, login, openHistory, welcome } from "./helpers";
 
 let userId: string;
@@ -58,11 +58,11 @@ test("el formulario explica el error debajo del campo y no guarda", async ({ pag
   let sent = false;
   page.on("request", (request) => (sent ||= request.method() === "POST" && request.url().endsWith("/households")));
   await page.goto("/viviendas/nueva");
-  await page.getByLabel("Titular").fill("Rivera 2");
-  await page.getByLabel("Teléfono").fill("5555abcd");
+  await page.getByLabel("Titular").fill("Al");
+  await page.getByLabel("Teléfono").fill("5555");
   await page.getByRole("button", { name: "Guardar vivienda" }).click();
-  await expect(page.getByLabel("Titular")).toHaveAccessibleDescription(/El nombre no lleva números/);
-  await expect(page.getByLabel("Teléfono")).toHaveAccessibleDescription(/El teléfono solo lleva números/);
+  await expect(page.getByLabel("Titular")).toHaveAccessibleDescription(/El nombre es muy corto/);
+  await expect(page.getByLabel("Teléfono")).toHaveAccessibleDescription(/El teléfono debe tener 8 números/);
   expect(sent).toBe(false);
 });
 
@@ -254,4 +254,71 @@ test("la nota se pega al guardar, y se puede reemplazar, editar y quitar", async
   await expect(page.getByText("Llegar por la noche")).toBeHidden();
   await openHistory(page);
   await expect(page.getByText("Notas: antes Llegar por la noche, ahora vacío")).toBeVisible();
+});
+
+test("los campos se topan en su limite y no admiten lo que no se espera", async ({ page, context }) => {
+  await page.goto("/viviendas/nueva");
+  const holder = page.getByLabel("Titular");
+  await holder.pressSequentially("Ana 2Lopez");
+  await expect(holder).toHaveValue("Ana Lopez");
+  await holder.press("Home");
+  await holder.pressSequentially("7San ");
+  await expect(holder).toHaveValue("San Ana Lopez");
+
+  const phone = page.getByLabel("Teléfono");
+  await phone.pressSequentially("5a");
+  await expect(phone).toHaveAccessibleDescription(/El teléfono solo lleva números/);
+  await phone.pressSequentially("5550000999");
+  await expect(phone).toHaveValue("55550000");
+  // Una cifra de mas no borra las que ya estaban
+  await phone.press("Home");
+  await phone.pressSequentially("9");
+  await expect(phone).toHaveValue("55550000");
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const paste = async (field: Locator, text: string) => {
+    await page.evaluate((value) => navigator.clipboard.writeText(value), text);
+    await field.press("ControlOrMeta+a");
+    await field.press("ControlOrMeta+v");
+  };
+  await paste(phone, "4444-0000");
+  await expect(phone).toHaveValue("44440000");
+  await expect(phone).toHaveAccessibleDescription(/solo lleva números/);
+  await expect(phone).not.toHaveAccessibleDescription(/se recortó/);
+  await paste(phone, "3333-0000-999");
+  await expect(phone).toHaveValue("33330000");
+  await expect(phone).toHaveAccessibleDescription(/solo lleva números.*se recortó/);
+  // Con la tilde aparte son 101 caracteres, pero el nombre tiene 100
+  await paste(holder, `Jose\u0301 ${"a".repeat(95)}`);
+  await expect(holder).toHaveValue(`José ${"a".repeat(95)}`);
+
+  const sector = page.getByLabel("Sector");
+  await sector.fill("a".repeat(59));
+  await sector.pressSequentially("bcd");
+  await expect(sector).toHaveValue(`${"a".repeat(59)}b`);
+  await expect(sector).toHaveAccessibleDescription(/Llegaste al máximo de 60 letras/);
+
+  const notes = page.getByLabel("Notas");
+  await expect(notes).toHaveAccessibleDescription(/0 de 250 letras/);
+  await paste(notes, "x".repeat(300));
+  await expect(notes).toHaveValue("x".repeat(250));
+  await expect(notes).toHaveAccessibleDescription(/Lo que pegaste se recortó/);
+  await notes.press("Backspace");
+  await expect(notes).toHaveAccessibleDescription(/249 de 250 letras/);
+});
+
+test("una nota anterior mas larga que el limite se puede abrir y acortar", async ({ page }) => {
+  const reference = `Casa ${randomUUID()}`;
+  await create(page, reference);
+  await admin.from("households").update({ notes: "y".repeat(300) }).eq("reference", reference).then(check);
+  await page.reload();
+  await page.getByRole("button", { name: "Editar nota" }).click();
+  const field = page.getByLabel("Nota nueva");
+  await expect(field).toHaveValue("y".repeat(300));
+  await field.press("End");
+  await field.press("Backspace");
+  await expect(field).toHaveValue("y".repeat(299));
+  await field.fill("Nota corta");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Nota corta")).toBeVisible();
 });
