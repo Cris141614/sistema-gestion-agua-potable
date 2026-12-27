@@ -2,13 +2,24 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useId, ViewTransition } from "react";
+import { type ReactNode, useEffect, useId, useState, ViewTransition } from "react";
 import { ApiError, api, signOut } from "@/lib/api";
+import { isTestVersion } from "@/lib/test-version";
 import { AccountMenu } from "./account-menu";
 import { BottomNav } from "./bottom-nav";
 import { HeaderTools } from "./header-tools";
 import { initials } from "./initials";
 import { Sidebar } from "./sidebar";
+
+// El servidor gratuito se duerme sin uso y tarda cerca de un minuto en responder
+function Loading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+  return <p role="status">{slow ? "El sistema está despertando. Puede tardar un minuto." : "Cargando..."}</p>;
+}
 
 export function Shell({ children }: { children: ReactNode }) {
   const menuId = useId();
@@ -24,6 +35,9 @@ export function Shell({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-dvh lg:flex lg:gap-3 lg:p-3">
         <Sidebar name={data.displayName} initials={initials(data.displayName)} menuId={menuId} />
+        {isTestVersion && (
+          <p className="bg-sol text-center text-xs leading-5 font-bold text-[#04384f] lg:hidden">Versión de prueba</p>
+        )}
         <header className="flex items-center gap-2 bg-campo px-4 py-2 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- next/image agrega estilos que la CSP bloquea */}
           <img src="/icon.png" alt="" width={36} height={36} />
@@ -60,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-6">
       <h1 className="text-4xl font-bold text-titulo">Agua Panalvia</h1>
       {isFetching || status === 401 ? (
-        <p role="status">Cargando...</p>
+        <Loading />
       ) : status === 403 ? (
         <p role="alert">Tu cuenta no tiene permiso para usar el sistema. Habla con el responsable técnico.</p>
       ) : (

@@ -58,4 +58,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/((?!_next/static|icon.png).*)" };
+export const config = { matcher: "/((?!_next/static|icon.png|apple-icon.png|icons/|manifest.webmanifest).*)" };

@@ -3,11 +3,11 @@ import type { INestApplication } from "@nestjs/common";
 import { eq } from "drizzle-orm";
 import { decodeJwt, decodeProtectedHeader, generateKeyPair, SignJWT, UnsecuredJWT } from "jose";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
-import { Database } from "../src/db/database.js";
 import { profiles } from "../src/db/schema.js";
 import {
   createEncargado,
   createUser,
+  database,
   newPassword,
   publishableKey,
   secretKey,
@@ -18,7 +18,6 @@ import {
 } from "./helpers.js";
 
 let app: INestApplication;
-let database: Database;
 let encargado: TestUser;
 
 async function getMe(token?: string) {
@@ -29,8 +28,7 @@ async function getMe(token?: string) {
 
 beforeAll(async () => {
   app = await startApp();
-  database = app.get(Database);
-  encargado = await createEncargado(database);
+  encargado = await createEncargado();
 });
 
 afterEach(() => {
@@ -92,14 +90,14 @@ test("un usuario sin perfil ni rol responde 403", async () => {
 });
 
 test("un usuario desactivado pierde el acceso de inmediato", async () => {
-  const user = await createEncargado(database);
+  const user = await createEncargado();
   expect((await getMe(user.token)).status).toBe(200);
   await database.orm.update(profiles).set({ isActive: false }).where(eq(profiles.id, user.id));
   expect((await getMe(user.token)).status).toBe(403);
 });
 
 test("un token de una sesion cerrada responde 401", async () => {
-  const user = await createEncargado(database);
+  const user = await createEncargado();
   expect((await getMe(user.token)).status).toBe(200);
   await supabase("/auth/v1/logout", publishableKey, {}, user.token);
   expect((await getMe(user.token)).status).toBe(401);
@@ -123,6 +121,12 @@ test.each(["profiles", "user_roles", "households", "audit_log"])("el navegador n
     const write = await supabase(`/rest/v1/${table}`, publishableKey, {}, token);
     expect([401, 403]).toContain(write.status);
   }
+});
+
+test("el navegador no puede preguntar si una sesion sigue abierta", async () => {
+  const body = { session_id: randomUUID() };
+  const response = await supabase("/rest/v1/rpc/is_session_open", publishableKey, body, encargado.token);
+  expect([401, 403]).toContain(response.status);
 });
 
 test("nadie puede registrarse solo", async () => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { progressOf, useRound } from "@/lib/readings";
+import { isTestVersion } from "@/lib/test-version";
 import { Icon } from "./nav-icon";
 import { isCurrent, sections } from "./nav";
 
@@ -24,7 +25,13 @@ export function Sidebar({ name, initials, menuId }: { name: string; initials: st
         <img src="/icon.png" alt="" width={44} height={44} />
         <span className={text}>
           <span className="block text-xl leading-6 font-bold text-white">Agua Panalvia</span>
-          <span className="block text-xs leading-5">COCODE de Panalvia</span>
+          <span className="block text-xs leading-5">
+            {isTestVersion ? (
+              <span className="rounded-full bg-sol px-2 font-bold text-[#04384f]">Versión de prueba</span>
+            ) : (
+              "COCODE de Panalvia"
+            )}
+          </span>
         </span>
       </Link>
       <button

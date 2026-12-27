@@ -1,16 +1,16 @@
-import type { INestApplication } from "@nestjs/common";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { AppModule } from "./app.module.js";
 import { configureApp } from "./configure-app.js";
 
-let app: INestApplication;
+let app: NestExpressApplication;
 let url: string;
 
 beforeAll(async () => {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = module.createNestApplication({ logger: false });
+  app = module.createNestApplication<NestExpressApplication>({ logger: false });
   configureApp(app);
   await app.listen(0, "127.0.0.1");
   url = await app.getUrl();
@@ -54,7 +54,11 @@ test("un token sin kid responde 401 cuando Supabase publica dos llaves", async (
   expect(response.status).toBe(401);
 });
 
-test("mas de 100 peticiones por minuto responden 429", async () => {
-  const responses = await Promise.all(Array.from({ length: 101 }, () => fetch(`${url}/health`)));
+test("mas de 100 peticiones por minuto responden 429 solo a esa conexion", async () => {
+  // El ultimo dato lo pone el proxy de confianza; lo anterior lo puede inventar quien hace la peticion
+  const from = (ip: string, invented = "198.51.100.1") =>
+    fetch(`${url}/health`, { headers: { "X-Forwarded-For": `${invented}, ${ip}` } });
+  const responses = await Promise.all(Array.from({ length: 101 }, (_, index) => from("203.0.113.1", `198.51.100.${index}`)));
   expect(responses.some((response) => response.status === 429)).toBe(true);
+  expect((await from("203.0.113.2")).status).toBe(200);
 });

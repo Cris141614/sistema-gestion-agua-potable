@@ -38,11 +38,9 @@ where id = (select id from auth.users where email = 'correo@example.com');
 
 ## En el proyecto alojado
 
-`supabase/config.jsonc` solo configura Supabase local. En el panel del proyecto alojado hay que desactivar el registro público, exigir las mismas reglas de contraseña y usar llaves de firma ES256.
+`supabase/config.jsonc` también configura el proyecto alojado, con las diferencias de `remotes.production`. Ver [publicacion.md](publicacion.md).
 
-Para restablecer la contraseña también hay que:
+Para restablecer la contraseña por correo también hay que:
 
-- Poner la dirección del frontend en **Site URL**.
 - Pegar `supabase/templates/recovery.html` en la plantilla de correo de recuperación.
-- Exigir la contraseña actual para cambiarla con la sesión abierta.
 - Configurar el servicio SMTP.

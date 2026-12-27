@@ -4,16 +4,12 @@ import {
   date,
   integer,
   jsonb,
-  pgSchema,
   pgTable,
   primaryKey,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-
-// Tabla de Supabase Auth; aqui solo se consulta
-export const sessions = pgSchema("auth").table("sessions", { id: uuid().primaryKey() });
 
 export const profiles = pgTable("profiles", {
   id: uuid().primaryKey(),

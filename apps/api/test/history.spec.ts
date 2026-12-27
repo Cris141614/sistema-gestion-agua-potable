@@ -2,12 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { Database } from "../src/db/database.js";
 import { auditLog, households, meters } from "../src/db/schema.js";
-import { createEncargado, createUser, startApp, type TestUser } from "./helpers.js";
+import { createEncargado, createUser, database, startApp, type TestUser } from "./helpers.js";
 
 let app: INestApplication;
-let database: Database;
 let encargado: TestUser;
 const code = randomUUID().slice(0, 8);
 const [house, other] = [randomUUID(), randomUUID()];
@@ -26,8 +24,7 @@ const mine = (params: Record<string, string | number> = {}) => history({ actor: 
 
 beforeAll(async () => {
   app = await startApp();
-  database = app.get(Database);
-  encargado = await createEncargado(database);
+  encargado = await createEncargado();
   // Numeros altos para no chocar con las viviendas de otras pruebas
   number = 1_000_000 + Math.floor(Math.random() * 1_000_000_000);
   await database.orm.insert(households).values([

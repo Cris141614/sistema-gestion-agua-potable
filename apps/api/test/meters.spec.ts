@@ -2,12 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { Database } from "../src/db/database.js";
 import { auditLog, households, meterReadings, meters } from "../src/db/schema.js";
-import { createEncargado, createUser, startApp, type TestUser } from "./helpers.js";
+import { createEncargado, createUser, database, startApp, type TestUser } from "./helpers.js";
 
 let app: INestApplication;
-let database: Database;
 let encargado: TestUser;
 
 async function api(method: string, path: string, body?: unknown, token = encargado.token) {
@@ -42,8 +40,7 @@ const newSerial = () => `AC-${randomUUID().slice(0, 8)}`.toUpperCase();
 
 beforeAll(async () => {
   app = await startApp();
-  database = app.get(Database);
-  encargado = await createEncargado(database);
+  encargado = await createEncargado();
 });
 
 afterAll(async () => {

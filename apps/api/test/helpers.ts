@@ -1,14 +1,18 @@
 import { randomUUID } from "node:crypto";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
+import { drizzle } from "drizzle-orm/postgres-js";
 import { expect } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { configureApp } from "../src/configure-app.js";
-import type { Database } from "../src/db/database.js";
 import { profiles, userRoles } from "../src/db/schema.js";
 
 export const supabaseUrl = process.env.SUPABASE_URL!;
 export const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY!;
 export const secretKey = process.env.SUPABASE_SECRET_KEY!;
+
+// Prepara y borra datos con permisos que la API no tiene
+export const database = { orm: drizzle(process.env.ADMIN_DATABASE_URL!) };
 
 export interface TestUser {
   id: string;
@@ -17,7 +21,7 @@ export interface TestUser {
 
 export async function startApp() {
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = module.createNestApplication();
+  const app = module.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.listen(0, "127.0.0.1");
   return app;
@@ -50,7 +54,7 @@ export async function createUser(): Promise<TestUser> {
   return { id: user.id, token };
 }
 
-export async function createEncargado(database: Database) {
+export async function createEncargado() {
   const user = await createUser();
   await database.orm.insert(profiles).values({ id: user.id, displayName: "Encargado de prueba" });
   await database.orm.insert(userRoles).values({ userId: user.id, role: "encargado" });
