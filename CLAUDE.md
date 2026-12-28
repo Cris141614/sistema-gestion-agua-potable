@@ -29,7 +29,7 @@ PWA para que una organización comunitaria de una aldea de Guatemala (~100 vivie
 
 ## Estado actual
 
-- Etapa: **padrón y lecturas online (Fase 5).** Padrón de viviendas, contadores y lecturas del mes listos para la versión `v0.1.0`; sigue el uso sin Internet (Fase 6). La Fase 4 dejó esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
+- Etapa: **padrón y lecturas online (Fase 5).** Padrón de viviendas, contadores y lecturas del mes listos en la versión `v0.1.0`. En curso, la versión de prueba (`docs/operaciones/publicacion.md`); sigue el uso sin Internet (Fase 6). La Fase 4 dejó esqueleto, CI, usuarios, roles, autenticación de la API, inicio de sesión y restablecimiento de la contraseña.
 - Hecho: repositorio, ramas `main`/`develop` protegidas, labels, GitHub Project con campos/vistas/automatizaciones, Issue #1 de ejemplo, logo, nombre y prototipo en Figma.
 - Integraciones activas en GitHub: GitGuardian (secretos) y CodeRabbit (revisión de PR). GitHub Actions corre en cada push y PR. CodeQL y Dependency Review corren en cada PR, y Dependabot propone actualizaciones cada semana. `develop` y `main` exigen `Codigo`, `Base de datos`, `Dependencias` y CodeQL. Pendiente: Sentry.
 - Tarifas, mora y recibo confirmados (`SPEC.md` §5). Bloqueante para facturación: confirmar las reglas propuestas y los pendientes de `SPEC.md` §5.
@@ -68,7 +68,7 @@ Confirmado: Next.js + TypeScript (solo frontend), NestJS + TypeScript (backend),
 
 Hosting: Vercel (frontend), Render (backend) y Supabase, en planes gratuitos al inicio.
 
-Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS. La API valida cada entrada con un esquema Zod en `@Body` y `@Param`, y los cambios de datos maestros se anotan en `audit_log` dentro de la misma transacción. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Las páginas con sesión van en `apps/web/src/app/(sistema)/`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod; `maxLength`, `reject` y `count` topan lo que se escribe.
+Toda ruta de la API exige sesión y rol `encargado` salvo las marcadas con `@Public` (`docs/arquitectura/adr/0003-verificacion-jwt.md`). Toda tabla nueva activa RLS y le da al usuario `backend` solo los permisos que usa; las pruebas corren con ese usuario. La API valida cada entrada con un esquema Zod en `@Body` y `@Param`, y los cambios de datos maestros se anotan en `audit_log` dentro de la misma transacción. En el frontend, `apps/web/src/proxy.ts` exige sesión en todas las páginas y pone la CSP; las peticiones a la API pasan por `apps/web/src/lib/api.ts`. Las páginas con sesión van en `apps/web/src/app/(sistema)/`. Los campos de formulario usan `apps/web/src/app/field.tsx`, con React Hook Form y Zod; `maxLength`, `reject` y `count` topan lo que se escribe.
 
 Toda la lógica de negocio vive en el backend. El frontend muestra datos y llama a la API. Decisión en `docs/arquitectura/adr/0001-backend-nestjs.md`.
 
@@ -101,6 +101,7 @@ Labels: una de tipo + una o varias de área. Prioridad y estado van en los campo
 ├─ scripts/
 ├─ supabase/
 ├─ .env.example
+├─ render.yaml
 ├─ package.json
 ├─ CLAUDE.md
 ├─ README.md

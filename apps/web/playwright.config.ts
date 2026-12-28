@@ -28,7 +28,8 @@ export default defineConfig({
       url: `${apiUrl}/health`,
       env: {
         PORT: "4100",
-        DATABASE_URL: status.DB_URL,
+        // Mismos permisos que en el servidor publicado
+        DATABASE_URL: `${status.DB_URL}?role=backend`,
         SUPABASE_URL: status.API_URL,
         CORS_ORIGIN: webUrl,
         // Las pruebas abren mas paginas por minuto que una persona
@@ -44,6 +45,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
         NEXT_PUBLIC_API_URL: apiUrl,
+        NEXT_PUBLIC_TEST_VERSION: "true",
       },
     },
   ],

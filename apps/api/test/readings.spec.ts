@@ -2,13 +2,11 @@ import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { Database } from "../src/db/database.js";
 import { auditLog, households, meterReadings, meters } from "../src/db/schema.js";
 import { openPeriod } from "../src/readings/readings.rules.js";
-import { createEncargado, createUser, startApp, type TestUser } from "./helpers.js";
+import { createEncargado, createUser, database, startApp, type TestUser } from "./helpers.js";
 
 let app: INestApplication;
-let database: Database;
 let encargado: TestUser;
 const period = openPeriod();
 const monthsAgo = (months: number) => {
@@ -64,8 +62,7 @@ const conflict = (body: object) => ({ status: 409, body });
 
 beforeAll(async () => {
   app = await startApp();
-  database = app.get(Database);
-  encargado = await createEncargado(database);
+  encargado = await createEncargado();
 });
 
 afterAll(async () => {

@@ -6,10 +6,10 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { Database } from "../db/database.js";
-import { profiles, sessions, userRoles } from "../db/schema.js";
+import { profiles, userRoles } from "../db/schema.js";
 import { env } from "../env.js";
 import type { AuthRequest, AuthUser } from "./current-user.decorator.js";
 import { Public } from "./public.decorator.js";
@@ -76,11 +76,10 @@ export class AuthGuard implements CanActivate {
   }
 
   private async isSessionOpen(id: string) {
-    const rows = await this.database.orm
-      .select({ id: sessions.id })
-      .from(sessions)
-      .where(eq(sessions.id, id));
-    return rows.length > 0;
+    const [row] = await this.database.orm.execute<{ open: boolean }>(
+      sql`select public.is_session_open(${id}) as open`,
+    );
+    return row.open;
   }
 
   private async findActiveUser(id: string): Promise<AuthUser | undefined> {

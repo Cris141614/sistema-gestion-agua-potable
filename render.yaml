@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: agua-panalvia-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build -w api
+    startCommand: npm start -w api
+    healthCheckPath: /health
+    envVars:
+      # Render pide estos valores al crear el servicio
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      # Cloudflare y dos proxies de Render
+      - key: TRUST_PROXY
+        value: "3"
