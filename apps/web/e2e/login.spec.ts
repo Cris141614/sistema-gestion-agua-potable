@@ -88,6 +88,14 @@ test("sin conexion con la API, avisa y deja probar de nuevo", async ({ page }) =
   await expect(welcome(page)).toBeVisible();
 });
 
+test("un corte breve de la conexion se recupera sin mostrar el error", async ({ page }) => {
+  let cuts = 0;
+  await page.route("**/me", (route) => (++cuts <= 2 ? route.abort() : route.continue()));
+  await login(page, await createUser({ encargado: true }));
+  await expect(welcome(page)).toBeVisible();
+  expect(cuts).toBe(3);
+});
+
 test("una sesion guardada que ya no sirve avisa que termino", async ({ page, context }) => {
   await login(page, await createUser({ encargado: true }));
   await expect(welcome(page)).toBeVisible();

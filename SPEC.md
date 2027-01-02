@@ -4,7 +4,7 @@
 
 | Dato | Definición |
 |---|---|
-| Versión | 1.19 — versión de prueba con datos inventados |
+| Versión | 1.20 — versión de prueba con datos inventados |
 | Estado | Reglas de negocio principales y recibo confirmados; quedan pendientes los puntos de §5 y §21 |
 | Idioma de interfaz | Español |
 | Contexto | Administración comunitaria de agua potable en una aldea de Guatemala |
@@ -936,6 +936,14 @@ Pedidas por Cristofer el 2026-12-25. Cada una necesita su Issue antes de program
 15. Eliminar la cuenta desde Configuración, con la contraseña y sin dejar el sistema sin encargado. **Confirmado:** se borran correo, nombre, foto y acceso, y los movimientos quedan a nombre de "Usuario eliminado".
 16. Permitir solo 3 intentos de entrar cada 5 minutos por conexión. Supabase Auth deja hasta 30 seguidos y no permite bajarlo: falta decidir cómo hacerlo antes de usar datos reales.
 17. Versiones con SemVer, tag y release en `main`: `v0.1.0` al terminar las lecturas y `v1.0.0` cuando el COCODE use el sistema.
+
+Pedidas por Cristofer el 2026-12-27, tras usar la versión de prueba en su teléfono:
+
+18. Rediseñar la experiencia en el teléfono: más fácil de usar y mejor acomodada. Incluye mostrar en el menú inferior el número amarillo de lecturas pendientes, que hoy solo aparece en la computadora.
+19. Mantener la base de datos en 3FN y con RLS en cada tabla nueva, y revisarlo antes de agregar facturas y pagos.
+20. Rapidez y crecimiento: índices según las consultas reales, vistas para resúmenes y reportes, y tareas automáticas donde ahorren trabajo. **Propuesto:** triggers solo para proteger datos, como impedir que se cambie una factura emitida; los cálculos y las reglas siguen en el backend (ADR 0001).
+21. GitHub Secrets cuando una tarea automática los necesite, como el respaldo semanal cifrado (§16). Las claves del backend siguen en Render.
+
 ## 22. Glosario
 
 | Término | Significado |
@@ -999,3 +1007,4 @@ Antes de empezar a programar:
 | 1.17 | Calendario con los días de lectura, pago y cierre, tipo de letra a elección y campos que no admiten más de su límite. |
 | 1.18 | Lecturas del mes sin decimales, con consumo, correcciones, dos lecturas por revisar y lectura final e inicial al cambiar un contador. |
 | 1.19 | Versión de prueba antes del uso sin Internet, usuario de la base con permisos mínimos y aplicación instalable. |
+| 1.20 | Mejoras pedidas tras usar la versión de prueba: teléfono, base de datos, rapidez y secretos. |
